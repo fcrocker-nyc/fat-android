@@ -719,31 +719,31 @@ final List<_LearnSection> _sections = <_LearnSection>[
             name: '1. A Greener World (AGW) — Animal Welfare Approved',
             verdict: 'Strongest standards available',
             detail:
-                'Requires continuous outdoor access on pasture or range. No cages, crates, or tethers. Limited exclusively to independent family farms. Prohibits growth hormones and subtherapeutic antibiotics. Physical alterations (beak trimming, tail docking) prohibited or strictly limited. Slaughter facilities audited. Covers the animal\'s entire life from birth through slaughter, including transport. ISO/IEC Guide 17065 accredited. The ASPCA\'s Shop With Your Heart program gives AWA its highest recommendation.',
+                'Requires continuous outdoor access on pasture or range. No cages, crates, or tethers. Limited exclusively to independent family farms. Prohibits growth hormones and subtherapeutic antibiotics. Physical alterations (beak trimming, tail docking) prohibited or strictly limited. Slaughter facilities audited. Covers the animal\'s entire life from birth through slaughter, including transport. ISO/IEC Guide 17065 accredited. For chicken, the ASPCA\'s ShopKind guide puts AWA in its top tier.',
           ),
           const _CertifierCard(
             name: '2. Certified Humane (HFAC)',
             verdict: 'Strong — but tier matters',
             detail:
-                'Three tiers: Base (no cages/crates, enrichments required, but no outdoor access for most species), Free Range (meaningful outdoor access), and Pasture Raised (108 sq ft outdoor space per bird, minimum 6 hours daily). No growth hormones. Antibiotics only for illness. One of only two major certifiers that audit slaughter facilities. Recommended by the ASPCA\'s Shop With Your Heart program. Key gap: consumers who see "Certified Humane" without a tier modifier should not assume the birds ever went outside.',
+                'Three tiers: Base (no cages/crates, enrichments required, but no outdoor access for most species), Free Range (meaningful outdoor access), and Pasture Raised (108 sq ft outdoor space per bird, minimum 6 hours daily). No growth hormones. Antibiotics only for illness. One of only two major certifiers that audit slaughter facilities. For chicken, the ASPCA\'s ShopKind guide lists Certified Humane in its third tier. Key gap: consumers who see "Certified Humane" without a tier modifier should not assume the birds ever went outside.',
           ),
           const _CertifierCard(
             name: '3. Global Animal Partnership (GAP)',
             verdict: 'Tiered — Step 1 dominates retail',
             detail:
-                'Five-step program used at Whole Foods. Steps 1–2 require no outdoor access and offer only marginal improvement over industry practice — the ASPCA\'s Shop With Your Heart program excludes Step 1 from its recommendations. Steps 3–4 add outdoor and pasture access. Step 5/5+ approaches AWA-level welfare but is virtually unavailable at retail. GAP requires use of audited slaughter facilities but does not conduct its own slaughter audits. Farm Forward resigned from GAP\'s board in 2020, citing concerns that GAP had become "increasingly a marketing scheme functioning to benefit massive corporations." Most products at Whole Foods carry Step 1 or Step 2.',
+                'Five-step program used at Whole Foods. Steps 1–2 require no outdoor access and offer only marginal improvement over industry practice — for chicken, the ASPCA\'s ShopKind guide places Steps 1–3 in its third tier and ranks Step 3 second only with G.A.P.\'s Better Chicken Project label. Steps 3–4 add outdoor and pasture access. Step 5/5+ approaches AWA-level welfare but is virtually unavailable at retail. GAP requires use of audited slaughter facilities but does not conduct its own slaughter audits. Farm Forward resigned from GAP\'s board in 2020, citing concerns that GAP had become "increasingly a marketing scheme functioning to benefit massive corporations." Most products at Whole Foods carry Step 1 or Step 2.',
           ),
           const _CertifierCard(
             name: '4. USDA Certified Organic',
             verdict: 'Improving — new rules by 2029',
             detail:
-                'Historically had vague welfare standards that large producers exploited. The 2023 Organic Livestock and Poultry Standards (OLPS) rule adds specific stocking densities, prohibits gestation crates, requires enrichment, and closes the "porch as outdoor space" loophole — but full compliance is not required until 2029. The ASPCA\'s Shop With Your Heart program recommends seeking additional welfare certifications even when buying organic.',
+                'Historically had vague welfare standards that large producers exploited. The 2023 Organic Livestock and Poultry Standards (OLPS) rule adds specific stocking densities, prohibits gestation crates, requires enrichment, and closes the "porch as outdoor space" loophole. The rule took effect January 12, 2024, with general compliance by January 2, 2025; only three poultry provisions, for operations certified before 2024, run to January 2, 2029. For chicken, the ASPCA\'s ShopKind guide lists USDA Organic in its third tier.',
           ),
           const _CertifierCard(
             name: '5. American Humane Certified (AHC)',
             verdict: 'Widely considered weakest major certifier',
             detail:
-                'Certifies over 1 billion animals on 8,000+ farms, including Butterball, Foster Farms, and Eggland\'s Best. No outdoor access required for any species. Enrichments "encouraged" but not required. Broiler space requirements only slightly exceed industry standards. Farrowing crates permitted for pigs. Farms can pass at 85% of criteria — consumers do not know which 15% were unmet. The ASPCA\'s Shop With Your Heart program does not recommend AHC. AHC relies on certification fees from its largest customers, creating a structural disincentive to raise standards.',
+                'Certifies over 1 billion animals on 8,000+ farms, including Butterball, Foster Farms, and Eggland\'s Best. No outdoor access required for any species. Enrichments "encouraged" but not required. Broiler space requirements only slightly exceed industry standards. Farrowing crates permitted for pigs. Its 2026 broiler audit requires every mandatory pass/fail item, a score of at least 85%, and an approved plan to correct the rest. For chicken, the ASPCA\'s ShopKind guide lists American Humane Certified in its third tier. AHC relies on certification fees from its largest customers, creating a structural disincentive to raise standards.',
           ),
           const _CertifierCard(
             name: '6. One Health Certified (OHC)',
@@ -793,7 +793,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
             programs:
                 'American Humane Certified, GAP Step 1, One Health Certified',
             description:
-                'Conditions only marginally better than standard industry practice. Space requirements barely exceed industry norms. The ASPCA\'s Shop With Your Heart program does not recommend these programs.',
+                'Conditions only marginally better than standard industry practice. Space requirements barely exceed industry norms.',
           ),
           const _WelfareRatingRow(
             color: FATTheme.tierMisleading,
@@ -818,14 +818,13 @@ final List<_LearnSection> _sections = <_LearnSection>[
               'After scanning a label, FAT shows a "Welfare Claims Detected" section with each certification or marketing claim found on the package. Tap any card to expand it and see:'),
           const _Bullets([
             'What the certification actually requires (outdoor access, cage prohibitions, antibiotic restrictions, slaughter auditing)',
-            'Whether the ASPCA\'s Shop With Your Heart program recommends the certification',
             'Key facts about the specific tier or program',
             'What consumers should know — honest context that the label itself does not provide',
           ]),
           const _Rule(),
           const _Head('Why This Matters'),
           const _Para(
-              'Consumers consistently report that animal welfare influences their purchasing decisions, but research shows most people cannot distinguish between certifications. A 2024 ASPCA survey found that over 80% of consumers expect "humanely raised" products to come from farms with outdoor access — yet several certified programs do not require it.'),
+              'Consumers consistently report that animal welfare influences their purchasing decisions, but research shows most people cannot distinguish between certifications. Several certified programs do not require outdoor access at all.'),
           const _Para(
               'FAT bridges this gap by showing you what each certification actually delivers, not just what the label implies.'),
           const _Rule(),

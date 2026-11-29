@@ -702,7 +702,6 @@ class _WelfareTier {
   final bool feedlotFinishingAllowed;
   final bool routineAntibioticsProhibited;
   final bool slaughterAudited;
-  final bool aspcaEndorsed;
   final List<String> keyFacts;
   final String whatConsumersShouldKnow;
 
@@ -716,7 +715,6 @@ class _WelfareTier {
     required this.feedlotFinishingAllowed,
     required this.routineAntibioticsProhibited,
     required this.slaughterAudited,
-    required this.aspcaEndorsed,
     required this.keyFacts,
     required this.whatConsumersShouldKnow,
   });
@@ -747,7 +745,6 @@ const List<_WelfareTier> _welfareTiers = [
     feedlotFinishingAllowed: false,
     routineAntibioticsProhibited: true,
     slaughterAudited: true,
-    aspcaEndorsed: true,
     keyFacts: [
       'Limited exclusively to independent family farms',
       'Continuous outdoor access on pasture or range required for all species',
@@ -768,7 +765,6 @@ const List<_WelfareTier> _welfareTiers = [
     feedlotFinishingAllowed: true,
     routineAntibioticsProhibited: true,
     slaughterAudited: true,
-    aspcaEndorsed: true,
     keyFacts: [
       'No cages, crates, or tie stalls — a real improvement over industry practice',
       'Outdoor access is NOT required at the base level',
@@ -789,7 +785,6 @@ const List<_WelfareTier> _welfareTiers = [
     feedlotFinishingAllowed: false,
     routineAntibioticsProhibited: true,
     slaughterAudited: true,
-    aspcaEndorsed: true,
     keyFacts: [
       'At least 6 hours of outdoor access per day required',
       'Minimum 2 sq ft of outdoor space per bird',
@@ -810,7 +805,6 @@ const List<_WelfareTier> _welfareTiers = [
     feedlotFinishingAllowed: false,
     routineAntibioticsProhibited: true,
     slaughterAudited: true,
-    aspcaEndorsed: true,
     keyFacts: [
       '108 sq ft of outdoor space per bird — substantially more than Free Range',
       'At least 6 hours of outdoor access per day',
@@ -831,16 +825,14 @@ const List<_WelfareTier> _welfareTiers = [
     feedlotFinishingAllowed: true,
     routineAntibioticsProhibited: true,
     slaughterAudited: false,
-    aspcaEndorsed: false,
     keyFacts: [
       'Lowest tier — no outdoor access required',
       'Feedlot finishing permitted for beef cattle',
       'Castration without anesthetic allowed',
       'Early weaning permitted',
-      'ASPCA does NOT endorse this tier',
     ],
     whatConsumersShouldKnow:
-        'This is GAP\'s lowest tier and the most commonly available at retail, including Whole Foods. It prohibits cages and crates but does not require outdoor access, and conditions may be only marginally better than standard industry practice. The ASPCA excludes Step 1 from its endorsement.',
+        'This is GAP\'s lowest tier and the most commonly available at retail, including Whole Foods. It prohibits cages and crates but does not require outdoor access, and conditions may be only marginally better than standard industry practice.',
   ),
   _WelfareTier(
     id: 'gap_step2',
@@ -852,13 +844,11 @@ const List<_WelfareTier> _welfareTiers = [
     feedlotFinishingAllowed: true,
     routineAntibioticsProhibited: true,
     slaughterAudited: false,
-    aspcaEndorsed: true,
     keyFacts: [
       'Adds environmental enrichment requirements over Step 1',
       'Still no outdoor access required',
       'Feedlot finishing still permitted for beef',
       'Longer minimum weaning age than Step 1',
-      'ASPCA endorses Step 2 and above',
     ],
     whatConsumersShouldKnow:
         'Step 2 adds enrichments like pecking objects for poultry and rooting materials for pigs, which is a real improvement. However, outdoor access is still not required and most animals may be raised in confinement.',
@@ -873,7 +863,6 @@ const List<_WelfareTier> _welfareTiers = [
     feedlotFinishingAllowed: false,
     routineAntibioticsProhibited: true,
     slaughterAudited: false,
-    aspcaEndorsed: true,
     keyFacts: [
       'First GAP tier to require outdoor access',
       'Seasonal outdoor access — birds can be confined until 4 weeks of age',
@@ -894,7 +883,6 @@ const List<_WelfareTier> _welfareTiers = [
     feedlotFinishingAllowed: false,
     routineAntibioticsProhibited: true,
     slaughterAudited: false,
-    aspcaEndorsed: true,
     keyFacts: [
       'Pasture-centered production system required',
       'Animals spend majority of time on pasture',
@@ -915,7 +903,6 @@ const List<_WelfareTier> _welfareTiers = [
     feedlotFinishingAllowed: false,
     routineAntibioticsProhibited: true,
     slaughterAudited: false,
-    aspcaEndorsed: true,
     keyFacts: [
       'Animals spend entire life on a single farm',
       'No physical alterations permitted',
@@ -936,7 +923,6 @@ const List<_WelfareTier> _welfareTiers = [
     feedlotFinishingAllowed: false,
     routineAntibioticsProhibited: true,
     slaughterAudited: true,
-    aspcaEndorsed: true,
     keyFacts: [
       'Government-regulated with federal enforcement authority',
       '2023 OLPS rule substantially upgraded animal welfare requirements',
@@ -957,7 +943,6 @@ const List<_WelfareTier> _welfareTiers = [
     feedlotFinishingAllowed: true,
     routineAntibioticsProhibited: false,
     slaughterAudited: true,
-    aspcaEndorsed: false,
     keyFacts: [
       'Space requirements only slightly above industry standard — less than 1 sq ft per bird',
       'Outdoor access NOT required for any species',
@@ -978,7 +963,6 @@ const List<_WelfareTier> _welfareTiers = [
     feedlotFinishingAllowed: false,
     routineAntibioticsProhibited: true,
     slaughterAudited: false,
-    aspcaEndorsed: true,
     keyFacts: [
       '100% grass and forage diet — no grain finishing',
       'Continuous access to pasture; no feedlot confinement',
@@ -1401,11 +1385,6 @@ class _CertificationCard extends StatelessWidget {
                       label: 'Slaughter audited',
                       value: tier.slaughterAudited ? 'Yes' : 'No',
                       positive: tier.slaughterAudited),
-                  const SizedBox(height: 6),
-                  _CertFactRow(
-                      label: 'ASPCA endorsed',
-                      value: tier.aspcaEndorsed ? 'Yes' : 'No',
-                      positive: tier.aspcaEndorsed),
                   if (tier.keyFacts.isNotEmpty) ...[
                     const SizedBox(height: 10),
                     const Text('Key Facts',
