@@ -414,6 +414,16 @@ class _MenuDishesScreenState extends State<MenuDishesScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
         children: [
+          if (widget.imagePaths.isNotEmpty) ...[
+            Text(widget.imagePaths.length == 1 ? 'Your menu photo' : 'Your menu photos',
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: FATTheme.textSecondary)),
+            const SizedBox(height: 6),
+            MenuPhotoStrip(paths: widget.imagePaths),
+            const SizedBox(height: 4),
+            const Text('Tap to see the whole page and zoom in.',
+                style: TextStyle(fontSize: 12, color: FATTheme.textSecondary)),
+            const SizedBox(height: 14),
+          ],
           Text(
             '${items.length} ${items.length == 1 ? 'dish' : 'dishes'} with meat or seafood · '
             '$withClaims with a sourcing claim',
@@ -1206,6 +1216,83 @@ class MenuReadTipsSheet extends StatelessWidget {
               ]),
             ),
         ]),
+      ),
+    );
+  }
+}
+
+
+// ── Menu photos ─────────────────────────────────────────────────────────────
+
+/// The menu page photos as a row of thumbnails at the top of Dishes found.
+class MenuPhotoStrip extends StatelessWidget {
+  final List<String> paths;
+  const MenuPhotoStrip({super.key, required this.paths});
+
+  @override
+  Widget build(BuildContext context) {
+    final existing = paths.where((p) => File(p).existsSync()).toList();
+    if (existing.isEmpty) return const SizedBox.shrink();
+    return SizedBox(
+      height: 150,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: existing.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 10),
+        itemBuilder: (context, i) => Semantics(
+          button: true,
+          label: 'Menu photo ${i + 1} of ${existing.length}. Opens the whole page.',
+          child: GestureDetector(
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              fullscreenDialog: true,
+              builder: (_) => MenuPhotoViewer(paths: existing, start: i),
+            )),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Stack(children: [
+                Image.file(File(existing[i]),
+                    width: existing.length == 1 ? 300 : 150, height: 150, fit: BoxFit.cover),
+                Positioned(
+                  right: 6,
+                  bottom: 6,
+                  child: Container(
+                    padding: const EdgeInsets.all(5),
+                    decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                    child: const Icon(Icons.open_in_full, size: 14, color: Colors.white),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Menu photos, whole page: swipe between pages, pinch to zoom.
+class MenuPhotoViewer extends StatelessWidget {
+  final List<String> paths;
+  final int start;
+  const MenuPhotoViewer({super.key, required this.paths, this.start = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: Text(paths.length == 1 ? 'Menu photo' : 'Menu photos'),
+      ),
+      body: PageView.builder(
+        controller: PageController(initialPage: start),
+        itemCount: paths.length,
+        itemBuilder: (_, i) => InteractiveViewer(
+          minScale: 1,
+          maxScale: 6,
+          child: Center(child: Image.file(File(paths[i]), fit: BoxFit.contain)),
+        ),
       ),
     );
   }

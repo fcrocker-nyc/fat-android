@@ -335,6 +335,16 @@ class MenuSegmenter {
           bool startsNew;
           if (current.isEmpty) {
             startsNew = false;
+          } else if (priced &&
+              current.length == 1 &&
+              MenuText.isAllCaps(MenuText.stripPrice(current.first)) &&
+              title &&
+              !capsTitle &&
+              !MenuText.hasTrailingPrice(text)) {
+            // "POLLO PARMIGIANA 38" over "Free range chicken parm": a short
+            // mixed-case line right under a priced ALL-CAPS name is its
+            // description, not the next dish.
+            startsNew = false;
           } else if (priced) {
             startsNew = title || capsTitle || MenuText.hasTrailingPrice(text);
           } else if (title && hasDescription) {
