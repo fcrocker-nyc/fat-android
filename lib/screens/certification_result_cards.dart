@@ -131,7 +131,7 @@ extension _GrassFedCredibilityLabel on _GrassFedCredibility {
       case _GrassFedCredibility.usdaProcessVerified:
         return 'USDA Process Verified';
       case _GrassFedCredibility.fsisApproved:
-        return 'USDA Label Approved (Affidavit Only)';
+        return 'USDA Label Approved (Producer Records)';
       case _GrassFedCredibility.partialClaim:
         return 'Partial Claim';
       case _GrassFedCredibility.weakerThanExpected:
@@ -166,7 +166,7 @@ class _GrassFedKB {
 
   static const alertGrassFedNoCert =
       'This label says "grass-fed" but has no third-party certification. '
-      'Under USDA rules, this claim is backed only by a producer affidavit — no audit.';
+      'USDA approved the claim on the producer\'s own records and signed statements — no on-farm audit.';
 
   static const alertGrassFinished =
       '"Grass-finished" is the WEAKER claim under USDA rules. '
@@ -183,7 +183,7 @@ class _GrassFedKB {
 
   static const alertAGACertified =
       'AGA-certified: 100% forage diet, no feedlot, no antibiotics, no hormones, '
-      'born and raised in the USA. Independently audited every 15 months.';
+      'born and raised in the USA. Independently audited.';
 
   static const alertAGWCertified =
       'Certified Grassfed by A Greener World: 100% forage diet with full birth-to-slaughter '
@@ -197,10 +197,10 @@ class _GrassFedKB {
   static const explainGrassFedFSIS =
       'Under current USDA guidance (FSIS-GD-2024-0006), "grass-fed" requires that cattle '
       'were fed exclusively forage after weaning. The diet must be 100% derived from grass, '
-      'forbs, legumes, hay, haylage, baleage, silage, corn silage (vegetative stage), and '
+      'forbs, legumes, brassicas, browse, hay, haylage, baleage, silage, crop residue without grain, and '
       'other roughage. Animals cannot be fed grain or grain by-products, must have continuous '
       'access to pasture during the growing season, and cannot be confined to a feedlot. '
-      'However, USDA approval is based on a producer affidavit — most farms are never audited.';
+      'However, USDA reviews the producer\'s documentation on paper — it does not audit farms.';
 
   static const explainGrassFinishedFSIS =
       'USDA treats "grass-finished" as a distinct and weaker claim than "grass-fed." '
@@ -219,7 +219,7 @@ class _GrassFedKB {
       'The American Grassfed Association certification (est. 2009) requires: 100% forage diet '
       'from weaning to harvest; raised on pasture, never confined; no antibiotics or added '
       'hormones; born and raised on American family farms. Producers are inspected by '
-      'independent third parties at least every 15 months. If an animal needs antibiotics, '
+      'independent third parties. If an animal needs antibiotics, '
       'it is treated but removed from the certified program.';
 
   static const explainAGW =
@@ -1539,7 +1539,7 @@ extension _PastureCredibilityLabel on _PastureCredibility {
       case _PastureCredibility.fsisLabelApproved:
         return 'USDA Label Approved (Producer Documentation)';
       case _PastureCredibility.fsisAffidavitOnly:
-        return 'USDA Label Approved (Affidavit Only)';
+        return 'USDA Label Approved (Producer Records)';
       case _PastureCredibility.marketingClaimOnly:
         return 'Marketing Claim Only';
     }
@@ -1694,7 +1694,7 @@ class _PastureKB {
   static const explainAGAPasture =
       'AGA\'s standard requires lifetime pasture access for cattle, sheep, goats, and bison '
       'with a 100% forage diet (no grain, no grain by-products), no confinement, and no '
-      'antibiotics or hormones. Independent third-party audit. AGA is the most common '
+      'antibiotics or hormones. Independent third-party audit. AGA is a '
       'third-party certifier that ties pasture access and grass-fed feeding into a single '
       'standard.';
 
@@ -1824,7 +1824,7 @@ class _PastureKB {
   // 7. Bare FSIS animal-raising claim (pasture raised / fed / grown, meadow
   //    raised, free range, free roaming) — only if no third-party / NOP / PVP
   //    match above. FSIS-inspected label → FSIS approved it on the producer's
-  //    documentation (Producer Affidavit); otherwise unverified. Mirrors iOS.
+  //    documentation (Producer Records); otherwise unverified. Mirrors iOS.
   if (!hasStrongerPastureClaim()) {
     for (final c in LabelInterpreter.fsisRaisingClaims) {
       if (!text.contains(c.$1)) continue;
@@ -1933,9 +1933,9 @@ String _pastureTitle(_PastureClaimType t) {
     case _PastureClaimType.usdaPVPPasture:
       return 'USDA Process Verified — Pasture / Outdoor Access';
     case _PastureClaimType.fsisFreeRange:
-      return 'Free Range (Affidavit Only)';
+      return 'Free Range (Producer Records)';
     case _PastureClaimType.fsisPastureRaisedAffidavit:
-      return 'Pasture Raised (Affidavit Only)';
+      return 'Pasture Raised (Producer Records)';
     case _PastureClaimType.humanelyRaisedUnverified:
       return 'Humanely Raised (Unverified)';
     case _PastureClaimType.pastureMarketingOnly:
@@ -2146,7 +2146,7 @@ extension _RegenCredibilityLabel on _RegenCredibility {
       case _RegenCredibility.usdaProcessVerified:
         return 'USDA Process Verified';
       case _RegenCredibility.fsisAffidavitOnly:
-        return 'USDA Label Approved (Affidavit Only)';
+        return 'USDA Label Approved (Producer Records)';
       case _RegenCredibility.marketingClaimOnly:
         return 'Marketing Claim Only';
     }
@@ -2196,7 +2196,7 @@ class _RegenKB {
 
   static const alertFSISAffidavit =
       '"Raised using Regenerative Agriculture Practices" was approved by USDA '
-      'based on a producer affidavit. There is no USDA regulatory definition of '
+      'based on the producer’s own documentation. There is no USDA regulatory definition of '
       'regenerative and no independent audit is required.';
 
   static const alertMarketingOnly =

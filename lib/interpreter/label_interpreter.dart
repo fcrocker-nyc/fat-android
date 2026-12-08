@@ -35,7 +35,7 @@ class LabelInterpreter {
         isMeat: species.status == DisclosureStatus.known);
     var baseFeed          = _detectFeed(normalized);
     // Uncertified "Grass Fed" on an inspected label: FSIS substantiates it
-    // through documentation reviewed at label approval → Producer Affidavit
+    // through documentation reviewed at label approval → Producer Records
     // (the species gate still downgrades pork/poultry). Mirrors iOS.
     if (fsisInspected &&
         baseFeed.status == DisclosureStatus.known &&
@@ -752,7 +752,7 @@ class LabelInterpreter {
     ];
     if (outdoor.any(text.contains)) {
       // FSIS animal-raising claim on an FSIS-inspected label → FSIS approved it
-      // on the producer's documentation (Producer Affidavit). Mirrors iOS.
+      // on the producer's documentation (Producer Records). Mirrors iOS.
       final dehyphenated = text.replaceAll('-', ' ');
       final hasFsisRaisingClaim =
           fsisRaisingClaims.any((c) => dehyphenated.contains(c.$1));
@@ -792,7 +792,7 @@ class LabelInterpreter {
   ];
 
   /// FSIS-inspected label (EST/P number or inspection legend) carrying an
-  /// animal-raising claim with no third-party seal / PVP → Producer Affidavit.
+  /// animal-raising claim with no third-party seal / PVP → Producer Records.
   static String pastureAlertFsisLabelApproved(String phrase) =>
       'This label uses "$phrase." USDA has no regulation defining the term, but it '
       'approves the claim on an inspected label only after the producer submits '
@@ -949,7 +949,7 @@ class LabelInterpreter {
         status: DisclosureStatus.known,
         value: 'Regenerative claim',
         credibility: ClaimCredibility.producerAffidavit,
-        credibilityNote: 'USDA-approved label language backed by producer affidavit only; no on-farm audit.',
+        credibilityNote: 'USDA-approved label language backed by the producer’s own records only; no on-farm audit.',
       );
     }
     return FATCategoryResult.missing;
@@ -990,7 +990,7 @@ class LabelInterpreter {
   }
 
   /// Antibiotic / hormone raising claims: FSIS approves the label on the
-  /// producer's documentation — Producer Affidavit, not verification.
+  /// producer's documentation — Producer Records, not verification.
   static const fsisLabelApprovalNote =
       "USDA-approved claim based on the producer's documentation — label approval is a "
       'paperwork review, not an on-farm audit or residue test.';

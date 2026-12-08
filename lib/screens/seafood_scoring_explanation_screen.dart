@@ -217,7 +217,7 @@ class SeafoodScoringExplanationScreen extends StatelessWidget {
         _statusRow(
             symbol: '📄',
             color: _amber,
-            title: 'Producer Affidavit',
+            title: 'Producer Records',
             detail:
                 'FDA or USDA approved the label language, backed by producer-maintained records and affidavits. No independent on-site audit. Examples: a country of origin that meets U.S. labeling rules, USDA-approved species name claims.'),
         const SizedBox(height: 10),

@@ -287,16 +287,16 @@ class ScoringExplanationScreen extends StatelessWidget {
         _statusRow(
             symbol: '📄',
             color: _amber,
-            title: 'Producer Affidavit',
+            title: 'Producer Records',
             detail:
-                'Claims USDA approved on the producer\'s documentation (label approval is not verification): USDA approved the wording on the label, backed by the producer\'s own affidavit and internal records. No independent on-farm audit. Examples: "Grass Fed," "Pasture Raised," "Free Range," or "No Antibiotics Ever" without a third-party cert mark, "Raised using Regenerative Agriculture Practices." Government oversight exists at the label-approval stage only. Moderate weight.'),
+                'Claims USDA approved on the producer\'s documentation (label approval is not verification): USDA approved the wording on the label, backed by the producer\'s own records and signed statements. No independent on-farm audit. Examples: "Grass Fed," "Pasture Raised," "Free Range," or "No Antibiotics Ever" without a third-party cert mark, "Raised using Regenerative Agriculture Practices." Government oversight exists at the label-approval stage only. Moderate weight.'),
         const SizedBox(height: 10),
         _statusRow(
             symbol: '⚠',
             color: _red,
             title: 'Unverified Marketing',
             detail:
-                'Printed on the label with no third-party audit and no government label-language approval. Examples: "humanely raised" without a certifier, "farm fresh," "all natural," "sustainably sourced." Low weight.'),
+                'Printed on the label with no third-party audit and no government label-language approval. Examples: "humanely raised" without a certifier, "farm fresh," "sustainably sourced." Low weight.'),
       ],
     );
   }

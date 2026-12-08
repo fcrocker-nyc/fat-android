@@ -556,7 +556,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
             'Step 1 — What was disclosed?\n'
             'We read the label and check which transparency categories are present. For meat, there are 16 categories (species, breed, country of origin, farm/ranch, processor, feed, animal welfare, pasture/outdoor access, regenerative/land use, quality, dietary attributes, medicine, age at slaughter, USDA required language, the establishment number, and supply-chain intermediaries). For seafood, there is a partly overlapping set of 16 categories with seafood-specific additions. Each category gets one of three states: Disclosed (green), Partially disclosed (amber), or Not disclosed (red).\n\n'
             'Step 2 — How credible is what was disclosed?\n'
-            'Disclosure alone isn\'t proof. A claim can be Third-Party Audited (independently audited on-farm by an organization that is neither the producer nor the regulator), USDA Process Verified Program (a USDA Process Verified Program — or another USDA program that audits or grades the claim, such as USDA grade marks — stands behind the claim; government-backed, but not an independent third-party audit), Producer Affidavit (claims USDA approved on the producer\'s documentation — label approval is not verification; e.g. Grass Fed, Pasture Raised, Free Range, No Antibiotics Ever without a certifier — no on-farm audit), or Unverified Marketing (the words are on the package with no audit and no government label-language approval). The same disclosure can carry very different weight depending on which of those four credibility tiers applies.\n\n'
+            'Disclosure alone isn\'t proof. A claim can be Third-Party Audited (independently audited on-farm by an organization that is neither the producer nor the regulator), USDA Process Verified Program (a USDA Process Verified Program — or another USDA program that audits or grades the claim, such as USDA grade marks — stands behind the claim; government-backed, but not an independent third-party audit), Producer Records (claims USDA approved on the producer\'s documentation — label approval is not verification; e.g. Grass Fed, Pasture Raised, Free Range, No Antibiotics Ever without a certifier — no on-farm audit), or Unverified Marketing (the words are on the package with no audit and no government label-language approval). The same disclosure can carry very different weight depending on which of those four credibility tiers applies.\n\n'
             'Step 3 — Who is behind this product, and what does the public record say?\n'
             'The label is one source of information. The processor\'s enforcement history, the parent company\'s ownership and concentration in the category, foreign ownership status, recall history, humane-handling violations, pathogen testing results, and HHI for the relevant supply chain are all relevant facts that don\'t appear on the label but do affect what the consumer is actually buying. FAT surfaces these facts when they are available in public records.\n\n'
             'FAT reports how many of the 16 categories a label discloses (Step 1) and how credible those disclosures are (Step 2). Step 3 sits alongside as public-record context — not part of the count. It is a count of what the label tells you, not a grade of the food. Step 3 can flag a product even when its label discloses a lot: a well-disclosed label whose processor has a recent recall, or whose parent corporation holds an HHI-flagged share of the market, is a different consumer story than the same label without that history.'),
@@ -603,7 +603,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
       _LearnTopic(
         title: 'Step 2 — How Credible Is the Disclosure',
         subtitle:
-            'Third-Party Audited · USDA Process Verified Program · Producer Affidavit · Unverified Marketing',
+            'Third-Party Audited · USDA Process Verified Program · Producer Records · Unverified Marketing',
         body: [
           const _Para(
               'Step 2 of a FAT read asks how credible the disclosed claim is. Disclosure (Step 1) tells you whether the label addressed a topic at all. Credibility tells you how much weight that claim carries.'),
@@ -627,16 +627,16 @@ final List<_LearnSection> _sections = <_LearnSection>[
           const _TierRow(
             icon: Icons.description_outlined,
             color: FATTheme.fatOrange,
-            title: 'Producer Affidavit',
+            title: 'Producer Records',
             description:
-                'Claims USDA approved on the producer\'s documentation (label approval is not verification): USDA reviewed and approved the wording on the label, backed by the producer\'s affidavit and internal records — no independent on-farm audit. Examples: "Grass Fed," "Pasture Raised," "Free Range," or "No Antibiotics Ever" without a third-party cert mark, "No Hormones Administered" (beef), "Raised using Regenerative Agriculture Practices." Government oversight exists at the label-approval stage only. Moderate score weight.',
+                'Claims USDA approved on the producer\'s documentation (label approval is not verification): USDA reviewed and approved the wording on the label, backed by the producer\'s own records and signed statements — no independent on-farm audit. Examples: "Grass Fed," "Pasture Raised," "Free Range," or "No Antibiotics Ever" without a third-party cert mark, "No Hormones Administered" (beef), "Raised using Regenerative Agriculture Practices." Government oversight exists at the label-approval stage only. Moderate score weight.',
           ),
           const _TierRow(
             icon: Icons.info_outline,
             color: FATTheme.fatRed,
             title: 'Unverified Marketing',
             description:
-                'Printed on the label with no third-party audit and no government label-language approval. The claim may still be true, but the consumer has no external confirmation. Examples: "Family Farm," "Humanely Raised" (without a certification logo), "All Natural," "Farm Fresh," "Sustainably Sourced." Lowest score weight.',
+                'Printed on the label with no third-party audit and no government label-language approval. The claim may still be true, but the consumer has no external confirmation. Examples: "Family Farm," "Humanely Raised" (without a certification logo), "Farm Fresh," "Sustainably Sourced." Lowest score weight.',
           ),
           const _Para(
               'Required label basics carry no tier. What USDA requires on the label — the inspection legend and establishment number, the product name and species, and USDA poultry class names such as Broiler, Fryer, Roaster, Capon or Cornish Game Hen (9 CFR 381.170) — is counted when present, but it is a required naming standard, not a verified claim, so it shows without a credibility tier. A class name implies an age range; a stated age or a USDA Process Verified Program claim on the same label still shows its own tier.'),
@@ -849,12 +849,12 @@ final List<_LearnSection> _sections = <_LearnSection>[
             'Partial Claims:\n'
             'USDA also permits partial grass-fed claims such as "75% grass-fed" or "90% grass-fed" as long as the percentage is disclosed on the label. These products appear alongside 100% grass-fed products on store shelves with no standardized visual distinction.\n\n'
             'How enforcement works:\n'
-            'USDA approves grass-fed labels based on a producer affidavit — a written statement that the feeding practices meet the standard. Most operations are never independently audited. Without a third-party certification, there is no on-farm verification.\n\n'
+            'Every grass-fed label claim needs USDA approval before use, but USDA does not visit farms to check it; it reviews documentation. The 2024 guideline recommends a written description of the controls that keep the diet claim valid from birth to slaughter, a signed and dated statement describing the animals’ diet, and written procedures for tracing, segregating, and handling nonconforming animals or product. USDA says it “strongly encourages” third-party certification, but does not require it. Without a certifier, the claim rests on the producer’s own protocols, records, and signed statements, reviewed on paper — there is no on-farm verification.\n\n'
             'Third-party certifications:\n'
             'Two independent programs audit grass-fed claims on farms:\n\n'
-            '• American Grassfed Association (AGA) — Requires 100% forage diet, no feedlot confinement, no antibiotics or hormones, born and raised in the USA. Independent inspection every 15 months.\n\n'
+            '• American Grassfed Association (AGA) — Requires 100% forage diet, no feedlot confinement, no antibiotics or hormones, born and raised in the USA. Inspected by independent third parties.\n\n'
             '• Certified Grassfed by A Greener World (AGW) — Requires 100% forage diet with birth-to-slaughter traceability. Can only be awarded to farms that also hold Animal Welfare Approved certification.\n\n'
-            'A third option, USDA Process Verified, is not a standard — the producer defines their own grass-fed protocol and USDA audits compliance with that self-defined standard. Two Process Verified operations may have materially different practices.\n\n'
+            'A third option, USDA Process Verified, is not a standard — the producer defines their own grass-fed protocol and USDA audits compliance with that self-defined standard. Two Process Verified operations may have materially different practices. Process Verified does not replace USDA review of the label claim itself.\n\n'
             'How FAT scores the Feed category:\n'
             'Because USDA defines "Grass Fed" as 100% forage after weaning with no feedlot confinement, a Grass Fed claim earns the Feed category. Weaker or mixed claims do not:\n\n'
             '• Grass Fed / Grassfed / Grass-Fed / 100% Grass-Fed — earns the category (all four are the same claim)\n'
@@ -865,10 +865,10 @@ final List<_LearnSection> _sections = <_LearnSection>[
             'The real limitation is verification, not meaning. USDA substantiates a grass-fed claim through documentation reviewed at label approval, not an on-farm audit. That is why certification changes the tier:\n\n'
             '• Claims backed by AGA or AGW certification are flagged as third-party audited\n'
             '• Claims with USDA Process Verified are flagged as producer-defined standards\n'
-            '• Claims with no certification are flagged as affidavit only — no independent audit\n'
+            '• Claims with no certification are flagged as producer records only — no independent on-farm audit\n'
             '• "Grass-finished" claims trigger a warning explaining that this is the weaker claim under USDA rules\n'
             '• Partial claims display the disclosed percentage\n\n'
-            'Source: FAT Research Paper No. 6 — Grass-Fed vs. Grass-Finished: What FSIS Actually Recognizes, and What Consumers Don\'t Know. Full paper available at farmanimaltransparency.org.'),
+            'Source: FAT Research Paper No. 6 — Grass-Fed vs. Grass-Finished: What FSIS Actually Recognizes, and What Consumers Don\'t Know. Full paper available at farmanimaltransparency.com.'),
       ),
       // 2.2b
       _LearnTopic(
@@ -948,12 +948,12 @@ final List<_LearnSection> _sections = <_LearnSection>[
         title: "Is any ground beef lab-grown?",
         subtitle: "Cell-cultivated meat and how to check a package",
         body: _text(
-            "No. As of October 2026, no cell-cultivated (lab-grown) beef has been cleared for sale in the United States.\n\n"
-            "U.S. clearances so far are chicken (UPSIDE Foods, GOOD Meat and Believer Meats, which has since closed), pork fat (Mission Barns) and salmon (Wildtype). Sales have been limited to a few restaurants and promotional retail sales.\n\n"
+            "No. As of December 2026, no cell-cultivated (lab-grown) beef has completed the federal review needed for sale in the United States.\n\n"
+            "Five products have completed FDA's voluntary pre-market consultation, which is not an approval: chicken (UPSIDE Foods, GOOD Meat and Believer Meats, which has since closed), pork fat (Mission Barns) and salmon (Wildtype). Meat and poultry also need USDA inspection and label approval before sale. Sales have been limited to a few restaurants and promotional retail sales.\n\n"
             'USDA must preapprove the label of any cell-cultivated meat or poultry product. Labels approved so far put "cell-cultivated" in front of the meat name, as in "cell-cultivated chicken."\n\n'
-            "Several states, including Montana, Florida, Alabama, Mississippi, Nebraska, Indiana and Texas, ban or restrict its sale.\n\n"
-            'How to check a package: real ground beef carries the USDA inspection mark and an establishment (EST) number. Scan it, and FAT names the processing plant that produced it. If a label ever says "cell-cultivated," the scan will tell you.\n\n'
-            "Videos claiming that store-brand ground beef is secretly lab-grown are false. Many are AI-generated.\n\n"
+            "Several states ban or restrict its sale. Florida, Alabama, Mississippi, Montana and Nebraska ban it; Indiana and Texas enacted two-year bans in 2025; and South Dakota began a five-year moratorium on July 1, 2026.\n\n"
+            'How to check a package: read the product name and ingredients. The USDA inspection mark and establishment (EST) number identify the inspected plant; by themselves they do not show how the meat was produced. Scan the package, and FAT names the plant behind the EST number. If the label says "cell-cultivated," the scan says so. A scan reads what the label discloses; it is not a laboratory test of what is in the package.\n\n'
+            "Videos claiming that store-brand ground beef is secretly lab-grown do not hold up against the federal record. Some appear to be AI-generated.\n\n"
             "Source: FAT research paper — Is My Ground Beef Lab-Grown? How to Check in 10 Seconds (Hamburger Research Series). Full paper at farmanimaltransparency.com/is-my-ground-beef-lab-grown/"),
       ),
       // 2.2c
@@ -966,8 +966,8 @@ final List<_LearnSection> _sections = <_LearnSection>[
             'The retail store exemption — 21 U.S.C. 661(c)(2), spelled out at 9 CFR 303.1(d) — covers the ordinary work of a retail meat counter: cutting a wholesale cut into retail cuts, and grinding. A store doing that work is not an "official establishment," so it has no establishment number of its own, and nothing obliges it to carry forward the number of the processing plant that supplied the box.\n\n'
             'What FAT does with it.\n'
             'When FAT detects a store-cut or store-ground package — an in-store scale label, a store-grind statement, a random-weight barcode, and no EST number — it does not flag the missing number as a violation. It marks the establishment-dependent categories — Processor, the USDA inspection mark, and Supply-Chain Intermediaries — "not applicable" (shown in blue) rather than "not disclosed" (red), and sets them aside from the disclosed count. The information was never required to travel to the store scale label, so its absence says nothing about the store. Scoring it like a national-brand package the company controls would blame the store for a gap that belongs to the regulation.\n\n'
-            'The one thing the store must keep.\n'
-            'For ground beef, a 2015 rule (9 CFR 320.1) requires the store to record its supplier establishment numbers, lot numbers, and grind dates in a grinder\'s log, kept for one year. So even when the number isn\'t on the tray, the answer exists behind the counter — it is fair to ask for it.\n\n'
+            'What the store must keep.\n'
+            'For ground beef, a 2015 rule (9 CFR 320.1) requires the store to record its supplier establishment numbers, lot numbers, and grind dates in a grinder\'s log, kept for one year. So even when the number isn\'t on the tray, the answer exists behind the counter — it is fair to ask for it. No rule requires the store to share it, and none forbids it. Steaks, roasts, and chops cut in-store have no comparable log, though the store’s ordinary purchase and receiving records can still support a traceback.\n\n'
             'Not a safety flag.\n'
             'A store-cut tray still meets every USDA minimum. The retail exemption is about who has to print an identifier, not about whether the meat was inspected.\n\n'
             'Source: FAT research paper — The Retail Exemption. Full paper at farmanimaltransparency.com/fat-research/.'),
@@ -1023,7 +1023,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
         title: 'Country of Origin Claims',
         subtitle: 'Born, raised, and processed distinctions',
         body: _text(
-            'Some labels state where animals were born, raised, or harvested. Others use general phrases such as "Product of the U.S." or provide no origin information.\n\n'
+            'Some labels state where animals were born, raised, or harvested. Others say "Product of USA," or provide no origin information.\n\nSince January 1, 2026, a "Product of USA" or "Made in the USA" claim on meat means the animal was born, raised, slaughtered, and processed in the United States. The claim is voluntary, so a label without it does not mean the product is foreign.\n\n'
             'FAT reports origin claims as disclosed only when the label provides specific, reliable information.'),
       ),
       // 2.6
@@ -1065,7 +1065,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
             '• Claims backed by independent welfare certification are treated as third-party verified\n'
             '• "Humanely raised" or "animal welfare" language without certification is flagged as label claim only\n'
             '• USDA humane-handling enforcement data for the processing establishment is shown when available\n'
-            '• "Cage-free," "free-range," and "pasture-raised" are scored separately based on the specific term used and whether a certifier is identified. On a USDA-inspected label (establishment number or inspection legend) with no certifier, "pasture raised" and "free range" are rated Producer Affidavit: USDA approved them on the producer’s documentation, and label approval is not verification — USDA does not audit the farm\n'
+            '• "Cage-free," "free-range," and "pasture-raised" are scored separately based on the specific term used and whether a certifier is identified. On a USDA-inspected label (establishment number or inspection legend) with no certifier, "pasture raised" and "free range" are rated Producer Records: USDA approved them on the producer’s documentation, and label approval is not verification — USDA does not audit the farm\n'
             '• Missing welfare disclosure is flagged as missing information — not evidence of poor welfare or good welfare\n\n'
             'Source: FAT Animal Welfare Research Series. Full papers available at farmanimaltransparency.com/fat-research/#fat-topic-animal-welfare-research-series.'),
       ),
@@ -1530,7 +1530,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
           const _Para(
               'FAT evaluates seafood labels using the same two-question model used for meat: what does the label disclose, and how credible is the claim?'),
           const _Para(
-              'The disclosure statuses (Known, Partial, Missing) and the four credibility tiers (Third-Party Audited, USDA / FDA program, Producer Affidavit, Unverified Marketing) work identically — on seafood the government-program tier is labeled "USDA / FDA program" because seafood programs such as USDA catfish inspection are not Process Verified Programs. What changes are the 16 categories themselves, adapted for the regulatory, supply-chain, and species-identification realities of seafood.'),
+              'The disclosure statuses (Known, Partial, Missing) and the four credibility tiers (Third-Party Audited, USDA / FDA program, Producer Records, Unverified Marketing) work identically — on seafood the government-program tier is labeled "USDA / FDA program" because seafood programs such as USDA catfish inspection are not Process Verified Programs. What changes are the 16 categories themselves, adapted for the regulatory, supply-chain, and species-identification realities of seafood.'),
           const _Rule(),
           _Box(
             heading: '16 Seafood Transparency Categories',
@@ -1576,7 +1576,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
               _TierRow(
                 icon: Icons.description_outlined,
                 color: FATTheme.fatOrange,
-                title: 'Producer Affidavit',
+                title: 'Producer Records',
                 description:
                     'FDA or USDA approved the label language, backed by producer-maintained records and affidavits. No independent audit. Examples: a country of origin and production method that meet U.S. labeling rules, USDA-approved species name claims.',
               ),

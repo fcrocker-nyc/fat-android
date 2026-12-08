@@ -16,7 +16,7 @@ enum ClaimCredibility {
     switch (this) {
       case verified:          return 'Third-Party Audited';
       case usdaApproved:      return 'USDA Process Verified Program';
-      case producerAffidavit: return 'Producer Affidavit';
+      case producerAffidavit: return 'Producer Records';
       case labelClaimOnly:    return 'Unverified Marketing';
     }
   }
@@ -28,7 +28,7 @@ enum ClaimCredibility {
       case usdaApproved:
         return 'A USDA Process Verified Program — or another USDA program that audits or grades the claim, such as USDA grade marks — stands behind the claim. Government-backed, but not an independent third-party audit. (Also used for identity substantiated via EPA NPDES CAFO permit or qualifying state CAFO permit, per FAT DSA v1.1.)';
       case producerAffidavit:
-        return 'Claim USDA approved on the producer\'s documentation (label approval is not verification) — the producer\'s affidavit and records are the only backing; no independent on-farm audit.';
+        return 'Claim USDA approved on the producer\'s documentation (label approval is not verification) — the producer\'s own records and signed statements are the only backing; no independent on-farm audit.';
       case labelClaimOnly:
         return 'Printed on the label with no known third-party audit and no government label-language approval.';
     }
