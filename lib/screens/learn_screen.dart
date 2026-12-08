@@ -556,7 +556,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
             'Step 1 — What was disclosed?\n'
             'We read the label and check which transparency categories are present. For meat, there are 16 categories (species, breed, country of origin, farm/ranch, processor, feed, animal welfare, pasture/outdoor access, regenerative/land use, quality, dietary attributes, medicine, age at slaughter, USDA required language, the establishment number, and supply-chain intermediaries). For seafood, there is a partly overlapping set of 16 categories with seafood-specific additions. Each category gets one of three states: Disclosed (green), Partially disclosed (amber), or Not disclosed (red).\n\n'
             'Step 2 — How credible is what was disclosed?\n'
-            'Disclosure alone isn\'t proof. A claim can be Third-Party Audited (independently audited on-farm by an organization that is neither the producer nor the regulator), USDA Process Verified Program (a USDA Process Verified Program — or another USDA program that audits or grades the claim, such as USDA grade marks — stands behind the claim; government-backed, but not an independent third-party audit), Producer Affidavit (claims USDA approved on the producer\'s documentation — label approval is not verification; e.g. Grass Fed, Pasture Raised, Free Range, No Antibiotics Ever without a certifier — no on-farm audit), or Unverified Marketing (the words are on the package with no audit and no government label-language approval). The same disclosure can carry very different weight depending on which of those four credibility tiers applies.\n\n'
+            'Disclosure alone isn\'t proof. A claim can be Third-Party Audited (independently audited on-farm by an organization that is neither the producer nor the regulator), USDA Process Verified Program (a USDA Process Verified Program — or another USDA program that audits or grades the claim, such as USDA grade marks — stands behind the claim; government-backed, but not an independent third-party audit), Producer Records (claims USDA approved on the producer\'s documentation — label approval is not verification; e.g. Grass Fed, Pasture Raised, Free Range, No Antibiotics Ever without a certifier — no on-farm audit), or Unverified Marketing (the words are on the package with no audit and no government label-language approval). The same disclosure can carry very different weight depending on which of those four credibility tiers applies.\n\n'
             'Step 3 — Who is behind this product, and what does the public record say?\n'
             'The label is one source of information. The processor\'s enforcement history, the parent company\'s ownership and concentration in the category, foreign ownership status, recall history, humane-handling violations, pathogen testing results, and HHI for the relevant supply chain are all relevant facts that don\'t appear on the label but do affect what the consumer is actually buying. FAT surfaces these facts when they are available in public records.\n\n'
             'FAT reports how many of the 16 categories a label discloses (Step 1) and how credible those disclosures are (Step 2). Step 3 sits alongside as public-record context — not part of the count. It is a count of what the label tells you, not a grade of the food. Step 3 can flag a product even when its label discloses a lot: a well-disclosed label whose processor has a recent recall, or whose parent corporation holds an HHI-flagged share of the market, is a different consumer story than the same label without that history.'),
@@ -603,7 +603,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
       _LearnTopic(
         title: 'Step 2 — How Credible Is the Disclosure',
         subtitle:
-            'Third-Party Audited · USDA Process Verified Program · Producer Affidavit · Unverified Marketing',
+            'Third-Party Audited · USDA Process Verified Program · Producer Records · Unverified Marketing',
         body: [
           const _Para(
               'Step 2 of a FAT read asks how credible the disclosed claim is. Disclosure (Step 1) tells you whether the label addressed a topic at all. Credibility tells you how much weight that claim carries.'),
@@ -627,16 +627,16 @@ final List<_LearnSection> _sections = <_LearnSection>[
           const _TierRow(
             icon: Icons.description_outlined,
             color: FATTheme.fatOrange,
-            title: 'Producer Affidavit',
+            title: 'Producer Records',
             description:
-                'Claims USDA approved on the producer\'s documentation (label approval is not verification): USDA reviewed and approved the wording on the label, backed by the producer\'s affidavit and internal records — no independent on-farm audit. Examples: "Grass Fed," "Pasture Raised," "Free Range," or "No Antibiotics Ever" without a third-party cert mark, "No Hormones Administered" (beef), "Raised using Regenerative Agriculture Practices." Government oversight exists at the label-approval stage only. Moderate score weight.',
+                'Claims USDA approved on the producer\'s documentation (label approval is not verification): USDA reviewed and approved the wording on the label, backed by the producer\'s own records and signed statements — no independent on-farm audit. Examples: "Grass Fed," "Pasture Raised," "Free Range," or "No Antibiotics Ever" without a third-party cert mark, "No Hormones Administered" (beef), "Raised using Regenerative Agriculture Practices." Government oversight exists at the label-approval stage only. Moderate score weight.',
           ),
           const _TierRow(
             icon: Icons.info_outline,
             color: FATTheme.fatRed,
             title: 'Unverified Marketing',
             description:
-                'Printed on the label with no third-party audit and no government label-language approval. The claim may still be true, but the consumer has no external confirmation. Examples: "Family Farm," "Humanely Raised" (without a certification logo), "All Natural," "Farm Fresh," "Sustainably Sourced." Lowest score weight.',
+                'Printed on the label with no third-party audit and no government label-language approval. The claim may still be true, but the consumer has no external confirmation. Examples: "Family Farm," "Humanely Raised" (without a certification logo), "Farm Fresh," "Sustainably Sourced." Lowest score weight.',
           ),
           const _Para(
               'Required label basics carry no tier. What USDA requires on the label — the inspection legend and establishment number, the product name and species, and USDA poultry class names such as Broiler, Fryer, Roaster, Capon or Cornish Game Hen (9 CFR 381.170) — is counted when present, but it is a required naming standard, not a verified claim, so it shows without a credibility tier. A class name implies an age range; a stated age or a USDA Process Verified Program claim on the same label still shows its own tier.'),
@@ -1065,7 +1065,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
             '• Claims backed by independent welfare certification are treated as third-party verified\n'
             '• "Humanely raised" or "animal welfare" language without certification is flagged as label claim only\n'
             '• USDA humane-handling enforcement data for the processing establishment is shown when available\n'
-            '• "Cage-free," "free-range," and "pasture-raised" are scored separately based on the specific term used and whether a certifier is identified. On a USDA-inspected label (establishment number or inspection legend) with no certifier, "pasture raised" and "free range" are rated Producer Affidavit: USDA approved them on the producer’s documentation, and label approval is not verification — USDA does not audit the farm\n'
+            '• "Cage-free," "free-range," and "pasture-raised" are scored separately based on the specific term used and whether a certifier is identified. On a USDA-inspected label (establishment number or inspection legend) with no certifier, "pasture raised" and "free range" are rated Producer Records: USDA approved them on the producer’s documentation, and label approval is not verification — USDA does not audit the farm\n'
             '• Missing welfare disclosure is flagged as missing information — not evidence of poor welfare or good welfare\n\n'
             'Source: FAT Animal Welfare Research Series. Full papers available at farmanimaltransparency.com/fat-research/#fat-topic-animal-welfare-research-series.'),
       ),
@@ -1530,7 +1530,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
           const _Para(
               'FAT evaluates seafood labels using the same two-question model used for meat: what does the label disclose, and how credible is the claim?'),
           const _Para(
-              'The disclosure statuses (Known, Partial, Missing) and the four credibility tiers (Third-Party Audited, USDA / FDA program, Producer Affidavit, Unverified Marketing) work identically — on seafood the government-program tier is labeled "USDA / FDA program" because seafood programs such as USDA catfish inspection are not Process Verified Programs. What changes are the 16 categories themselves, adapted for the regulatory, supply-chain, and species-identification realities of seafood.'),
+              'The disclosure statuses (Known, Partial, Missing) and the four credibility tiers (Third-Party Audited, USDA / FDA program, Producer Records, Unverified Marketing) work identically — on seafood the government-program tier is labeled "USDA / FDA program" because seafood programs such as USDA catfish inspection are not Process Verified Programs. What changes are the 16 categories themselves, adapted for the regulatory, supply-chain, and species-identification realities of seafood.'),
           const _Rule(),
           _Box(
             heading: '16 Seafood Transparency Categories',
@@ -1576,7 +1576,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
               _TierRow(
                 icon: Icons.description_outlined,
                 color: FATTheme.fatOrange,
-                title: 'Producer Affidavit',
+                title: 'Producer Records',
                 description:
                     'FDA or USDA approved the label language, backed by producer-maintained records and affidavits. No independent audit. Examples: a country of origin and production method that meet U.S. labeling rules, USDA-approved species name claims.',
               ),

@@ -1539,7 +1539,7 @@ extension _PastureCredibilityLabel on _PastureCredibility {
       case _PastureCredibility.fsisLabelApproved:
         return 'USDA Label Approved (Producer Documentation)';
       case _PastureCredibility.fsisAffidavitOnly:
-        return 'USDA Label Approved (Affidavit Only)';
+        return 'USDA Label Approved (Producer Records)';
       case _PastureCredibility.marketingClaimOnly:
         return 'Marketing Claim Only';
     }
@@ -1824,7 +1824,7 @@ class _PastureKB {
   // 7. Bare FSIS animal-raising claim (pasture raised / fed / grown, meadow
   //    raised, free range, free roaming) — only if no third-party / NOP / PVP
   //    match above. FSIS-inspected label → FSIS approved it on the producer's
-  //    documentation (Producer Affidavit); otherwise unverified. Mirrors iOS.
+  //    documentation (Producer Records); otherwise unverified. Mirrors iOS.
   if (!hasStrongerPastureClaim()) {
     for (final c in LabelInterpreter.fsisRaisingClaims) {
       if (!text.contains(c.$1)) continue;
@@ -1933,9 +1933,9 @@ String _pastureTitle(_PastureClaimType t) {
     case _PastureClaimType.usdaPVPPasture:
       return 'USDA Process Verified — Pasture / Outdoor Access';
     case _PastureClaimType.fsisFreeRange:
-      return 'Free Range (Affidavit Only)';
+      return 'Free Range (Producer Records)';
     case _PastureClaimType.fsisPastureRaisedAffidavit:
-      return 'Pasture Raised (Affidavit Only)';
+      return 'Pasture Raised (Producer Records)';
     case _PastureClaimType.humanelyRaisedUnverified:
       return 'Humanely Raised (Unverified)';
     case _PastureClaimType.pastureMarketingOnly:
@@ -2146,7 +2146,7 @@ extension _RegenCredibilityLabel on _RegenCredibility {
       case _RegenCredibility.usdaProcessVerified:
         return 'USDA Process Verified';
       case _RegenCredibility.fsisAffidavitOnly:
-        return 'USDA Label Approved (Affidavit Only)';
+        return 'USDA Label Approved (Producer Records)';
       case _RegenCredibility.marketingClaimOnly:
         return 'Marketing Claim Only';
     }
@@ -2196,7 +2196,7 @@ class _RegenKB {
 
   static const alertFSISAffidavit =
       '"Raised using Regenerative Agriculture Practices" was approved by USDA '
-      'based on a producer affidavit. There is no USDA regulatory definition of '
+      'based on the producer’s own documentation. There is no USDA regulatory definition of '
       'regenerative and no independent audit is required.';
 
   static const alertMarketingOnly =

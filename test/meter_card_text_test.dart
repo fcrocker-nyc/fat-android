@@ -184,7 +184,7 @@ PACKED ON 09/12 SELL BY 09/15
             credibility: ClaimCredibility.producerAffidavit),
       };
       expect(MeterCardText.claimPillText(cats),
-          '2 raising claims: "No Antibiotics Ever", "No Hormones Administered" — Producer Affidavit');
+          '2 raising claims: "No Antibiotics Ever", "No Hormones Administered" — Producer Records');
     });
   });
 

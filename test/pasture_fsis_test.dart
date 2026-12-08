@@ -7,7 +7,7 @@ import 'package:fat_app/models/fat_models.dart';
 /// inspected label only with producer documentation (FSIS-GD-2024-0006);
 /// label approval is a paperwork review, not verification, so — like "Raised
 /// Without Antibiotics" and an uncertified "Grass Fed" — the bare claim rates
-/// Producer Affidavit. Status never changes; only tier + note. Mirrors
+/// Producer Records. Status never changes; only tier + note. Mirrors
 /// PastureFSISTests.swift.
 void main() {
   Map<FATCategory, FATCategoryResult> interp(String t) =>
@@ -16,7 +16,7 @@ void main() {
   const fsisBeef = 'Ground Beef\nPasture Raised\nRaised Without Antibiotics\n'
       'EST. 45029\nProduct of USA';
 
-  test('USDA pasture raised → Producer Affidavit in both rows', () {
+  test('USDA pasture raised → Producer Records in both rows', () {
     final c = interp(fsisBeef);
     expect(c[FATCategory.feed]?.status, DisclosureStatus.known);
     expect(c[FATCategory.feed]?.credibility, ClaimCredibility.producerAffidavit);
@@ -70,7 +70,7 @@ void main() {
     expect(c[FATCategory.animalWelfare]?.credibility, ClaimCredibility.verified);
   });
 
-  test('Free range chicken with P-number → Producer Affidavit', () {
+  test('Free range chicken with P-number → Producer Records', () {
     final c = interp('Free Range Chicken Breast P-20540');
     expect(c[FATCategory.feed]?.status, DisclosureStatus.known);
     expect(c[FATCategory.feed]?.credibility, ClaimCredibility.producerAffidavit);
@@ -89,7 +89,7 @@ void main() {
         ClaimCredibility.producerAffidavit);
   });
 
-  test('Uncertified grass fed on inspected label → Producer Affidavit', () {
+  test('Uncertified grass fed on inspected label → Producer Records', () {
     final withEst = interp('Grass Fed Ground Beef EST. 45029');
     expect(withEst[FATCategory.feed]?.status, DisclosureStatus.known);
     expect(withEst[FATCategory.feed]?.credibility,
@@ -99,7 +99,7 @@ void main() {
     expect(noEst[FATCategory.feed]?.credibility, ClaimCredibility.labelClaimOnly);
   });
 
-  test('Hormone/antibiotic claims Producer Affidavit unless PVP', () {
+  test('Hormone/antibiotic claims Producer Records unless PVP', () {
     final plain = interp(
         'Beef Steak No Hormones Administered No Antibiotics Ever EST. 45029');
     expect(plain[FATCategory.hormones]?.status, DisclosureStatus.known);
@@ -125,7 +125,7 @@ void main() {
         'USDA Process Verified Program');
     expect(ClaimCredibility.usdaApproved.seafoodDisplayName, 'USDA / FDA program');
     expect(ClaimCredibility.producerAffidavit.seafoodDisplayName,
-        'Producer Affidavit');
+        'Producer Records');
     expect(ClaimCredibility.usdaApproved.name, 'usdaApproved');
   });
 
