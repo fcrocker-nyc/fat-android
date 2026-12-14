@@ -1663,8 +1663,9 @@ class _PastureKB {
       '(FSIS-GD-2024-0006). No independent on-farm audit required.';
 
   static const alertHumanelyRaisedUnverified =
-      'There is no USDA regulatory definition of "humanely raised." Without third-party '
-      'certification (e.g., Certified Humane, Animal Welfare Approved, GAP), the claim is unverified.';
+      'There is no USDA regulatory definition of "humanely raised." No certifier '
+      '(e.g., Certified Humane, Animal Welfare Approved, GAP) is named with the claim, '
+      'and FAT does not know what evidence was submitted for it.';
 
   static const explainNoFSISPastureDefinition =
       'USDA does not define "pasture raised" in regulation. USDA reviews the claim '

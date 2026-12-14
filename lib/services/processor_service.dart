@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
+import '../interpreter/establishment_wording.dart';
 import 'establishments_service.dart';
 import 'fsis_plant_names.dart';
 
@@ -40,7 +41,7 @@ class ProcessorService {
         return null;
       }
       final rec = ProcessorRecord.fromJson(Map<String, dynamic>.from(d),
-          digits: digits);
+          digits: digits, lastModifiedHeader: r.headers['last-modified']);
       _cache[digits] = rec;
       return rec;
     } catch (_) {
@@ -119,6 +120,12 @@ class ProcessorRecord {
 
   final String? generatedDate;
 
+  /// When the plant-record data FAT serves was last refreshed, as a display
+  /// string ("December 8, 2026"). Read from the record itself when it carries
+  /// a date, otherwise from the Last-Modified date of the record file. Null
+  /// when neither is available — the UI then says the date is not available.
+  final String? dataRefreshed;
+
   /// Full FSIS number from fat/v1/establishments (e.g. "M245C+V245C").
   final String? fullEstNumber;
   /// fat/v1/establishments record_url ("Full FSIS record").
@@ -158,6 +165,7 @@ class ProcessorRecord {
     required this.residueCount,
     required this.residueItems,
     this.generatedDate,
+    this.dataRefreshed,
     this.fullEstNumber,
     this.recordUrl,
     this.endpointPlant,
@@ -196,6 +204,7 @@ class ProcessorRecord {
         residueCount: residueCount,
         residueItems: residueItems,
         generatedDate: generatedDate,
+        dataRefreshed: dataRefreshed,
         fullEstNumber: p.establishmentNumber,
         recordUrl: p.recordUrl,
         resolvedPlant: p,
@@ -240,7 +249,7 @@ class ProcessorRecord {
   }
 
   factory ProcessorRecord.fromJson(Map<String, dynamic> j,
-      {String? digits}) {
+      {String? digits, String? lastModifiedHeader}) {
     final est = Map<String, dynamic>.from(j['establishment'] ?? {});
     final species = Map<String, dynamic>.from(j['species'] ?? {});
     final pathogen = Map<String, dynamic>.from(j['pathogen_testing'] ?? {});
@@ -316,6 +325,8 @@ class ProcessorRecord {
       residueCount: asInt(residues['count']),
       residueItems: items(residues),
       generatedDate: asStr(meta['generated_date']),
+      dataRefreshed: EstablishmentWording.refreshDate(
+          json: j, lastModifiedHeader: lastModifiedHeader),
     );
   }
 

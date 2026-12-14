@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+import '../interpreter/disclosure_status.dart';
 import '../models/fat_models.dart';
 import '../interpreter/foreign_establishment.dart';
 import '../interpreter/label_interpreter.dart';
@@ -73,6 +74,12 @@ class _ScanScreenState extends State<ScanScreen> {
   // marked Revised.
   String _pendingBaseText = '';
   List<String> _pendingBasePaths = const [];
+  // Off by default: unless the shopper says the photos show the whole label,
+  // anything FAT cannot find is "Not visible in submitted image". Android
+  // evaluates as soon as a photo is taken, so the switch is set before
+  // scanning; it is carried through an "add another scan" revision and reset
+  // once the evaluation is closed.
+  bool _wholeLabelPhotographed = false;
 
   @override
   void didUpdateWidget(ScanScreen old) {
@@ -187,6 +194,7 @@ class _ScanScreenState extends State<ScanScreen> {
           productionSystem: si.productionSystem,
           detectedEstablishmentNumber: si.detectedEstablishmentNumber,
           isRevised: isRevision,
+          wholeLabelPhotographed: _wholeLabelPhotographed,
           imagePaths: imagePaths,
         );
       } else {
@@ -277,6 +285,7 @@ class _ScanScreenState extends State<ScanScreen> {
           isPreparedFood: prepared.isPrepared,
           preparedFsisJurisdiction: preparedFsis,
           isRevised: isRevision,
+          wholeLabelPhotographed: _wholeLabelPhotographed,
           imagePaths: imagePaths,
         );
       }
@@ -298,6 +307,8 @@ class _ScanScreenState extends State<ScanScreen> {
         _pendingBaseText = fatResult.scannedText;
         _pendingBasePaths = fatResult.imagePaths;
         await _pickAndScan(ImageSource.camera);
+      } else if (mounted) {
+        setState(() => _wholeLabelPhotographed = false);
       }
     } catch (e) {
       setState(() => _errorMessage = 'Error processing image: $e');
@@ -377,6 +388,42 @@ class _ScanScreenState extends State<ScanScreen> {
     );
   }
 
+  /// "These photos show the whole label" — Appendix F, Rule 3. Off unless the
+  /// shopper turns it on.
+  Widget _wholeLabelSwitch() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                DisclosureWording.wholeLabelToggle,
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black),
+              ),
+            ),
+            Switch(
+              key: const Key('scan.wholeLabelToggle'),
+              value: _wholeLabelPhotographed,
+              activeTrackColor: FATTheme.scanGreen,
+              onChanged: (v) => setState(() => _wholeLabelPhotographed = v),
+            ),
+          ],
+        ),
+        Text(
+          DisclosureWording.wholeLabelHelp,
+          style: TextStyle(
+              fontSize: 13,
+              height: 1.3,
+              color: Colors.black.withValues(alpha: 0.7)),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -447,6 +494,8 @@ class _ScanScreenState extends State<ScanScreen> {
                   style: const TextStyle(
                       fontSize: 14, height: 1.3, color: Colors.black),
                 ),
+                const SizedBox(height: 14),
+                _wholeLabelSwitch(),
               ],
               if (_errorMessage != null) ...[
                 const SizedBox(height: 16),

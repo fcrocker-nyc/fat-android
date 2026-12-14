@@ -193,6 +193,12 @@ class ScanStore extends ChangeNotifier {
 
   // ── Serialization ────────────────────────────────────────────────────────
 
+  /// Test seams for the saved-scan round trip (old records must still decode).
+  @visibleForTesting
+  Map<String, dynamic> debugResultToMap(FATResult r) => _resultToMap(r);
+  @visibleForTesting
+  FATResult debugResultFromMap(Map<String, dynamic> m) => _resultFromMap(m);
+
   Map<String, dynamic> _resultToMap(FATResult r) => {
     'id':           r.id,
     'scannedText':  r.scannedText,
@@ -214,6 +220,7 @@ class ScanStore extends ChangeNotifier {
     'estSpeciesMismatchNote': r.estSpeciesMismatchNote,
     'speciesClaimMisuseNote': r.speciesClaimMisuseNote,
     'isRevised':              r.isRevised,
+    'wholeLabelPhotographed': r.wholeLabelPhotographed,
     'foreignEstablishment':      r.foreignEstablishment,
     'foreignEstablishmentToken': r.foreignEstablishmentToken,
     'foreignCountry':            r.foreignCountry,
@@ -277,6 +284,9 @@ class ScanStore extends ChangeNotifier {
       seafoodCategories:          seafoodCategories,
       isSiluriformes:             m['isSiluriformes'] as bool? ?? false,
       isRevised:                  m['isRevised'] as bool? ?? false,
+      // Absent on scans saved before this field existed (and tolerated if a
+      // future build stores something else): decode to false, never throw.
+      wholeLabelPhotographed:     m['wholeLabelPhotographed'] == true,
       productionMethod: methodStr == null
           ? null
           : SeafoodProductionMethod.values.firstWhere((p) => p.name == methodStr,
