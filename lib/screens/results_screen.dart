@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../widgets/label_evidence_cards.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import '../services/big_four_ownership.dart';
@@ -551,6 +552,10 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 PastureResultCard.maybeFrom(result, result.scannedText),
                 RegenerativeResultCard.maybeFrom(result, result.scannedText),
               ].whereType<Widget>(),
+              // Ingredient / additive / processing / product-identity evidence
+              // cards (label_evidence.dart). Display only — no status or count change.
+              LabelEvidenceSection(
+                  scannedText: result.scannedText, productType: ProductType.meat),
               if (_envWatch.isNotEmpty)
                 EnvironmentalWatchCard(matters: _envWatch),
               _actions(context),

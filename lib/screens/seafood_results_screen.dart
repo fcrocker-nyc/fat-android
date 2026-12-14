@@ -3,6 +3,7 @@ import '../interpreter/prepared_food.dart';
 import '../widgets/label_image_viewer.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../widgets/label_evidence_cards.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import '../models/fat_models.dart';
@@ -259,6 +260,11 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
               else if (_processor != null)
                 _fsisRecordSection(),
               _categorySection(),
+              // Additive / water / glaze / identity evidence cards
+              // (label_evidence.dart). Display only — no status or count change.
+              LabelEvidenceSection(
+                  scannedText: widget.result.scannedText,
+                  productType: ProductType.seafood),
               if (_envWatch.isNotEmpty)
                 EnvironmentalWatchCard(matters: _envWatch),
               _actions(context),
