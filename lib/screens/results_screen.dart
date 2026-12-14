@@ -56,8 +56,15 @@ class ResultsScreen extends StatefulWidget {
   /// "add another scan & re-evaluate" link (pops back with a sentinel the
   /// scan screen acts on). False when opened from History.
   final bool canAddScan;
+  /// Sample-screen mode: an invented plant record shown in place of the
+  /// network lookups. Null in normal use.
+  final ProcessorRecord? sampleProcessor;
   const ResultsScreen(
-      {super.key, required this.result, this.imagePaths = const [], this.canAddScan = false});
+      {super.key,
+      required this.result,
+      this.imagePaths = const [],
+      this.canAddScan = false,
+      this.sampleProcessor});
 
   @override
   State<ResultsScreen> createState() => _ResultsScreenState();
@@ -107,6 +114,11 @@ class _ResultsScreenState extends State<ResultsScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.sampleProcessor != null) {
+      // Invented sample data: nothing to look up.
+      _processor = widget.sampleProcessor;
+      return;
+    }
     _loadOshaPenalty();
     _loadBetaAgonists();
     _loadEnvWatch();
@@ -1690,6 +1702,19 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 source: EvidenceSource.label)
           else
             _scanFact('Establishment number', absent),
+          // What the photo does not show is said to be not visible — never
+          // that it is not on the package.
+          if (_categoriesWith(DisclosureDisplayStatus.notExamined).isNotEmpty) ...[
+            const Divider(height: 20),
+            KeyedSubtree(
+              key: const Key('scanResultNotVisible'),
+              child: _scanFact(
+                  DisclosureWording.notVisible,
+                  _categoriesWith(DisclosureDisplayStatus.notExamined)
+                      .map((c) => c.displayName)
+                      .join(' · ')),
+            ),
+          ],
         ],
       ),
     );

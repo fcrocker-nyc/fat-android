@@ -127,11 +127,11 @@ extension _GrassFedCredibilityLabel on _GrassFedCredibility {
   String get displayLabel {
     switch (this) {
       case _GrassFedCredibility.thirdPartyAudited:
-        return 'Third-Party Audited';
+        return 'Independent certification';
       case _GrassFedCredibility.usdaProcessVerified:
         return 'USDA Process Verified';
       case _GrassFedCredibility.fsisApproved:
-        return 'USDA Label Approved (Affidavit Only)';
+        return 'No certifier named — supporting evidence unknown';
       case _GrassFedCredibility.partialClaim:
         return 'Partial Claim';
       case _GrassFedCredibility.weakerThanExpected:
@@ -166,7 +166,7 @@ class _GrassFedKB {
 
   static const alertGrassFedNoCert =
       'This label says "grass-fed" but has no third-party certification. '
-      'Under USDA rules, this claim is backed only by a producer affidavit — no audit.';
+      'FAT does not know what evidence was submitted for it.';
 
   static const alertGrassFinished =
       '"Grass-finished" is the WEAKER claim under USDA rules. '
@@ -200,7 +200,7 @@ class _GrassFedKB {
       'forbs, legumes, hay, haylage, baleage, silage, corn silage (vegetative stage), and '
       'other roughage. Animals cannot be fed grain or grain by-products, must have continuous '
       'access to pasture during the growing season, and cannot be confined to a feedlot. '
-      'However, USDA approval is based on a producer affidavit — most farms are never audited.';
+      'A label that names no certifier does not say what evidence was submitted for the claim.';
 
   static const explainGrassFinishedFSIS =
       'USDA treats "grass-finished" as a distinct and weaker claim than "grass-fed." '
@@ -1463,7 +1463,7 @@ class _UnverifiedClaimCard extends StatelessWidget {
                                 fontWeight: FontWeight.bold,
                                 color: _CertColors.fatDarkBlue)),
                         const SizedBox(height: 2),
-                        const Text('Unverified marketing claim',
+                        const Text('No certifier named',
                             style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -1531,7 +1531,7 @@ extension _PastureCredibilityLabel on _PastureCredibility {
   String get displayLabel {
     switch (this) {
       case _PastureCredibility.thirdPartyAudited:
-        return 'Third-Party Audited';
+        return 'Independent certification';
       case _PastureCredibility.usdaOrganicNOP:
         return 'USDA Organic (Pasture Rule)';
       case _PastureCredibility.usdaProcessVerified:
@@ -1539,7 +1539,7 @@ extension _PastureCredibilityLabel on _PastureCredibility {
       case _PastureCredibility.fsisLabelApproved:
         return 'USDA Label Approved (Producer Documentation)';
       case _PastureCredibility.fsisAffidavitOnly:
-        return 'USDA Label Approved (Affidavit Only)';
+        return 'No certifier named — supporting evidence unknown';
       case _PastureCredibility.marketingClaimOnly:
         return 'Marketing Claim Only';
     }
@@ -1934,11 +1934,11 @@ String _pastureTitle(_PastureClaimType t) {
     case _PastureClaimType.usdaPVPPasture:
       return 'USDA Process Verified — Pasture / Outdoor Access';
     case _PastureClaimType.fsisFreeRange:
-      return 'Free Range (Affidavit Only)';
+      return 'Free Range (no certifier named)';
     case _PastureClaimType.fsisPastureRaisedAffidavit:
-      return 'Pasture Raised (Affidavit Only)';
+      return 'Pasture Raised (no certifier named)';
     case _PastureClaimType.humanelyRaisedUnverified:
-      return 'Humanely Raised (Unverified)';
+      return 'Humanely Raised (no certifier named)';
     case _PastureClaimType.pastureMarketingOnly:
       return 'Pasture Raised (No Certification)';
   }
@@ -2143,11 +2143,11 @@ extension _RegenCredibilityLabel on _RegenCredibility {
   String get displayLabel {
     switch (this) {
       case _RegenCredibility.thirdPartyAudited:
-        return 'Third-Party Audited';
+        return 'Independent certification';
       case _RegenCredibility.usdaProcessVerified:
         return 'USDA Process Verified';
       case _RegenCredibility.fsisAffidavitOnly:
-        return 'USDA Label Approved (Affidavit Only)';
+        return 'No certifier named — supporting evidence unknown';
       case _RegenCredibility.marketingClaimOnly:
         return 'Marketing Claim Only';
     }
@@ -2196,9 +2196,9 @@ class _RegenKB {
       'No uniform baseline — two PVP operations may have very different practices.';
 
   static const alertFSISAffidavit =
-      '"Raised using Regenerative Agriculture Practices" was approved by USDA '
-      'based on a producer affidavit. There is no USDA regulatory definition of '
-      'regenerative and no independent audit is required.';
+      'The label says "Raised using Regenerative Agriculture Practices" with no certifier named. '
+      'There is no USDA regulatory definition of regenerative, and FAT does not know '
+      'what evidence was submitted for the claim.';
 
   static const alertMarketingOnly =
       'This label uses the word "regenerative" without a certification mark. '
