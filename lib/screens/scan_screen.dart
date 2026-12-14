@@ -15,14 +15,16 @@ import '../services/scan_store.dart';
 import 'results_screen.dart';
 import 'seafood_results_screen.dart';
 import 'service_case_capture_screen.dart';
+import '../widgets/label_evidence_cards.dart';
 
 /// Every camera-based scan the app offers. The Scan tab lists all of them;
 /// keep in step with the iOS `ScanOption` in ScanView.swift.
 enum ScanOption {
   label(
     'Scan Label',
-    'Point at the label on packaged meat, poultry, seafood or prepared food. '
-        'Add more panels if needed, then see what the label discloses.',
+    'Point at the label on packaged meat, poultry, seafood or prepared food, '
+        'or choose label photos you already took. Add more panels if needed, '
+        'then see what the label discloses.',
     Icons.camera_alt_outlined,
   ),
   looseSeafood(
@@ -73,6 +75,10 @@ class _ScanScreenState extends State<ScanScreen> {
   // marked Revised.
   String _pendingBaseText = '';
   List<String> _pendingBasePaths = const [];
+  // "Choose Photos": label photos already on the phone, staged with any
+  // camera panels, removable one by one, then evaluated together. Photos are
+  // read on device like camera photos.
+  final List<String> _staged = [];
 
   @override
   void didUpdateWidget(ScanScreen old) {
@@ -114,6 +120,18 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   Future<void> _pickAndScan(ImageSource source, {String? recoveredPath}) async {
+    // Photos are being staged: a camera shot joins the tray instead of
+    // evaluating on its own.
+    if (_staged.isNotEmpty && recoveredPath == null) {
+      final xFile = await LostPhotoRecovery.pickImage(
+        PhotoScan.label,
+        source: source,
+      );
+      if (xFile == null) return;
+      final path = await _persistImage(xFile.path);
+      if (mounted) setState(() => _staged.add(path));
+      return;
+    }
     setState(() {
       _isProcessing = true;
       _errorMessage = null;
@@ -126,38 +144,101 @@ class _ScanScreenState extends State<ScanScreen> {
         setState(() => _isProcessing = false);
         return;
       }
-
-      final inputImage = InputImage.fromFilePath(xFile.path);
-      final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
-      final result = await recognizer.processImage(inputImage);
-      await recognizer.close();
-
-      final newText = result.text;
-      if (newText.trim().isEmpty) {
-        setState(() {
-          _isProcessing = false;
-          _errorMessage = 'No text detected. Try again with better lighting.';
-        });
-        return;
-      }
-
-      // Copy the photo out of the picker's temp cache into app documents so it
-      // survives to History (falls back to the temp path if the copy fails).
       final imgPath = await _persistImage(xFile.path);
+      await _evaluate([imgPath]);
+    } catch (e) {
+      setState(() => _errorMessage = 'Error processing image: $e');
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
 
-      // Revision: combine the kept base evaluation's text/photos with the new
-      // panel so the re-evaluation sees everything, including the found EST.
-      final isRevision = _pendingBaseText.isNotEmpty;
-      final scannedText =
-          isRevision ? '$_pendingBaseText\n$newText' : newText;
-      final imagePaths = [..._pendingBasePaths, imgPath];
-      _pendingBaseText = '';
-      _pendingBasePaths = const [];
+  /// "Choose Photos": add label photos from the phone's library to the tray.
+  Future<void> _choosePhotos() async {
+    setState(() => _errorMessage = null);
+    try {
+      final files = await ImagePicker().pickMultiImage(
+        imageQuality: 90,
+        limit: 10,
+      );
+      if (files.isEmpty) return;
+      final paths = <String>[];
+      for (final f in files) {
+        paths.add(await _persistImage(f.path));
+      }
+      if (mounted) setState(() => _staged.addAll(paths));
+    } catch (e) {
+      if (mounted)
+        setState(() => _errorMessage = 'Couldn’t open your photos: $e');
+    }
+  }
+
+  Future<void> _evaluateStaged() async {
+    if (_staged.isEmpty) return;
+    setState(() {
+      _isProcessing = true;
+      _errorMessage = null;
+    });
+    try {
+      final paths = List<String>.from(_staged);
+      await _evaluate(paths);
+      if (mounted) setState(() => _staged.clear());
+    } catch (e) {
+      setState(() => _errorMessage = 'Error processing image: $e');
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
+
+  /// Read every panel on device, combine the text, route and score.
+  Future<void> _evaluate(List<String> panelPaths) async {
+    final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
+    final buf = StringBuffer();
+    try {
+      for (final path in panelPaths) {
+        final result = await recognizer.processImage(
+          InputImage.fromFilePath(path),
+        );
+        if (result.text.trim().isNotEmpty) buf.writeln(result.text);
+      }
+    } finally {
+      await recognizer.close();
+    }
+    final newText = buf.toString();
+    if (newText.trim().isEmpty) {
+      setState(() {
+        _isProcessing = false;
+        _errorMessage = 'No text detected. Try again with better lighting.';
+      });
+      return;
+    }
+
+    // Revision: combine the kept base evaluation's text/photos with the new
+    // panel so the re-evaluation sees everything, including the found EST.
+    final isRevision = _pendingBaseText.isNotEmpty;
+    final scannedText = isRevision ? '$_pendingBaseText\n$newText' : newText;
+    final imagePaths = [..._pendingBasePaths, ...panelPaths];
+    _pendingBaseText = '';
+    _pendingBasePaths = const [];
 
       // Route: an ingredient list naming no meat, poultry or seafood (a
       // cheese pizza) is not scored as meat. Otherwise seafood labels go to
       // the seafood pipeline, everything else to the meat pipeline.
       final lane = LabelLaneRouter.lane(scannedText);
+      if (lane == LabelLane.plantBased) {
+        // Plant-based / alternative protein: not scored against the animal
+        // categories (and not saved to History, like a no-animal label).
+        setState(() => _isProcessing = false);
+        if (!mounted) return;
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PlantBasedResultScreen(
+                scannedText: scannedText, imagePaths: imagePaths),
+          ),
+        );
+        return;
+      }
       if (lane == LabelLane.noAnimalIngredient) {
         setState(() {
           _isProcessing = false;
@@ -299,11 +380,6 @@ class _ScanScreenState extends State<ScanScreen> {
         _pendingBasePaths = fatResult.imagePaths;
         await _pickAndScan(ImageSource.camera);
       }
-    } catch (e) {
-      setState(() => _errorMessage = 'Error processing image: $e');
-    } finally {
-      if (mounted) setState(() => _isProcessing = false);
-    }
   }
 
   /// Copy a picker temp file into the app's documents dir (scans/) so the
@@ -322,6 +398,106 @@ class _ScanScreenState extends State<ScanScreen> {
     } catch (_) {
       return tempPath;
     }
+  }
+
+  /// Photos waiting to be evaluated: remove any one, add a camera panel,
+  /// then evaluate them together.
+  Widget _stagedTray() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Label Photos',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+                ),
+              ),
+              TextButton(
+                onPressed: () => setState(_staged.clear),
+                child: const Text(
+                  'Clear',
+                  style: TextStyle(
+                    color: Colors.red,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(
+            height: 180,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _staged.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (_, i) => Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.file(
+                      File(_staged[i]),
+                      height: 180,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: Material(
+                      color: Colors.black54,
+                      shape: const CircleBorder(),
+                      child: IconButton(
+                        key: Key('scanPanel.remove.$i'),
+                        tooltip: 'Remove photo ${i + 1}',
+                        icon: const Icon(
+                          Icons.close,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                        onPressed: () => setState(() => _staged.removeAt(i)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: _launchCamera,
+            icon: const Icon(Icons.camera_alt_outlined),
+            label: const Text('Add a Camera Photo'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: FATTheme.scanGreen,
+              side: const BorderSide(color: FATTheme.scanGreen),
+              minimumSize: const Size.fromHeight(46),
+            ),
+          ),
+          const SizedBox(height: 8),
+          ElevatedButton.icon(
+            key: const Key('scan.evaluateStaged'),
+            onPressed: _evaluateStaged,
+            icon: const Icon(Icons.check_circle),
+            label: const Text(
+              'Evaluate Label',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: FATTheme.scanGreen,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(56),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _optionRow(ScanOption option, VoidCallback onTap) {
@@ -440,6 +616,24 @@ class _ScanScreenState extends State<ScanScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  key: const Key('scanOption.choosePhotos'),
+                  onPressed: _choosePhotos,
+                  icon: const Icon(Icons.photo_library_outlined),
+                  label: const Text(
+                    'Choose Photos',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: FATTheme.scanGreen,
+                    side: const BorderSide(color: FATTheme.scanGreen, width: 2),
+                    minimumSize: const Size.fromHeight(50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   ScanOption.label.description,
@@ -447,6 +641,7 @@ class _ScanScreenState extends State<ScanScreen> {
                   style: const TextStyle(
                       fontSize: 14, height: 1.3, color: Colors.black),
                 ),
+                if (_staged.isNotEmpty) _stagedTray(),
               ],
               if (_errorMessage != null) ...[
                 const SizedBox(height: 16),
