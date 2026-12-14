@@ -1656,8 +1656,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 cert.tier != null
                     ? _scanFact('Tier or step', cert.tier!, source: cert.source)
                     : _scanFact('Tier or step', absent),
-              _scanFact('What it covers', cert.scope,
-                  source: EvidenceSource.certifierListing),
+              _scanFact('What the program covers', cert.scope),
             ],
             Text(LabelCertificationDetector.sourceNote,
                 style: TextStyle(

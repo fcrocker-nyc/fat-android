@@ -121,7 +121,7 @@ class LabelCertificationDetector {
     if (text.contains('regenerative organic certified')) {
       String? tier;
       for (final level in const ['bronze', 'silver', 'gold']) {
-        if (text.contains(level)) {
+        if (RegExp('\\b$level\\b').hasMatch(text)) {
           tier = level[0].toUpperCase() + level.substring(1);
           break;
         }

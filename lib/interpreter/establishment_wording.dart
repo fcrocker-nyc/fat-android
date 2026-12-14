@@ -20,7 +20,7 @@ class EstablishmentWording {
       (date == null || date.isEmpty) ? refreshUnknown : 'Data last refreshed: $date';
 
   static const List<String> _dateKeys = [
-    'data_refreshed', 'last_refreshed', 'last_updated', 'updated', 'generated', 'as_of',
+    'data_refreshed', 'last_refreshed', 'last_updated', 'updated', 'generated_date', 'generated', 'as_of',
   ];
 
   /// The refresh date of a plant record: a date field in the record when it
