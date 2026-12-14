@@ -7,30 +7,39 @@ import 'package:flutter/material.dart';
 // ─────────────────────────────────────────────
 
 enum ClaimCredibility {
-  verified,        // Third-party audited (weight 1.0)
-  usdaApproved,    // USDA-reviewed / NPDES permit (weight 0.7)
-  producerAffidavit, // Producer affidavit only (weight 0.4)
-  labelClaimOnly;  // Unverified marketing (weight 0.2)
+  // Stored values — names are persisted with saved scans and MUST NOT change.
+  // They are internal tiers; what the shopper sees is the TYPE of evidence
+  // (see interpreter/evidence_type.dart), which is not a ranking.
+  verified,        // A certifier named on the label
+  usdaApproved,    // A USDA program named on the label / NPDES permit
+  producerAffidavit, // Raising claim on an inspected label, no certifier named
+  labelClaimOnly;  // Claim on the label, no certifier or program named
 
+  /// Short consumer-facing label. These name the TYPE of evidence behind a
+  /// claim (see EvidenceType); they are not ranks. Where the category is
+  /// known, call sites use `FATCategoryResult.evidenceTypeFor` instead, which
+  /// separates "Producer statement" from "Supporting evidence unknown".
   String get displayName {
     switch (this) {
-      case verified:          return 'Third-Party Audited';
-      case usdaApproved:      return 'USDA Process Verified Program';
-      case producerAffidavit: return 'Producer Affidavit';
-      case labelClaimOnly:    return 'Unverified Marketing';
+      case verified:          return 'Independent certification';
+      case usdaApproved:      return 'USDA program';
+      case producerAffidavit: return 'Supporting evidence unknown';
+      case labelClaimOnly:    return 'Producer statement';
     }
   }
 
   String get explanation {
     switch (this) {
       case verified:
-        return 'Independently audited on-farm by a third-party certifier.';
+        return 'A certifier that is not the producer audits against its own published standards. '
+            'The label names the certifier. What is covered depends on that certifier’s standards.';
       case usdaApproved:
-        return 'A USDA Process Verified Program — or another USDA program that audits or grades the claim, such as USDA grade marks — stands behind the claim. Government-backed, but not an independent third-party audit. (Also used for identity substantiated via EPA NPDES CAFO permit or qualifying state CAFO permit, per FAT DSA v1.1.)';
+        return 'A USDA program named on the label — such as a Process Verified Program, a USDA grade or a required class name — stands behind this item.';
       case producerAffidavit:
-        return 'Claim USDA approved on the producer\'s documentation (label approval is not verification) — the producer\'s affidavit and records are the only backing; no independent on-farm audit.';
+        return 'The label makes the claim, but FAT does not know what evidence, if any, was '
+            'submitted or checked for it.';
       case labelClaimOnly:
-        return 'Printed on the label with no known third-party audit and no government label-language approval.';
+        return 'The producer says so on the label. FAT found no certifier or program named with it.';
     }
   }
 
@@ -331,6 +340,13 @@ class FATResult {
   /// and added another scan. History marks such records "Revised".
   final bool isRevised;
 
+  /// True when the shopper confirmed, before evaluating, that the photos
+  /// show the whole label. Only then is a category with nothing found
+  /// reported as "Not disclosed in the sources examined"; otherwise it is
+  /// "Not examined" ("Not visible in submitted image"). False for scans
+  /// saved before this field existed.
+  final bool wholeLabelPhotographed;
+
   /// Persisted file paths of the photographed label panels (app documents dir),
   /// so a scan re-opened from History still shows its images. Empty when none.
   final List<String> imagePaths;
@@ -359,6 +375,7 @@ class FATResult {
     this.productionMethod,
     this.productionSystem,
     this.isRevised = false,
+    this.wholeLabelPhotographed = false,
     this.imagePaths = const [],
   })  : id = id ?? DateTime.now().millisecondsSinceEpoch.toString(),
         scannedAt = scannedAt ?? DateTime.now();

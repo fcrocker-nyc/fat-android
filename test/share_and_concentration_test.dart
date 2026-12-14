@@ -7,6 +7,7 @@ import 'package:fat_app/data/market_concentration.dart';
 import 'package:fat_app/data/pork_owner_database.dart';
 import 'package:fat_app/interpreter/label_interpreter.dart';
 import 'package:fat_app/models/fat_models.dart';
+import 'package:fat_app/interpreter/disclosure_status.dart';
 import 'package:fat_app/widgets/disclosure_share_card.dart';
 import 'package:fat_app/widgets/share_card_renderer.dart';
 
@@ -123,6 +124,12 @@ void main() {
         .toSet();
     expect(colors, contains(DisclosureShareCard.disclosedGreen));
     expect(colors, contains(DisclosureShareCard.missingRed));
-    expect(find.text('What This Label Discloses'), findsOneWidget);
+    // Categories the photo did not show are gray "Not examined", never red.
+    expect(colors, contains(DisclosureShareCard.notExaminedGray));
+    expect(find.text('Disclosure status'), findsOneWidget);
+    expect(find.text(result.disclosureTally.headline), findsOneWidget);
+    expect(find.text(DisclosureWording.ratingDisclaimer), findsNWidgets(2));
+    expect(find.text(DisclosureWording.notVisible), findsWidgets);
+    expect(find.textContaining('of 16'), findsNothing);
   });
 }

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../theme/fat_theme.dart';
 import 'service_case_schema_screen.dart';
+import 'shopkind_screen.dart';
+import '../interpreter/evidence_type.dart';
+import '../interpreter/shopkind_criteria.dart';
 import '../interpreter/chicken_breed_welfare.dart';
 
 // ─── Content block model ─────────────────────────────────────────────────────
@@ -508,6 +511,23 @@ class _BrandRow extends _Block {
       );
 }
 
+/// Icons for the five evidence types — one neutral color everywhere: they are
+/// kinds of evidence, not ranks.
+IconData _evidenceTypeIcon(EvidenceType t) {
+  switch (t) {
+    case EvidenceType.independentCertification:
+      return Icons.workspace_premium_outlined;
+    case EvidenceType.usdaProcessVerified:
+      return Icons.fact_check_outlined;
+    case EvidenceType.fsisLabelApproval:
+      return Icons.description_outlined;
+    case EvidenceType.producerStatement:
+      return Icons.chat_bubble_outline;
+    case EvidenceType.unknown:
+      return Icons.help_outline;
+  }
+}
+
 // ─── Data model ──────────────────────────────────────────────────────────────
 
 class _LearnTopic {
@@ -555,17 +575,24 @@ final List<_LearnSection> _sections = <_LearnSection>[
             'A FAT read is built in three steps. Each step asks a different question.\n\n'
             'Step 1 — What was disclosed?\n'
             'We read the label and check which transparency categories are present. For meat, there are 16 categories (species, breed, country of origin, farm/ranch, processor, feed, animal welfare, pasture/outdoor access, regenerative/land use, quality, dietary attributes, medicine, age at slaughter, USDA required language, the establishment number, and supply-chain intermediaries). For seafood, there is a partly overlapping set of 16 categories with seafood-specific additions. Each category gets one of three states: Disclosed (green), Partially disclosed (amber), or Not disclosed (red).\n\n'
-            'Step 2 — How credible is what was disclosed?\n'
-            'Disclosure alone isn\'t proof. A claim can be Third-Party Audited (independently audited on-farm by an organization that is neither the producer nor the regulator), USDA Process Verified Program (a USDA Process Verified Program — or another USDA program that audits or grades the claim, such as USDA grade marks — stands behind the claim; government-backed, but not an independent third-party audit), Producer Affidavit (claims USDA approved on the producer\'s documentation — label approval is not verification; e.g. Grass Fed, Pasture Raised, Free Range, No Antibiotics Ever without a certifier — no on-farm audit), or Unverified Marketing (the words are on the package with no audit and no government label-language approval). The same disclosure can carry very different weight depending on which of those four credibility tiers applies.\n\n'
+            'Step 2 — What evidence supports the claim?\n'
+            'Disclosure alone isn\'t proof. A claim can rest on one of five types of evidence: independent certification against identified standards; USDA AMS Process Verified, against process points the company specified; FSIS label approval based on submitted documentation; a producer statement; or supporting evidence unknown. These are types of evidence, not a ranking. FAT never assumes what a producer sent to USDA: if it does not know, it says the supporting evidence is unknown.\n\n'
             'Step 3 — Who is behind this product, and what does the public record say?\n'
             'The label is one source of information. The processor\'s enforcement history, the parent company\'s ownership and concentration in the category, foreign ownership status, recall history, humane-handling violations, pathogen testing results, and HHI for the relevant supply chain are all relevant facts that don\'t appear on the label but do affect what the consumer is actually buying. FAT surfaces these facts when they are available in public records.\n\n'
-            'FAT reports how many of the 16 categories a label discloses (Step 1) and how credible those disclosures are (Step 2). Step 3 sits alongside as public-record context — not part of the count. It is a count of what the label tells you, not a grade of the food. Step 3 can flag a product even when its label discloses a lot: a well-disclosed label whose processor has a recent recall, or whose parent corporation holds an HHI-flagged share of the market, is a different consumer story than the same label without that history.'),
+            'FAT reports how many of the examined categories a label fully discloses (Step 1) and what type of evidence supports its claims (Step 2). Step 3 sits alongside as public-record context — not part of the count. It is a count of what the label tells you, not a grade of the food. Step 3 can flag a product even when its label discloses a lot: a well-disclosed label whose processor has a recent recall, or whose parent corporation holds an HHI-flagged share of the market, is a different consumer story than the same label without that history.'),
+      ),
+      // custom("shopkind") — ASPCA ShopKind starting point (Appendix F, F.6).
+      _LearnTopic(
+        title: ShopKindCriteria.title,
+        subtitle: 'Where to start for certifications the ASPCA has assessed',
+        body: const [],
+        screenBuilder: (_) => const ShopKindScreen(),
       ),
       // 1.2 — custom("scoring") → FATScoringExplanationView (not detailed in spec)
       _LearnTopic(
         title: 'Step 1 — What Is Disclosed',
         subtitle:
-            'The 16 categories and the three lights · meat & poultry deep-dive',
+            'The 16 categories and the six statuses · meat & poultry deep-dive',
         body: [
           const _Para(
               'Step 1 of a FAT read asks a single question: what did the label actually disclose? FAT reads a meat or poultry label against 16 transparency categories and assigns each a status light.'),
@@ -601,49 +628,27 @@ final List<_LearnSection> _sections = <_LearnSection>[
       ),
       // 1.3 — custom("credibility")
       _LearnTopic(
-        title: 'Step 2 — How Credible Is the Disclosure',
-        subtitle:
-            'Third-Party Audited · USDA Process Verified Program · Producer Affidavit · Unverified Marketing',
+        title: 'Step 2 — Evidence Supporting a Claim',
+        subtitle: 'Five types of evidence — not a ranking',
         body: [
           const _Para(
               'Step 2 of a FAT read asks how credible the disclosed claim is. Disclosure (Step 1) tells you whether the label addressed a topic at all. Credibility tells you how much weight that claim carries.'),
           const _Para(
-              'FAT places every disclosed voluntary claim into one of four credibility tiers, mirroring the canonical model at farmanimaltransparency.com/learn-how-to-read-meat-labels/. Higher tiers carry more score weight.'),
+              'When a label makes a claim about how an animal was raised, FAT says what type of evidence stands behind it. There are five types. They are types of evidence, not a ranking, and FAT shows no score for them.'),
           const _Rule(),
-          const _TierRow(
-            icon: Icons.verified_user,
-            color: FATTheme.successGreen,
-            title: 'Third-Party Audited',
-            description:
-                'Independent on-farm audit by an organization that is neither the producer nor the regulator. Examples: USDA Organic (annual audit by a USDA-accredited certifier), A Greener World (AGW), Certified Humane, Global Animal Partnership, American Grassfed Association, Regenerative Organic Certified. For seafood: MSC, ASC, BAP. Highest score weight.',
-          ),
-          const _TierRow(
-            icon: Icons.verified,
-            color: FATTheme.usdaApprovedBlue,
-            title: 'USDA Process Verified Program',
-            description:
-                'A USDA Process Verified Program — or another USDA program that audits or grades the claim, such as USDA grade marks — stands behind the claim. Government-backed, but not an independent third-party audit. Examples: USDA Process Verified Program (PVP, the producer\'s own standard audited by USDA), USDA quality-grade shields (Prime, Choice, Select) determined by USDA graders. USDA label approval alone does not qualify. Strong score weight.',
-          ),
-          const _TierRow(
-            icon: Icons.description_outlined,
-            color: FATTheme.fatOrange,
-            title: 'Producer Affidavit',
-            description:
-                'Claims USDA approved on the producer\'s documentation (label approval is not verification): USDA reviewed and approved the wording on the label, backed by the producer\'s affidavit and internal records — no independent on-farm audit. Examples: "Grass Fed," "Pasture Raised," "Free Range," or "No Antibiotics Ever" without a third-party cert mark, "No Hormones Administered" (beef), "Raised using Regenerative Agriculture Practices." Government oversight exists at the label-approval stage only. Moderate score weight.',
-          ),
-          const _TierRow(
-            icon: Icons.info_outline,
-            color: FATTheme.fatRed,
-            title: 'Unverified Marketing',
-            description:
-                'Printed on the label with no third-party audit and no government label-language approval. The claim may still be true, but the consumer has no external confirmation. Examples: "Family Farm," "Humanely Raised" (without a certification logo), "All Natural," "Farm Fresh," "Sustainably Sourced." Lowest score weight.',
-          ),
+          for (final type in EvidenceType.values)
+            _TierRow(
+              icon: _evidenceTypeIcon(type),
+              color: Colors.black,
+              title: type.label,
+              description: type.explanation,
+            ),
           const _Para(
-              'Required label basics carry no tier. What USDA requires on the label — the inspection legend and establishment number, the product name and species, and USDA poultry class names such as Broiler, Fryer, Roaster, Capon or Cornish Game Hen (9 CFR 381.170) — is counted when present, but it is a required naming standard, not a verified claim, so it shows without a credibility tier. A class name implies an age range; a stated age or a USDA Process Verified Program claim on the same label still shows its own tier.'),
+              'Required label basics show no evidence type. What USDA requires on the label — the inspection legend and establishment number, the product name and species, and USDA poultry class names such as Broiler, Fryer, Roaster, Capon or Cornish Game Hen (9 CFR 381.170) — is counted when present, but it is a required naming standard, not a raising claim.'),
           const _Rule(),
           const _Head('What FAT Does Not Do'),
           const _Para(
-              'FAT does not rate products, endorse brands, or certify claims. It reports what the label says and how that claim is supported. A label with all "Unverified Marketing" badges is not necessarily worse than one with all "Third-Party Audited" badges — it simply means the consumer has less external evidence to rely on.'),
+              'FAT does not rate products, recommend brands, or certify claims, and it does not verify what happens on a farm. It reports what the label says and what type of evidence stands behind each claim.'),
         ],
       ),
       // 1.4
@@ -719,31 +724,31 @@ final List<_LearnSection> _sections = <_LearnSection>[
             name: '1. A Greener World (AGW) — Animal Welfare Approved',
             verdict: 'Strongest standards available',
             detail:
-                'Requires continuous outdoor access on pasture or range. No cages, crates, or tethers. Limited exclusively to independent family farms. Prohibits growth hormones and subtherapeutic antibiotics. Physical alterations (beak trimming, tail docking) prohibited or strictly limited. Slaughter facilities audited. Covers the animal\'s entire life from birth through slaughter, including transport. ISO/IEC Guide 17065 accredited. For chicken, the ASPCA\'s ShopKind guide puts AWA in its top tier.',
+                'Requires continuous outdoor access on pasture or range. No cages, crates, or tethers. Limited exclusively to independent family farms. Prohibits growth hormones and subtherapeutic antibiotics. Physical alterations (beak trimming, tail docking) prohibited or strictly limited. Slaughter facilities audited. Covers the animal\'s entire life from birth through slaughter, including transport. ISO/IEC Guide 17065 accredited. For chicken, ASPCA ShopKind lists Animal Welfare Approved under “Best Choice” (criteria read November 19, 2026; check the current list).',
           ),
           const _CertifierCard(
             name: '2. Certified Humane (HFAC)',
             verdict: 'Strong — but tier matters',
             detail:
-                'Three tiers: Base (no cages/crates, enrichments required, but no outdoor access for most species), Free Range (meaningful outdoor access), and Pasture Raised (108 sq ft outdoor space per bird, minimum 6 hours daily). No growth hormones. Antibiotics only for illness. One of only two major certifiers that audit slaughter facilities. For chicken, the ASPCA\'s ShopKind guide lists Certified Humane in its third tier. Key gap: consumers who see "Certified Humane" without a tier modifier should not assume the birds ever went outside.',
+                'Three tiers: Base (no cages/crates, enrichments required, but no outdoor access for most species), Free Range (meaningful outdoor access), and Pasture Raised (108 sq ft outdoor space per bird, minimum 6 hours daily). No growth hormones. Antibiotics only for illness. One of only two major certifiers that audit slaughter facilities. Key gap: consumers who see "Certified Humane" without a tier modifier should not assume the birds ever went outside.',
           ),
           const _CertifierCard(
             name: '3. Global Animal Partnership (GAP)',
             verdict: 'Tiered — Step 1 dominates retail',
             detail:
-                'Five-step program used at Whole Foods. Steps 1–2 require no outdoor access and offer only marginal improvement over industry practice — for chicken, the ASPCA\'s ShopKind guide places Steps 1–3 in its third tier and ranks Step 3 second only with G.A.P.\'s Better Chicken Project label. Steps 3–4 add outdoor and pasture access. Step 5/5+ approaches AWA-level welfare but is virtually unavailable at retail. GAP requires use of audited slaughter facilities but does not conduct its own slaughter audits. Farm Forward resigned from GAP\'s board in 2020, citing concerns that GAP had become "increasingly a marketing scheme functioning to benefit massive corporations." Most products at Whole Foods carry Step 1 or Step 2.',
+                'Five-step program used at Whole Foods. Steps 1–2 require no outdoor access and offer only marginal improvement over industry practice. For chicken, ASPCA ShopKind lists Steps 4, 5 and 5+ under “Best Choice” and Step 3 with the Better Chicken Project label under “Second-Best Choice” (criteria read November 19, 2026; check the current list). Steps 3–4 add outdoor and pasture access. Step 5/5+ approaches AWA-level welfare but is virtually unavailable at retail. GAP requires use of audited slaughter facilities but does not conduct its own slaughter audits. Farm Forward resigned from GAP\'s board in 2020, citing concerns that GAP had become "increasingly a marketing scheme functioning to benefit massive corporations." Most products at Whole Foods carry Step 1 or Step 2.',
           ),
           const _CertifierCard(
             name: '4. USDA Certified Organic',
             verdict: 'Improving — new rules by 2029',
             detail:
-                'Historically had vague welfare standards that large producers exploited. The 2023 Organic Livestock and Poultry Standards (OLPS) rule adds specific stocking densities, prohibits gestation crates, requires enrichment, and closes the "porch as outdoor space" loophole. The rule took effect January 12, 2024, with general compliance by January 2, 2025; only three poultry provisions, for operations certified before 2024, run to January 2, 2029. For chicken, the ASPCA\'s ShopKind guide lists USDA Organic in its third tier.',
+                'Historically had vague welfare standards that large producers exploited. The 2023 Organic Livestock and Poultry Standards (OLPS) rule adds specific stocking densities, prohibits gestation crates, requires enrichment, and closes the "porch as outdoor space" loophole. The rule took effect January 12, 2024, with general compliance by January 2, 2025; only three poultry provisions, for operations certified before 2024, run to January 2, 2029.',
           ),
           const _CertifierCard(
             name: '5. American Humane Certified (AHC)',
             verdict: 'Widely considered weakest major certifier',
             detail:
-                'Certifies over 1 billion animals on 8,000+ farms, including Butterball, Foster Farms, and Eggland\'s Best. No outdoor access required for any species. Enrichments "encouraged" but not required. Broiler space requirements only slightly exceed industry standards. Farrowing crates permitted for pigs. Its 2026 broiler audit requires every mandatory pass/fail item, a score of at least 85%, and an approved plan to correct the rest. For chicken, the ASPCA\'s ShopKind guide lists American Humane Certified in its third tier. AHC relies on certification fees from its largest customers, creating a structural disincentive to raise standards.',
+                'Certifies over 1 billion animals on 8,000+ farms, including Butterball, Foster Farms, and Eggland\'s Best. No outdoor access required for any species. Enrichments "encouraged" but not required. Broiler space requirements only slightly exceed industry standards. Farrowing crates permitted for pigs. Its 2026 broiler audit requires every mandatory pass/fail item, a score of at least 85%, and an approved plan to correct the rest. AHC relies on certification fees from its largest customers, creating a structural disincentive to raise standards.',
           ),
           const _CertifierCard(
             name: '6. One Health Certified (OHC)',
@@ -1528,9 +1533,9 @@ final List<_LearnSection> _sections = <_LearnSection>[
         subtitle: 'Same model, adapted for seafood',
         body: [
           const _Para(
-              'FAT evaluates seafood labels using the same two-question model used for meat: what does the label disclose, and how credible is the claim?'),
+              'FAT evaluates seafood labels using the same two-question model used for meat: what does the label disclose, and what evidence supports the claim?'),
           const _Para(
-              'The disclosure statuses (Known, Partial, Missing) and the four credibility tiers (Third-Party Audited, USDA / FDA program, Producer Affidavit, Unverified Marketing) work identically — on seafood the government-program tier is labeled "USDA / FDA program" because seafood programs such as USDA catfish inspection are not Process Verified Programs. What changes are the 16 categories themselves, adapted for the regulatory, supply-chain, and species-identification realities of seafood.'),
+              'The six disclosure statuses and the five types of evidence work the same way for seafood. Seafood programs such as USDA catfish inspection are not Process Verified Programs, so they are shown as "USDA / FDA program". What changes are the 16 categories themselves, adapted for the regulatory, supply-chain, and species-identification realities of seafood.'),
           const _Rule(),
           _Box(
             heading: '16 Seafood Transparency Categories',
@@ -1557,35 +1562,34 @@ final List<_LearnSection> _sections = <_LearnSection>[
           ),
           const _Rule(),
           _Box(
-            heading: 'Seafood Credibility Tiers',
-            children: const [
+            heading: 'Evidence behind seafood claims',
+            children: [
               _TierRow(
-                icon: Icons.verified_user,
-                color: FATTheme.successGreen,
-                title: 'Third-Party Audited',
+                icon: _evidenceTypeIcon(EvidenceType.independentCertification),
+                color: Colors.black,
+                title: EvidenceType.independentCertification.label,
                 description:
-                    'MSC (Marine Stewardship Council) for wild-caught. ASC (Aquaculture Stewardship Council) or BAP (Best Aquaculture Practices) for farmed. Global GAP, Friend of the Sea, Ocean Wise. Independent on-farm / on-vessel audit by an organization that is neither the producer nor the regulator.',
+                    'MSC (Marine Stewardship Council) for wild-caught. ASC (Aquaculture Stewardship Council) or BAP (Best Aquaculture Practices) for farmed. Global GAP, Friend of the Sea, Ocean Wise. Each audits against its own published standards.',
               ),
-              _TierRow(
-                icon: Icons.verified,
-                color: FATTheme.usdaApprovedBlue,
+              const _TierRow(
+                icon: Icons.account_balance_outlined,
+                color: Colors.black,
                 title: 'USDA / FDA program',
                 description:
-                    'USDA-administered program with audit teeth — primarily the USDA catfish (and other Siluriformes) inspection mark. USDA Process-Verified Program where it applies to seafood operations.',
+                    'A government program named on the label — primarily the USDA catfish (and other Siluriformes) inspection mark.',
               ),
               _TierRow(
-                icon: Icons.description_outlined,
-                color: FATTheme.fatOrange,
-                title: 'Producer Affidavit',
-                description:
-                    'FDA or USDA approved the label language, backed by producer-maintained records and affidavits. No independent audit. Examples: a country of origin and production method that meet U.S. labeling rules, USDA-approved species name claims.',
+                icon: _evidenceTypeIcon(EvidenceType.producerStatement),
+                color: Colors.black,
+                title: EvidenceType.producerStatement.label,
+                description: EvidenceType.producerStatement.explanation,
               ),
               _TierRow(
-                icon: Icons.info_outline,
-                color: FATTheme.fatRed,
-                title: 'Unverified Marketing',
+                icon: _evidenceTypeIcon(EvidenceType.unknown),
+                color: Colors.black,
+                title: EvidenceType.unknown.label,
                 description:
-                    '"Sustainably sourced," "ocean-fresh," "responsibly farmed," "natural," "sushi grade" — no certifier logo and no government label-language approval identified.',
+                    '"Sustainably sourced," "responsibly farmed" and similar sourcing claims with no certifier named. FAT does not know what evidence, if any, stands behind them.',
               ),
             ],
           ),
