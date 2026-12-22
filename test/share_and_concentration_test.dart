@@ -123,12 +123,14 @@ void main() {
         .whereType<Color>()
         .toSet();
     expect(colors, contains(DisclosureShareCard.disclosedGreen));
-    expect(colors, contains(DisclosureShareCard.missingRed));
+    // Nothing is "not disclosed" here, so no red row (statuses with a zero
+    // count are left out).
+    expect(colors, isNot(contains(DisclosureShareCard.missingRed)));
     // Categories the photo did not show are gray "Not examined", never red.
     expect(colors, contains(DisclosureShareCard.notExaminedGray));
     expect(find.text('Disclosure status'), findsOneWidget);
     expect(find.text(result.disclosureTally.headline), findsOneWidget);
-    expect(find.text(DisclosureWording.ratingDisclaimer), findsNWidgets(2));
+    expect(find.text(DisclosureWording.ratingDisclaimer), findsOneWidget);
     expect(find.text(DisclosureWording.notVisible), findsWidgets);
     expect(find.textContaining('of 16'), findsNothing);
   });

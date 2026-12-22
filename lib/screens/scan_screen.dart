@@ -14,6 +14,7 @@ import '../interpreter/seafood_interpreter.dart';
 import '../menu/menu_screens.dart';
 import '../theme/fat_theme.dart';
 import '../services/lost_photo_recovery.dart';
+import '../services/camera_error.dart';
 import '../services/review_prompt.dart';
 import '../services/scan_store.dart';
 import 'results_screen.dart';
@@ -133,10 +134,19 @@ class _ScanScreenState extends State<ScanScreen> {
     // Photos are being staged: a camera shot joins the tray instead of
     // evaluating on its own.
     if (_staged.isNotEmpty && recoveredPath == null) {
-      final xFile = await LostPhotoRecovery.pickImage(
-        PhotoScan.label,
-        source: source,
-      );
+      final XFile? xFile;
+      try {
+        xFile = await LostPhotoRecovery.pickImage(
+          PhotoScan.label,
+          source: source,
+        );
+      } catch (e) {
+        if (mounted) {
+          setState(() => _errorMessage = CameraError.message(e,
+              otherwise: 'Error processing image: $e', canChoosePhotos: true));
+        }
+        return;
+      }
       if (xFile == null) return;
       final path = await _persistImage(xFile.path);
       if (mounted) setState(() => _staged.add(path));
@@ -157,7 +167,8 @@ class _ScanScreenState extends State<ScanScreen> {
       final imgPath = await _persistImage(xFile.path);
       await _evaluate([imgPath]);
     } catch (e) {
-      setState(() => _errorMessage = 'Error processing image: $e');
+      setState(() => _errorMessage = CameraError.message(e,
+          otherwise: 'Error processing image: $e', canChoosePhotos: true));
     } finally {
       if (mounted) setState(() => _isProcessing = false);
     }
@@ -194,7 +205,8 @@ class _ScanScreenState extends State<ScanScreen> {
       await _evaluate(paths);
       if (mounted) setState(() => _staged.clear());
     } catch (e) {
-      setState(() => _errorMessage = 'Error processing image: $e');
+      setState(() => _errorMessage = CameraError.message(e,
+          otherwise: 'Error processing image: $e', canChoosePhotos: true));
     } finally {
       if (mounted) setState(() => _isProcessing = false);
     }

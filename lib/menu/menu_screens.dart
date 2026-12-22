@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../services/camera_error.dart';
 import '../cuts/cut_guide.dart';
 import '../cuts/cut_screens.dart';
 import '../services/lost_photo_recovery.dart';
@@ -82,7 +83,8 @@ class _MenuScanScreenState extends State<MenuScanScreen> {
         });
       }
     } catch (e) {
-      setState(() => _error = 'Couldn’t open the photo: $e');
+      setState(() => _error = CameraError.message(e,
+          otherwise: 'Couldn’t open the photo: $e'));
     }
   }
 

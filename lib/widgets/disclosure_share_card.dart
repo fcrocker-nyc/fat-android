@@ -34,6 +34,19 @@ class DisclosureShareCard extends StatelessWidget {
   static const appLine =
       'Read your own labels with the free FAT app — farmanimaltransparency.com';
 
+  static const logoAsset = 'assets/images/app_icon.png';
+
+  /// What was scanned ("Beef"), so someone who gets the card knows what it is
+  /// about. Null when the label did not say.
+  static String? scannedFood(FATResult r) {
+    final v = (r.isSeafood
+            ? r.seafoodCategories[SeafoodCategory.speciesIdentity]
+            : r.categories[FATCategory.species])
+        ?.value
+        ?.trim();
+    return v == null || v.isEmpty ? null : v;
+  }
+
   static const _months = [
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December',
@@ -106,6 +119,7 @@ class DisclosureShareCard extends StatelessWidget {
     final pillText =
         isSeafood ? null : MeterCardText.claimPillText(result.categories);
     final est = result.detectedEstablishmentNumber;
+    final food = scannedFood(result);
 
     Widget summaryRow(String title, int n, Color c) => Padding(
           padding: const EdgeInsets.only(top: 8),
@@ -127,15 +141,9 @@ class DisclosureShareCard extends StatelessWidget {
         );
 
     final header = Row(children: [
-      Container(
-        width: 34,
-        height: 34,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-            color: FATTheme.scanGreen, borderRadius: BorderRadius.circular(6)),
-        child: const Text('FAT',
-            style: TextStyle(
-                fontSize: 12, fontWeight: FontWeight.w900, color: Colors.white)),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(9),
+        child: Image.asset(logoAsset, width: 44, height: 44),
       ),
       const SizedBox(width: 10),
       Expanded(
@@ -170,6 +178,14 @@ class DisclosureShareCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: _outlined(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (food != null) ...[
+          Text('Label scanned: $food',
+              style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.black)),
+          const SizedBox(height: 10),
+        ],
         // One segment per category, in category order, each in the color of
         // that category's status.
         Row(children: [
@@ -240,9 +256,10 @@ class DisclosureShareCard extends StatelessWidget {
         const Text('Disclosure status',
             style: TextStyle(
                 fontSize: 17, fontWeight: FontWeight.w900, color: Colors.black)),
-        // All six statuses, each with its own label, color and count.
+        // Each status this label has, with its own label, color and count.
         for (final status in DisclosureDisplayStatus.values)
-          summaryRow(status.label, tally.count(status), statusColor(status)),
+          if (tally.count(status) > 0)
+            summaryRow(status.label, tally.count(status), statusColor(status)),
       ]),
     );
 
@@ -307,12 +324,6 @@ class DisclosureShareCard extends StatelessWidget {
           const SizedBox(height: 14),
           categoryList,
           const SizedBox(height: 14),
-          Text(DisclosureWording.ratingDisclaimer,
-              style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black.withValues(alpha: 0.6))),
-          const SizedBox(height: 6),
           const Text(appLine,
               style: TextStyle(
                   fontSize: 13,
