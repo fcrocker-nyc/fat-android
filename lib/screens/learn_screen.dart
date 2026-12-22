@@ -7,6 +7,7 @@ import 'who_checks_screen.dart';
 import '../interpreter/seller_questions.dart';
 import '../interpreter/evidence_type.dart';
 import '../interpreter/shopkind_criteria.dart';
+import '../widgets/label_evidence_cards.dart';
 import '../interpreter/chicken_breed_welfare.dart';
 
 // ─── Content block model ─────────────────────────────────────────────────────
@@ -971,10 +972,42 @@ final List<_LearnSection> _sections = <_LearnSection>[
             "No. As of October 2026, no cell-cultivated (lab-grown) beef has been cleared for sale in the United States.\n\n"
             "U.S. clearances so far are chicken (UPSIDE Foods, GOOD Meat and Believer Meats, which has since closed), pork fat (Mission Barns) and salmon (Wildtype). Sales have been limited to a few restaurants and promotional retail sales.\n\n"
             'USDA must preapprove the label of any cell-cultivated meat or poultry product. Labels approved so far put "cell-cultivated" in front of the meat name, as in "cell-cultivated chicken."\n\n'
-            "Several states, including Montana, Florida, Alabama, Mississippi, Nebraska, Indiana and Texas, ban or restrict its sale.\n\n"
+            "Several states, including Montana, Florida, Alabama, Mississippi, Nebraska, Indiana, Texas and South Dakota, ban or restrict its sale. See “Cultivated meat: state-by-state rules” for every state, with dates, court cases and official sources.\n\n"
             'How to check a package: real ground beef carries the USDA inspection mark and an establishment (EST) number. Scan it, and FAT names the processing plant that produced it. If a label ever says "cell-cultivated," the scan will tell you.\n\n'
             "Videos claiming that store-brand ground beef is secretly lab-grown are false. Many are AI-generated.\n\n"
             "Source: FAT research paper — Is My Ground Beef Lab-Grown? How to Check in 10 Seconds (Hamburger Research Series). Full paper at farmanimaltransparency.com/is-my-ground-beef-lab-grown/"),
+      ),
+      // Dec 2026 — label evidence, formed meat, product identity and the
+      // state cultivated-meat lookup (mirrors iOS LearnView).
+      _LearnTopic(
+        title: 'Cultivated meat: state-by-state rules',
+        subtitle:
+            'Bans, moratoriums, labeling rules, court cases and sources for all 50 states and DC',
+        screenBuilder: (_) => const CultivatedStatesScreen(),
+        body: const [],
+      ),
+      _LearnTopic(
+        title: 'Ingredients, additives & processing explained',
+        subtitle:
+            'Added solutions, phosphates, cures, preservatives, binders, formed meat and more',
+        screenBuilder: (_) => const IngredientGlossaryScreen(),
+        body: const [],
+      ),
+      _LearnTopic(
+        title: "Formed, reformed and reconstructed meat",
+        subtitle:
+            "What the words mean, binding enzymes, and what the label can’t tell you",
+        body: _text(
+          "Some meat and poultry products are made by joining smaller pieces into one shape: chicken nuggets, deli roasts, “steaks” sliced from a log, sliced turkey breast and some fish portions. Federal labeling policy uses words such as “formed,” “chopped and formed,” “sectioned and formed,” “reformed” and “restructured” for these products.\n\nPieces can be held together by the meat’s own proteins (after salt and mixing), by binders such as starch or carrageenan, or by an enzyme called transglutaminase (“TG enzyme”). When an enzyme binds the pieces, the product name must say “formed” or “reformed” and the enzyme must be listed with the ingredients.\n\nFAT only reports forming when the label says so. It never guesses from a product’s shape — a perfectly round patty and a uniform roast can both be made from whole muscle.\n\nWhat the label can’t tell you: how big the original pieces were, which cuts or trimmings were used, or how many animals they came from.\n\nMechanical tenderization (blades or needles pushed through a whole cut) is a different process; FAT explains it separately.\n\nSource: USDA Food Safety and Inspection Service Directive 7120.1, Safe and Suitable Ingredients Used in the Production of Meat, Poultry and Egg Products.",
+        ),
+      ),
+      _LearnTopic(
+        title:
+            "Plant-based, blended and cultivated: what kind of product is it?",
+        subtitle: "How FAT tells a meat alternative from meat",
+        body: _text(
+          "FAT reads the label to tell four kinds of products apart:\n\n• Plant-based meat alternatives — burgers, sausages and nuggets made from soy, pea, wheat or other plant proteins, with no meat, poultry or seafood. FAT’s 16 categories describe how animals were raised and processed, so they aren’t applied. FAT explains the ingredients instead.\n\n• Blended products — meat combined with a plant protein or with mushrooms or vegetables as a main ingredient (a “blended” burger). FAT reads the meat and describes the plant portion.\n\n• Alternative proteins — proteins from fungi (mycoprotein), fermentation, insects or algae.\n\n• Cell-cultivated meat — grown from animal cells rather than from a slaughtered animal. It is an animal product that federal agencies must clear, and several states restrict its sale.\n\nA small amount of soy protein in a hot dog is a binder, not a blend; FAT calls it a blend only when the label says “blend” or a plant protein is among the first ingredients. Herbs, spices and seasonings never count as plant protein. Feed claims such as “vegetarian fed” are about what the animal ate and never make a chicken label “plant-based.”\n\nSources: FDA draft guidance, Labeling of Plant-Based Alternatives to Animal-Derived Foods (2025); FDA, Human Food Made with Cultured Animal Cells.",
+        ),
       ),
       // 2.2c
       _LearnTopic(

@@ -581,11 +581,12 @@ class _GrassFedClaimCardState extends State<_GrassFedClaimCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header row: title (+ percentage) and credibility badge.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          // The badge drops below the title when both do not fit on one line.
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Expanded(
-                child: Column(
+              Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(_grassFedTitle(claim),
@@ -601,8 +602,6 @@ class _GrassFedClaimCardState extends State<_GrassFedClaimCard> {
                     ],
                   ],
                 ),
-              ),
-              const SizedBox(width: 8),
               _credibilityBadge(
                 _grassFedBadgeIcon(claim.credibility),
                 claim.credibility.displayLabel,
@@ -2061,17 +2060,16 @@ class _PastureClaimCardState extends State<_PastureClaimCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          // The badge drops below the title when both do not fit on one line.
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Expanded(
-                child: Text(claim.title ?? _pastureTitle(claim.claimType),
+              Text(claim.title ?? _pastureTitle(claim.claimType),
                     style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: _CertColors.fatDarkBlue)),
-              ),
-              const SizedBox(width: 8),
               _credibilityBadge(
                 _pastureBadgeIcon(claim.credibility),
                 claim.credibility.displayLabel,
@@ -2517,17 +2515,16 @@ class _RegenClaimCardState extends State<_RegenClaimCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          // The badge drops below the title when both do not fit on one line.
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Expanded(
-                child: Text(_regenTitle(claim.claimType),
+              Text(_regenTitle(claim.claimType),
                     style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: _CertColors.fatDarkBlue)),
-              ),
-              const SizedBox(width: 8),
               _credibilityBadge(
                 _regenBadgeIcon(claim.credibility),
                 claim.credibility.displayLabel,
@@ -2590,9 +2587,11 @@ Widget _credibilityBadge(IconData icon, String label, Color color) {
       children: [
         Icon(icon, size: 10, color: color),
         const SizedBox(width: 4),
-        Text(label,
-            style: TextStyle(
-                fontSize: 10, fontWeight: FontWeight.w500, color: color)),
+        Flexible(
+          child: Text(label,
+              style: TextStyle(
+                  fontSize: 10, fontWeight: FontWeight.w500, color: color)),
+        ),
       ],
     ),
   );

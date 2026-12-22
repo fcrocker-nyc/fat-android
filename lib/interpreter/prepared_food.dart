@@ -16,6 +16,7 @@
 
 import '../models/fat_models.dart';
 import 'label_interpreter.dart';
+import 'product_identity.dart';
 import 'product_type_detector.dart';
 
 class PreparedFoodContext {
@@ -448,7 +449,16 @@ class SeafoodPreparedDetector {
 // fires when an ingredient statement was actually read and nothing on the
 // label — species, processed-meat word, inspection legend or establishment
 // number — points to an animal ingredient. Mirrors iOS LabelLaneRouter.
-enum LabelLane { meat, seafood, noAnimalIngredient }
+enum LabelLane {
+  meat,
+  seafood,
+  noAnimalIngredient,
+
+  /// Plant-based meat alternative or alternative protein with no meat,
+  /// poultry or seafood ingredient (product_identity.dart). Not scored
+  /// against the 16 animal-production categories.
+  plantBased,
+}
 
 class LabelLaneRouter {
   LabelLaneRouter._();
@@ -484,6 +494,9 @@ class LabelLaneRouter {
   }
 
   static LabelLane lane(String scannedText) {
+    if (ProductIdentityClassifier.classify(scannedText).skipsAnimalScoring) {
+      return LabelLane.plantBased;
+    }
     if (namesNoAnimalIngredient(scannedText)) return LabelLane.noAnimalIngredient;
     return ProductTypeDetector.detect(scannedText).productType ==
             ProductType.seafood

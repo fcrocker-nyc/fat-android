@@ -2,7 +2,7 @@ name: fat_app
 description: "Farm Animal Transparency — meat label scanner"
 publish_to: 'none'
 
-version: 1.50.2+128
+version: 1.51.0+129
 environment:
   sdk: ^3.11.1
 
@@ -64,4 +64,5 @@ flutter:
     - assets/data/mmpa_bycatch_pairs.json
     - assets/data/menu_claim_glossary.json
     - assets/data/cuts.json
+    - assets/data/cultivated_meat_states.json
     - assets/images/cuts/

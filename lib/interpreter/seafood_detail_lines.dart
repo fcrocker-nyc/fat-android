@@ -327,7 +327,132 @@ class SeafoodDetailLines {
       add(SeafoodCategory.productionMethodFeed,
           SeafoodDetailLine(line, SeafoodDetailKind.info, researchLink));
     }
+    // Cat. 14 Quality & Handling — additives the label discloses.
+    for (final a in SeafoodAdditiveDetector.detect(r.scannedText)) {
+      add(
+        SeafoodCategory.qualityHandling,
+        SeafoodDetailLine(SeafoodAdditiveDetector.line(a)),
+      );
+    }
     addCellCultivated();
     return out;
   }
 }
+
+/// Seafood additive detection. Display only (Cat. 14 detail lines) — no new
+/// category, no status or count change. Ordered most-specific first; matched
+/// text is consumed so "sodium tripolyphosphate" is not re-reported as
+/// "phosphate". Variants of one additive share a name and are reported once.
+/// Keyword list kept identical to iOS SeafoodCredibilityInfo.additiveKeywords.
+class SeafoodAdditiveHit {
+  final String name;
+  final String concern;
+  const SeafoodAdditiveHit(this.name, this.concern);
+}
+
+class SeafoodAdditiveDetector {
+  SeafoodAdditiveDetector._();
+
+  static const List<(String, String, String)> additiveKeywords = [
+    (
+      'sodium tripolyphosphate',
+      'Sodium tripolyphosphate (STPP)',
+      'Phosphate soak that helps seafood hold water; it must be declared as an ingredient.',
+    ),
+    (
+      'tripolyphosphate',
+      'Sodium tripolyphosphate (STPP)',
+      'Phosphate soak that helps seafood hold water; it must be declared as an ingredient.',
+    ),
+    (
+      'stpp',
+      'Sodium tripolyphosphate (STPP)',
+      'Phosphate soak that helps seafood hold water; it must be declared as an ingredient.',
+    ),
+    (
+      'phosphate',
+      'Phosphate treatment',
+      'Phosphate treatments help seafood retain moisture, which can add water weight.',
+    ),
+    (
+      'sodium bisulfite',
+      'Sodium bisulfite',
+      'Sulfite used on shrimp to prevent black spot (melanosis); declared when 10 ppm or more.',
+    ),
+    (
+      'sodium metabisulfite',
+      'Sodium metabisulfite',
+      'Sulfite used on shrimp to prevent black spot (melanosis); declared when 10 ppm or more.',
+    ),
+    (
+      'sulfite',
+      'Sulfite preservative',
+      'Sulfites prevent discoloration; declared when 10 ppm or more.',
+    ),
+    (
+      'carbon monoxide',
+      'Carbon monoxide (CO) treatment',
+      'Keeps fish red or pink; color then no longer shows how fresh it is.',
+    ),
+    (
+      'treated with co',
+      'Carbon monoxide (CO) treatment',
+      'Keeps fish red or pink; color then no longer shows how fresh it is.',
+    ),
+    (
+      'tasteless smoke',
+      'Carbon monoxide (CO) treatment',
+      'Keeps fish red or pink; color then no longer shows how fresh it is.',
+    ),
+    (
+      'added water',
+      'Added water',
+      'Water added during processing is part of the weight you pay for.',
+    ),
+    (
+      'contains water',
+      'Added water',
+      'Water added during processing is part of the weight you pay for.',
+    ),
+    ('salt added', 'Salt added', 'Salt added during processing.'),
+    (
+      'sodium solution',
+      'Sodium solution',
+      'A salt or sodium-based solution was injected or soaked into the product.',
+    ),
+  ];
+
+  static const String prefix = 'Additive disclosed: ';
+  static String line(SeafoodAdditiveHit h) => '$prefix${h.name} — ${h.concern}';
+
+  static final RegExp _negation = RegExp(
+    r'(?:\b(?:no|not|never|without|zero)|\bfree\s+(?:of|from))\s+(?:added\s+)?(?:[a-z]+\s+(?:or|and)\s+)?$',
+  );
+
+  static List<SeafoodAdditiveHit> detect(String scannedText) {
+    final t = scannedText
+        .toLowerCase()
+        .replaceAll(RegExp(r'[\-\u2010\u2011\u2012\u2013\u2014]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ');
+    final consumed = <(int, int)>[];
+    final out = <SeafoodAdditiveHit>[];
+    for (final (pattern, name, concern) in additiveKeywords) {
+      final rx = RegExp('\\b${RegExp.escape(pattern)}s?\\b');
+      for (final m in rx.allMatches(t)) {
+        if (consumed.any((c) => m.start < c.$2 && c.$1 < m.end)) continue;
+        consumed.add((m.start, m.end));
+        final start = m.start - 30 < 0 ? 0 : m.start - 30;
+        final before = t.substring(start, m.start);
+        final after = t.substring(m.end);
+        final negated = _negation.hasMatch(before);
+        final freeAfter = after.startsWith(' free') || after.startsWith('free');
+        if (negated || freeAfter) continue;
+        if (!out.any((h) => h.name == name)) {
+          out.add(SeafoodAdditiveHit(name, concern));
+        }
+      }
+    }
+    return out;
+  }
+}
+
