@@ -31,6 +31,8 @@ class DisclosureShareCard extends StatelessWidget {
   static const conflictPurple = Color(0xFF7E22CE);
   static const notExaminedGray = Color(0xFF6B7280);
   static const double width = 390;
+  static const appLine =
+      'Read your own labels with the free FAT app — farmanimaltransparency.com';
 
   static const _months = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -310,6 +312,12 @@ class DisclosureShareCard extends StatelessWidget {
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                   color: Colors.black.withValues(alpha: 0.6))),
+          const SizedBox(height: 6),
+          const Text(appLine,
+              style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: FATTheme.scanGreen)),
         ],
       ),
     );

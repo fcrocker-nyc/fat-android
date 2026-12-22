@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../theme/fat_theme.dart';
 import 'service_case_schema_screen.dart';
 import 'shopkind_screen.dart';
+import 'seller_questions_screen.dart';
+import 'who_checks_screen.dart';
+import '../interpreter/seller_questions.dart';
 import '../interpreter/evidence_type.dart';
 import '../interpreter/shopkind_criteria.dart';
 import '../interpreter/chicken_breed_welfare.dart';
@@ -588,6 +591,18 @@ final List<_LearnSection> _sections = <_LearnSection>[
         body: const [],
         screenBuilder: (_) => const ShopKindScreen(),
       ),
+      _LearnTopic(
+        title: WhoChecksScreen.title,
+        subtitle: WhoChecksScreen.subtitle,
+        body: const [],
+        screenBuilder: (_) => const WhoChecksScreen(),
+      ),
+      _LearnTopic(
+        title: SellerQuestions.title,
+        subtitle: SellerQuestionsScreen.subtitle,
+        body: const [],
+        screenBuilder: (_) => const SellerQuestionsScreen(),
+      ),
       // 1.2 — custom("scoring") → FATScoringExplanationView (not detailed in spec)
       _LearnTopic(
         title: 'Step 1 — What Is Disclosed',
@@ -666,8 +681,8 @@ final List<_LearnSection> _sections = <_LearnSection>[
             'WH Group (China) owns Smithfield. JBS and Marfrig (Brazil) own significant U.S. beef capacity. Several leading U.S. seafood brands are foreign-owned. FAT flags foreign ownership when present — neutrally, as a fact, not a verdict.\n\n'
             'Economic concentration & HHI\n'
             'Market concentration in the relevant supply chain is measured by the Herfindahl-Hirschman Index. Highly concentrated supply chains affect price formation, contract terms, and producer leverage even when the label says nothing about them. FAT also surfaces any DOJ or FTC antitrust history involving the parent company.\n\n'
-            'Why Step 3 sits alongside the score, not inside it\n'
-            'Steps 1 and 2 score the label itself — what it says and how well it\'s backed. Step 3 tells you who\'s making the claim and what their record is. A high A on the label can still come with a problematic Step 3 panel, and a low D can still come from a small, clean operation with a perfect record. Treating these as separate signals is more useful than averaging them into a single number.'),
+            'Why Step 3 sits alongside the count, not inside it\n'
+            'Steps 1 and 2 read the label itself — what it says and what evidence supports it. Step 3 tells you who\'s making the claim and what their record is. A label that discloses a lot can still come with a long enforcement record, and a label that discloses little can come from a small operation with a clean one. FAT keeps these separate and never averages them into a single number.'),
       ),
     ],
   ),
@@ -681,7 +696,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
         title: 'Prepared & Multi-Ingredient Foods',
         subtitle: 'Stew, pizza, chowder, fish sticks — when meat or seafood is one ingredient among many',
         body: _text(
-            'A canned beef stew, a frozen pepperoni pizza, or a chicken noodle soup is not a single-animal product. Scoring it against the per-animal questions — what breed, what farm, what age, what feed — would paint a fully legal product as a transparency failure for answers no regulation ever required it to give. So FAT scans these in a separate Prepared / Multi-Ingredient lane.\n\n'
+            'A canned beef stew, a frozen pepperoni pizza, or a chicken noodle soup is not a single-animal product. Reading it against the per-animal questions — what breed, what farm, what age, what feed — would paint a fully legal product as a transparency failure for answers no regulation ever required it to give. So FAT scans these in a separate Prepared / Multi-Ingredient lane.\n\n'
             'Two regulators, one grocery aisle.\nWhether USDA or FDA governs a prepared food depends on how much meat is in it. Products with enough meat or poultry (roughly 3% raw or 2% cooked, under USDA jurisdiction rules) are USDA-regulated: they carry the round inspection legend and an establishment number, like any package of meat. Below those thresholds — many frozen pizzas, soups, and sauces — the product is FDA-regulated and legally carries neither mark. The same shelf holds both, and nothing on the front of the package says which is which.\n\n'
             'Where the terms and thresholds come from.\n“Prepared / Multi-Ingredient” is FAT’s consumer-facing name, not a legal term. The law’s own term for the USDA branch is “meat food product” — defined in the Federal Meat Inspection Act (21 U.S.C. 601(j)) as any food made wholly or in part from meat, EXCEPT products containing meat “only in a relatively small proportion,” as USDA prescribes. Poultry runs under a different statute entirely: the Poultry Products Inspection Act defines “poultry product” at 21 U.S.C. 453(f). The working thresholds — generally, less than 3% raw or less than 2% cooked meat or poultry puts a product on the FDA side — come from USDA’s implementing definitions (9 CFR 301.2) and USDA’s published jurisdiction policy (the USDA Food Standards and Labeling Policy Book). FAT does not use “meat food product” as the lane name because it would be wrong for half the lane: a below-threshold pizza or soup is, by definition, NOT a meat food product — it is an FDA food — and chicken soup is a “poultry product” under a separate act.\n\n'
             'The establishment number names the assembler.\nOn a prepared food under USDA jurisdiction, the EST number identifies the processing plant that assembled the product — the cannery, the pizza processing plant — not the slaughterhouse of the meat inside. Upstream sourcing is not disclosed on the label, and no rule requires it to be. FAT still runs its processor, OSHA, and EPA lookups against that assembler EST, because the assembler’s own record is real information.\n\n'
@@ -860,7 +875,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
             '• American Grassfed Association (AGA) — Requires 100% forage diet, no feedlot confinement, no antibiotics or hormones, born and raised in the USA. Independent inspection every 15 months.\n\n'
             '• Certified Grassfed by A Greener World (AGW) — Requires 100% forage diet with birth-to-slaughter traceability. Can only be awarded to farms that also hold Animal Welfare Approved certification.\n\n'
             'A third option, USDA Process Verified, is not a standard — the producer defines their own grass-fed protocol and USDA audits compliance with that self-defined standard. Two Process Verified operations may have materially different practices.\n\n'
-            'How FAT scores the Feed category:\n'
+            'How FAT counts the Feed category:\n'
             'Because USDA defines "Grass Fed" as 100% forage after weaning with no feedlot confinement, a Grass Fed claim earns the Feed category. Weaker or mixed claims do not:\n\n'
             '• Grass Fed / Grassfed / Grass-Fed / 100% Grass-Fed — earns the category (all four are the same claim)\n'
             '• Grass Finished alone — no credit; USDA permits grain earlier in life\n'
@@ -970,7 +985,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
             'Why the number disappears.\n'
             'The retail store exemption — 21 U.S.C. 661(c)(2), spelled out at 9 CFR 303.1(d) — covers the ordinary work of a retail meat counter: cutting a wholesale cut into retail cuts, and grinding. A store doing that work is not an "official establishment," so it has no establishment number of its own, and nothing obliges it to carry forward the number of the processing plant that supplied the box.\n\n'
             'What FAT does with it.\n'
-            'When FAT detects a store-cut or store-ground package — an in-store scale label, a store-grind statement, a random-weight barcode, and no EST number — it does not flag the missing number as a violation. It marks the establishment-dependent categories — Processor, the USDA inspection mark, and Supply-Chain Intermediaries — "not applicable" (shown in blue) rather than "not disclosed" (red), and sets them aside from the disclosed count. The information was never required to travel to the store scale label, so its absence says nothing about the store. Scoring it like a national-brand package the company controls would blame the store for a gap that belongs to the regulation.\n\n'
+            'When FAT detects a store-cut or store-ground package — an in-store scale label, a store-grind statement, a random-weight barcode, and no EST number — it does not flag the missing number as a violation. It marks the establishment-dependent categories — Processor, the USDA inspection mark, and Supply-Chain Intermediaries — "not applicable" (shown in blue) rather than "not disclosed" (red), and sets them aside from the disclosed count. The information was never required to travel to the store scale label, so its absence says nothing about the store. Treating it like a national-brand package the company controls would blame the store for a gap that belongs to the regulation.\n\n'
             'The one thing the store must keep.\n'
             'For ground beef, a 2015 rule (9 CFR 320.1) requires the store to record its supplier establishment numbers, lot numbers, and grind dates in a grinder\'s log, kept for one year. So even when the number isn\'t on the tray, the answer exists behind the counter — it is fair to ask for it.\n\n'
             'Not a safety flag.\n'
@@ -1014,7 +1029,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
             'In practice, the gap matters a lot. The National Chicken Council\'s annual Broiler Performance Report shows that average commercial slaughter age has fallen from 112 days in 1925 to 47.4 days in 2024. A label saying "Broiler" legally means "under 70 days" — the typical bird is closer to 47. The compression is driven by selective breeding for growth rate, not feed or management alone: a 2014 University of Alberta study (Zuidhof et al., Poultry Science 93:12) found that the modern broiler strain grows to market weight more than 400% faster than the 1957 strain raised under identical conditions.\n\n'
             'The Stewing Hen class is a different supply chain entirely. These birds are not raised for meat — they are egg-production hens removed from laying flocks when output declines, typically at 12 to 18 months.\n\n'
             'How FAT reads it:\n'
-            'FAT counts a class-name disclosure as Known on Category 6, but not as a verified claim. A class name is a USDA naming standard (9 CFR 381.170), not an audited program, so FAT shows it the way it shows the other label basics USDA requires — with no credibility tier. The ceiling is legally binding, and the result card states explicitly that the class name is a ceiling, not the actual age, and displays the NCC 47-day industry benchmark. A label bearing only "chicken breast" or "chicken thighs" with no class term scores Missing on Category 6.\n\n'
+            'FAT counts a class-name disclosure as Known on Category 6, but not as a verified claim. A class name is a USDA naming standard (9 CFR 381.170), not an audited program, so FAT shows it the way it shows the other label basics USDA requires — with no credibility tier. The ceiling is legally binding, and the result card states explicitly that the class name is a ceiling, not the actual age, and displays the NCC 47-day industry benchmark. A label bearing only "chicken breast" or "chicken thighs" with no class term is Missing on Category 6.\n\n'
             'Source: 9 CFR 381.170; 76 FR 68064 (final rule, eff. Jan 1, 2014); 81 FR 21709 (2016 amendment); NCC 2024 Broiler Performance Report; Zuidhof et al. 2014, Poultry Science 93(12):2970–2982.'),
       ),
       // 2.5a
@@ -1044,7 +1059,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
             '• Whether the relationship between the brand and those intermediaries is stated at all\n\n'
             'Why captivity status matters:\n'
             '"Captive supply" describes livestock a packer owns or controls through contracts before slaughter. High captive-supply concentration affects price formation, producer leverage, and how much of the chain a single corporation controls — facts that shape what a label really represents even when the package says nothing about them.\n\n'
-            'How FAT scores it:\n'
+            'How FAT counts it:\n'
             'Intermediaries are almost never disclosed on retail packaging, so Missing is the expected outcome — a gap, not an accusation. When an intermediary is named but its ownership relationship is not stated, FAT records the disclosure as Partial. Deeper analysis — including the Captive Feedlot Map and Captivity Tiers Map — lives on the FAT website.\n\n'
             'Source: farmanimaltransparency.com/understanding-16-fat-categories/.'),
       ),
@@ -1070,7 +1085,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
             '• Claims backed by independent welfare certification are treated as third-party verified\n'
             '• "Humanely raised" or "animal welfare" language without certification is flagged as label claim only\n'
             '• USDA humane-handling enforcement data for the processing establishment is shown when available\n'
-            '• "Cage-free," "free-range," and "pasture-raised" are scored separately based on the specific term used and whether a certifier is identified. On a USDA-inspected label (establishment number or inspection legend) with no certifier, "pasture raised" and "free range" are rated Producer Affidavit: USDA approved them on the producer’s documentation, and label approval is not verification — USDA does not audit the farm\n'
+            '• "Cage-free," "free-range," and "pasture-raised" are read separately based on the specific term used and whether a certifier is identified. On a USDA-inspected label (establishment number or inspection legend) with no certifier, "pasture raised" and "free range" are rated Producer Affidavit: USDA approved them on the producer’s documentation, and label approval is not verification — USDA does not audit the farm\n'
             '• Missing welfare disclosure is flagged as missing information — not evidence of poor welfare or good welfare\n\n'
             'Source: FAT Animal Welfare Research Series. Full papers available at farmanimaltransparency.com/fat-research/#fat-topic-animal-welfare-research-series.'),
       ),
@@ -1147,10 +1162,10 @@ final List<_LearnSection> _sections = <_LearnSection>[
             '• Whether the facility is a Significant Non-Complier\n'
             '• How many of the last twelve quarters it spent in noncompliance — Clean Water Act (wastewater) violations are the most common issue at these processing plants\n'
             '• Whether formal enforcement actions or penalties are on record\n\n'
-            'How it affects the score:\n'
-            'An EPA record of current noncompliance or penalties applies a penalty to the Processor category — the same category that carries the processing plant\'s OSHA worker-safety record. Environmental enforcement is kept separate from food safety: a wastewater violation says nothing about whether the meat is safe to eat.\n\n'
+            'How it relates to the count:\n'
+            'An EPA record of current noncompliance or penalties is shown with the Processor category, beside the processing plant\'s OSHA worker-safety record. It does not change how many categories the label discloses. Environmental enforcement is kept separate from food safety: a wastewater violation says nothing about whether the meat is safe to eat.\n\n'
             'How the match works:\n'
-            'FAT matches EPA facilities to the processing plant by name, city, and ZIP, and applies the penalty only on a high-confidence match with violations on record. Compliance status changes slowly and is refreshed periodically.\n\n'
+            'FAT matches EPA facilities to the processing plant by name, city, and ZIP, and shows violations only on a high-confidence match with violations on record. Compliance status changes slowly and is refreshed periodically.\n\n'
             'Source: EPA Enforcement and Compliance History Online (ECHO), U.S. Environmental Protection Agency.'),
       ),
       // 2.11
@@ -1524,7 +1539,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
             'Supply-Chain Intermediaries',
           ]),
           const _Para(
-              'Where a category scores as Not Required, that reflects a regulatory gap — there is no consumer-facing federal record for it — rather than a failure by the producer. Full scoring methodology is available at farmanimaltransparency.com/how-fat-scores-meat-labels/.'),
+              'Where a category shows as Not Required, that reflects a regulatory gap — there is no consumer-facing federal record for it — rather than a failure by the producer. The full method is available at farmanimaltransparency.com/how-fat-scores-meat-labels/.'),
         ],
       ),
       // 3.2 — custom("seafood_overview")
@@ -1595,19 +1610,19 @@ final List<_LearnSection> _sections = <_LearnSection>[
           ),
           const _Rule(),
           _Box(
-            heading: 'Key Differences from Meat Scoring',
+            heading: 'Key Differences from Meat Labels',
             children: const [
               _Bullets([
                 'Species identity is verified against the FDA Seafood List — species mislabeling is a documented fraud vector in seafood but not in meat',
                 'Country-of-origin labeling rules for seafood require disclosure of production method (wild or farmed) alongside country of origin — the rules for meat do not',
-                'Quality scoring includes fresh/frozen/previously-frozen status — labeling previously frozen product as fresh is a regulated violation',
-                'Additives scoring includes phosphate glazing (STPP) and added water — chronic underdisclosure issues specific to seafood',
-                'The regulatory agency itself is a scored disclosure — catfish uses USDA with full enforcement data; all other seafood scores Processor and Regulatory Language as Not Required because no consumer-facing equivalent exists',
+                'The Quality category includes fresh/frozen/previously-frozen status — labeling previously frozen product as fresh is a regulated violation',
+                'The additives reading includes phosphate glazing (STPP) and added water — chronic underdisclosure issues specific to seafood',
+                'The regulatory agency itself is a counted disclosure — catfish uses USDA with full enforcement data; all other seafood shows Processor and Regulatory Language as Not Required because no consumer-facing equivalent exists',
               ]),
             ],
           ),
           const _Para(
-              'Full scoring methodology available at farmanimaltransparency.com/how-fat-scores-meat-labels/',
+              'Full method available at farmanimaltransparency.com/how-fat-scores-meat-labels/',
               size: 13,
               opacity: 0.6,
               italic: true),
@@ -1685,7 +1700,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
                 'Sustainability certification — MSC certification is the gold standard for wild-caught',
               ]),
               _Para(
-                  'Feed is scored as N/A for wild-caught products (the animal fed itself in the wild).',
+                  'Feed is shown as N/A for wild-caught products (the animal fed itself in the wild).',
                   size: 15),
             ],
           ),
@@ -1701,7 +1716,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
                 'Stocking density — How crowded the growing conditions are',
                 'Sustainability certification — ASC, BAP, or Global GAP for farmed operations',
               ]),
-              _Para('Fishing gear is scored as N/A for farmed products.',
+              _Para('Fishing gear is shown as N/A for farmed products.',
                   size: 15),
             ],
           ),

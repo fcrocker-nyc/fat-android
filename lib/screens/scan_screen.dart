@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import '../interpreter/disclosure_status.dart';
 import '../models/fat_models.dart';
@@ -12,6 +14,7 @@ import '../interpreter/seafood_interpreter.dart';
 import '../menu/menu_screens.dart';
 import '../theme/fat_theme.dart';
 import '../services/lost_photo_recovery.dart';
+import '../services/review_prompt.dart';
 import '../services/scan_store.dart';
 import 'results_screen.dart';
 import 'seafood_results_screen.dart';
@@ -291,6 +294,8 @@ class _ScanScreenState extends State<ScanScreen> {
       }
 
       await ScanStore.instance.saveResult(fatResult);
+      await ReviewPrompt(await SharedPreferences.getInstance())
+          .recordScan(fatResult);
 
       if (!mounted) return;
       final ret = await Navigator.push(
@@ -309,6 +314,12 @@ class _ScanScreenState extends State<ScanScreen> {
         await _pickAndScan(ImageSource.camera);
       } else if (mounted) {
         setState(() => _wholeLabelPhotographed = false);
+        // Any way out of the results counts: Done, or the system Back.
+        unawaited(ReviewPrompt.askIfAppropriate(fatResult,
+            stillIdle: () =>
+                mounted &&
+                !_isProcessing &&
+                (ModalRoute.of(context)?.isCurrent ?? false)));
       }
     } catch (e) {
       setState(() => _errorMessage = 'Error processing image: $e');

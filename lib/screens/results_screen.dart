@@ -41,6 +41,7 @@ import '../data/market_concentration.dart';
 import '../data/brand_resolver.dart';
 import 'certification_result_cards.dart';
 import 'shopkind_screen.dart';
+import '../widgets/ask_the_brand_card.dart';
 import '../widgets/label_image_viewer.dart';
 
 /// Meat / poultry scan result screen — Flutter port of iOS ResultsView.
@@ -578,6 +579,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
               if (_showsNcHogLagoonCard) const NcHogLagoonCard(),
               _categorySection(),
               if (_pastureFeedSplit.hasFindings) _pastureFeedCard(),
+              ...[AskTheBrandCard.maybeFrom(result)].whereType<Widget>(),
               _shopKindCard(),
               // Certification result cards (grass-fed / welfare cert / pasture /
               // regenerative) — each renders only when detected on the label.

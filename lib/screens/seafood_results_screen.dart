@@ -1,5 +1,6 @@
 import 'dart:convert';
 import '../interpreter/prepared_food.dart';
+import '../widgets/ask_the_brand_card.dart';
 import '../widgets/label_image_viewer.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -276,6 +277,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
               _categorySection(),
               if (_envWatch.isNotEmpty)
                 EnvironmentalWatchCard(matters: _envWatch),
+              ...[AskTheBrandCard.maybeFrom(result)].whereType<Widget>(),
               _actions(context),
             ]),
           ),
