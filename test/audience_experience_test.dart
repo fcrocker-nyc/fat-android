@@ -13,6 +13,7 @@ import 'package:fat_app/screens/home_screen.dart';
 import 'package:fat_app/screens/learn_screen.dart';
 import 'package:fat_app/screens/seller_questions_screen.dart';
 import 'package:fat_app/screens/who_checks_screen.dart';
+import 'package:fat_app/services/camera_error.dart';
 import 'package:fat_app/services/review_prompt.dart';
 import 'package:fat_app/widgets/ask_the_brand_card.dart';
 import 'package:fat_app/widgets/disclosure_share_card.dart';
@@ -194,6 +195,25 @@ void main() {
     expect(find.text(DisclosureShareCard.appLine), findsOneWidget);
     expect(find.text(SeafoodCategory.farmVesselFishery.displayName),
         findsOneWidget);
+  });
+
+  testWidgets('meat share card says what was scanned, without zero rows',
+      (tester) async {
+    final r = meat('Ground Beef\nProduct of USA', wholeLabel: true);
+    await tester.pumpWidget(MaterialApp(
+        home: SingleChildScrollView(child: DisclosureShareCard(result: r))));
+    expect(find.text('Label scanned: Beef'), findsOneWidget);
+    expect(find.text('Conflicting evidence'), findsNothing);
+    expect(find.text('0'), findsNothing);
+    expect(DisclosureShareCard.scannedFood(seafood(const {})), isNull);
+  });
+
+  test('camera refusal is explained in plain words, other errors are kept', () {
+    final no = PlatformException(code: 'camera_access_denied');
+    expect(CameraError.message(no, otherwise: 'x'), CameraError.denied);
+    expect(CameraError.message(no, otherwise: 'x', canChoosePhotos: true),
+        contains('Choose Photos'));
+    expect(CameraError.message(StateError('y'), otherwise: 'x'), 'x');
   });
 
   group('Rating request', () {
