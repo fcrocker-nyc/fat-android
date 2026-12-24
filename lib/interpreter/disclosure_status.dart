@@ -1,0 +1,162 @@
+// Six-status disclosure model shown on the disclosure meter. Mirrors iOS
+// DisclosureStatus.swift; the strings are identical on both platforms.
+//
+// The interpreter keeps its stored four-way status (known / partial / missing /
+// notRequired) so saved scans still decode. What the shopper SEES is one of six
+// statuses, derived here from the stored status plus two facts about the scan:
+//
+//   • whether the shopper said the photos show the whole label, and
+//   • whether the label and a public record disagree.
+//
+// A category the label photo does not show is "Not examined" — never "Not
+// disclosed". A cropped or blurred photo is not evidence that the package
+// omits something. "Not disclosed in the sources examined" is used only when
+// the shopper confirmed the photos cover the whole label.
+
+import '../models/fat_models.dart';
+
+enum MeterStatus {
+  fullyDisclosed,
+  partiallyDisclosed,
+  notDisclosed,
+  notApplicable,
+  notExamined,
+  conflictingEvidence;
+
+  /// The label shown on the meter legend.
+  String get label {
+    switch (this) {
+      case MeterStatus.fullyDisclosed:
+        return 'Fully disclosed';
+      case MeterStatus.partiallyDisclosed:
+        return 'Partially disclosed';
+      case MeterStatus.notDisclosed:
+        return 'Not disclosed in the sources examined';
+      case MeterStatus.notApplicable:
+        return 'Not applicable';
+      case MeterStatus.notExamined:
+        return 'Not examined';
+      case MeterStatus.conflictingEvidence:
+        return 'Conflicting evidence';
+    }
+  }
+
+  /// Counts toward the headline denominator: applicable AND examined.
+  bool get isExamined =>
+      this != MeterStatus.notApplicable && this != MeterStatus.notExamined;
+}
+
+/// Wording for the meter card and for an item the photo does not show.
+class DisclosureWording {
+  DisclosureWording._();
+
+  static const String meterTitle = 'Disclosure meter';
+  static const String headlineCaption =
+      'categories fully disclosed, of those FAT could examine';
+  static const String notVisible = 'Not visible in submitted image';
+  static const String ratingDisclaimer =
+      'Disclosure completeness — not a quality, safety or welfare rating.';
+
+  /// "9 of 12 examined".
+  static String headline(int fullyDisclosed, int examined) =>
+      '$fullyDisclosed of $examined examined';
+}
+
+/// Counts of the six statuses and the headline built from them.
+class DisclosureTally {
+  final Map<MeterStatus, int> counts;
+  const DisclosureTally(this.counts);
+
+  int count(MeterStatus s) => counts[s] ?? 0;
+
+  int get fullyDisclosed => count(MeterStatus.fullyDisclosed);
+
+  /// Categories that are applicable and were examined.
+  int get examined => MeterStatus.values
+      .where((s) => s.isExamined)
+      .fold(0, (sum, s) => sum + count(s));
+
+  /// "9 of 12 examined". Never counts categories that were not examined or
+  /// are not applicable.
+  String get headline => DisclosureWording.headline(fullyDisclosed, examined);
+
+  /// Screen-reader sentence for the meter.
+  String get accessibilitySummary {
+    final parts = MeterStatus.values
+        .where((s) => count(s) > 0)
+        .map((s) => '${count(s)} ${s.label.toLowerCase()}');
+    return '$fullyDisclosed of $examined examined categories fully disclosed. '
+        '${parts.join(', ')}. ${DisclosureWording.ratingDisclaimer}';
+  }
+}
+
+class DisclosureStatusResolver {
+  DisclosureStatusResolver._();
+
+  /// Stored status → displayed status.
+  static MeterStatus status({
+    required DisclosureStatus? stored,
+    required bool wholeLabelPhotographed,
+    required bool conflicting,
+  }) {
+    if (conflicting) return MeterStatus.conflictingEvidence;
+    switch (stored ?? DisclosureStatus.missing) {
+      case DisclosureStatus.known:
+        return MeterStatus.fullyDisclosed;
+      case DisclosureStatus.partial:
+        return MeterStatus.partiallyDisclosed;
+      case DisclosureStatus.notRequired:
+        return MeterStatus.notApplicable;
+      case DisclosureStatus.missing:
+        return wholeLabelPhotographed
+            ? MeterStatus.notDisclosed
+            : MeterStatus.notExamined;
+    }
+  }
+
+  static DisclosureTally tally(Iterable<MeterStatus> statuses) {
+    final c = <MeterStatus, int>{};
+    for (final s in statuses) {
+      c[s] = (c[s] ?? 0) + 1;
+    }
+    return DisclosureTally(c);
+  }
+
+  // ── Meat results ─────────────────────────────────────────────────────────
+
+  /// This app has no "these photos show the whole label" option yet, so a
+  /// category with nothing found is always "Not examined".
+  static const bool wholeLabelPhotographed = false;
+
+  /// Categories where the label and a matched public record disagree.
+  ///  • Processor: the establishment number on the label is registered for a
+  ///    different species than the label names.
+  ///  • Feed: the label carries a feed claim that does not fit the species.
+  /// A category with nothing found for it is never marked conflicting.
+  static Set<FATCategory> conflictingCategories(FATResult result) {
+    bool found(FATCategory c) {
+      final s = result.categories[c]?.status;
+      return s == DisclosureStatus.known || s == DisclosureStatus.partial;
+    }
+
+    return {
+      if (result.estSpeciesMismatch && found(FATCategory.processor))
+        FATCategory.processor,
+      if (result.speciesClaimMisuseNote != null && found(FATCategory.feed))
+        FATCategory.feed,
+    };
+  }
+
+  /// The sixteen meat categories, in category order, each with its status.
+  static Map<FATCategory, MeterStatus> meatStatuses(FATResult result) {
+    final conflicts = conflictingCategories(result);
+    return {
+      for (final c in FATCategory.values)
+        c: status(
+          stored: result.categories[c]?.status,
+          wholeLabelPhotographed: wholeLabelPhotographed,
+          conflicting: conflicts.contains(c),
+        ),
+    };
+  }
+}

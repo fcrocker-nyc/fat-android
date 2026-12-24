@@ -8,6 +8,7 @@ import '../services/big_four_ownership.dart';
 import '../widgets/corporate_structure_card.dart';
 import '../models/fat_models.dart';
 import '../interpreter/cell_cultivated_detail.dart';
+import '../interpreter/disclosure_status.dart';
 import '../interpreter/meat_seasoning_detail.dart';
 import '../interpreter/meter_card_text.dart';
 import '../interpreter/prepared_food.dart';
@@ -646,13 +647,44 @@ class _ResultsScreenState extends State<ResultsScreen> {
   // the disclosed claims are backed. Reports counts, not a verdict — no letter
   // grade is shown. The weighted 0–100 index remains behind the scenes only.
 
-  static const int _totalCategories = 16;
+  static const _conflictPurple = Color(0xFF7E22CE);
+  static const _notExaminedGray = Color(0xFF6B7280);
 
-  List<FATCategory> get _silentCategories => FATCategory.values
-      .where((c) =>
-          (result.categories[c]?.status ?? DisclosureStatus.missing) ==
-          DisclosureStatus.missing)
-      .toList();
+  /// One color per status; every use also carries the status label or icon,
+  /// so color is never the only cue.
+  Color _meterColor(MeterStatus s) {
+    switch (s) {
+      case MeterStatus.fullyDisclosed:
+        return _disclosureGreen;
+      case MeterStatus.partiallyDisclosed:
+        return _fatAmber;
+      case MeterStatus.notDisclosed:
+        return _fatRed;
+      case MeterStatus.notApplicable:
+        return _disclosureBlue;
+      case MeterStatus.notExamined:
+        return _notExaminedGray;
+      case MeterStatus.conflictingEvidence:
+        return _conflictPurple;
+    }
+  }
+
+  IconData _meterIcon(MeterStatus s) {
+    switch (s) {
+      case MeterStatus.fullyDisclosed:
+        return Icons.check_circle;
+      case MeterStatus.partiallyDisclosed:
+        return Icons.contrast;
+      case MeterStatus.notDisclosed:
+        return Icons.remove_circle;
+      case MeterStatus.notApplicable:
+        return Icons.block;
+      case MeterStatus.notExamined:
+        return Icons.visibility_off;
+      case MeterStatus.conflictingEvidence:
+        return Icons.warning_rounded;
+    }
+  }
 
   String _glanceLabel(FATCategory c) {
     switch (c) {
@@ -699,15 +731,13 @@ class _ResultsScreenState extends State<ResultsScreen> {
     }
   }
 
-  int get _notApplicableCount => result.categories.values
-      .where((r) => r.status == DisclosureStatus.notRequired)
-      .length;
-
   Widget _atAGlanceCard() {
-    final disclosed = result.knownCount;
-    final partial = result.partialCount;
-    final notApplicable = _notApplicableCount;
-    final silent = _silentCategories;
+    final statuses = DisclosureStatusResolver.meatStatuses(result);
+    final tally = DisclosureStatusResolver.tally(statuses.values);
+    List<FATCategory> withStatus(MeterStatus s) =>
+        [for (final e in statuses.entries) if (e.value == s) e.key];
+    final notExamined = withStatus(MeterStatus.notExamined);
+    final notDisclosed = withStatus(MeterStatus.notDisclosed);
     final v = _verification;
     final naLine = MeterCardText.notApplicableLine(result.categories);
     final ingredientLine = MeterCardText.ingredientStatementLine(
@@ -726,6 +756,9 @@ class _ResultsScreenState extends State<ResultsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const Text(DisclosureWording.meterTitle,
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 12),
           // Prepared / multi-ingredient lane: lead with the ingredients
           // statement (9 CFR 317.2(c)(2), 381.118). Informational only — it
           // changes no count, status, or score.
@@ -760,49 +793,74 @@ class _ResultsScreenState extends State<ResultsScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          // 16-segment disclosure meter. Green = disclosed; neutral blue = not
-          // applicable under an exemption (a regulatory gap, not a failure);
-          // faint gray = silent/missing.
-          Row(
-            children: List.generate(_totalCategories, (i) {
-              final Color segColor = i < disclosed
-                  ? _disclosureGreen
-                  : (i < disclosed + notApplicable
-                      ? _disclosureBlue.withValues(alpha: 0.35)
-                      : Colors.black.withValues(alpha: 0.10));
-              return Expanded(
-                child: Container(
-                  height: 12,
-                  margin: EdgeInsets.only(
-                      right: i == _totalCategories - 1 ? 0 : 3),
-                  decoration: BoxDecoration(
-                    color: segColor,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              );
-            }),
+          // Sixteen segments, one per FAT category, in category order. Each
+          // takes the color of that category's status.
+          Semantics(
+            label: tally.accessibilitySummary,
+            child: ExcludeSemantics(
+              child: Row(
+                children: [
+                  for (final c in FATCategory.values)
+                    Expanded(
+                      child: Container(
+                        height: 14,
+                        margin: EdgeInsets.only(
+                            right: c == FATCategory.values.last ? 0 : 3),
+                        decoration: BoxDecoration(
+                          color: _meterColor(statuses[c]!),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text('$disclosed',
-                  style: const TextStyle(
-                      fontSize: 46,
-                      fontWeight: FontWeight.w900,
-                      color: _disclosureGreen,
-                      height: 1.0)),
-              const SizedBox(width: 8),
-              Text(
-                  notApplicable > 0
-                      ? 'of ${_totalCategories - notApplicable} applicable categories disclosed'
-                      : 'of $_totalCategories categories disclosed',
-                  style:
-                      const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            ],
-          ),
+          // Headline: fully disclosed, out of the categories that are
+          // applicable AND were examined — never "of 16".
+          Text(tally.headline,
+              style: const TextStyle(
+                  fontSize: 34,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.black,
+                  height: 1.1)),
+          const SizedBox(height: 2),
+          Text(DisclosureWording.headlineCaption,
+              style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black.withValues(alpha: 0.75))),
+          const SizedBox(height: 8),
+          // Directly under the count.
+          const Text(DisclosureWording.ratingDisclaimer,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 12),
+          // Legend: all six statuses, each with its own label, color and count.
+          for (final s in MeterStatus.values)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 7),
+              child: MergeSemantics(
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 20,
+                      child: Icon(_meterIcon(s), size: 16, color: _meterColor(s)),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(s.label,
+                          style: const TextStyle(
+                              fontSize: 14.5, fontWeight: FontWeight.w600)),
+                    ),
+                    const SizedBox(width: 8),
+                    Text('${tally.count(s)}',
+                        style: const TextStyle(
+                            fontSize: 14.5, fontWeight: FontWeight.bold)),
+                  ],
+                ),
+              ),
+            ),
           if (naLine != null) ...[
             const SizedBox(height: 4),
             Text(naLine,
@@ -811,19 +869,21 @@ class _ResultsScreenState extends State<ResultsScreen> {
                     fontWeight: FontWeight.w600,
                     color: _disclosureBlue)),
           ],
-          if (partial > 0) ...[
-            const SizedBox(height: 4),
-            Text('$partial more partially disclosed',
-                style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: _fatAmber)),
-          ],
-          if (silent.isNotEmpty) ...[
+          // What the photo did not show — never reported as missing from
+          // the package.
+          if (notExamined.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text('Silent on: ${_silentSummary(silent)}',
+            Text(
+                '${DisclosureWording.notVisible}: ${_silentSummary(notExamined)}',
                 style: TextStyle(
-                    fontSize: 13.5, color: Colors.black.withValues(alpha: 0.7))),
+                    fontSize: 13.5, color: Colors.black.withValues(alpha: 0.75))),
+          ],
+          if (notDisclosed.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+                '${MeterStatus.notDisclosed.label}: ${_silentSummary(notDisclosed)}',
+                style: TextStyle(
+                    fontSize: 13.5, color: Colors.black.withValues(alpha: 0.75))),
           ],
           const SizedBox(height: 12),
           // How the disclosed claims are backed — factual, strongest tier shown.
@@ -867,12 +927,6 @@ class _ResultsScreenState extends State<ResultsScreen> {
               ],
             ),
           ],
-          const SizedBox(height: 10),
-          Text('A count of what the label discloses — not a rating of the food.',
-              style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black.withValues(alpha: 0.55))),
         ],
       ),
     );

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../interpreter/disclosure_status.dart';
 import '../interpreter/prepared_food.dart';
 import '../widgets/label_image_viewer.dart';
 import 'dart:io';
@@ -561,10 +562,13 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
                 result.seafoodCategories[c]?.status == DisclosureStatus.notRequired)
             .length
         : 0;
-    final total = _seafoodTotal - notApplicable;
+    final silent = _silentSeafood;
+    // Applicable AND examined: a category the photo did not show is not
+    // counted (this app has no "whole label photographed" option yet).
+    final total = _seafoodTotal - notApplicable - silent.length;
+    final segments = total < 1 ? 1 : total;
     final disclosed = result.knownCount;
     final partial = result.partialCount;
-    final silent = _silentSeafood;
     final v = _seafoodVerification;
 
     return Container(
@@ -578,6 +582,9 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const Text(DisclosureWording.meterTitle,
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -592,42 +599,45 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            children: List.generate(total, (i) {
-              return Expanded(
-                child: Container(
-                  height: 12,
-                  margin: EdgeInsets.only(right: i == total - 1 ? 0 : 3),
-                  decoration: BoxDecoration(
-                    color: i < disclosed
-                        ? _disclosureGreen
-                        : Colors.black.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              );
-            }),
+          Semantics(
+            label:
+                '$disclosed of $total examined categories fully disclosed. ${DisclosureWording.ratingDisclaimer}',
+            child: ExcludeSemantics(
+              child: Row(
+                children: List.generate(segments, (i) {
+                  return Expanded(
+                    child: Container(
+                      height: 12,
+                      margin: EdgeInsets.only(right: i == segments - 1 ? 0 : 3),
+                      decoration: BoxDecoration(
+                        color: i < disclosed
+                            ? _disclosureGreen
+                            : Colors.black.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
           ),
           const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text('$disclosed',
-                  style: const TextStyle(
-                      fontSize: 46,
-                      fontWeight: FontWeight.w900,
-                      color: _disclosureGreen,
-                      height: 1.0)),
-              const SizedBox(width: 8),
-              Text(
-                  notApplicable > 0
-                      ? 'of $total applicable categories disclosed'
-                      : 'of $total categories disclosed',
-                  style:
-                      const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            ],
-          ),
+          Text(DisclosureWording.headline(disclosed, total),
+              style: const TextStyle(
+                  fontSize: 34,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.black,
+                  height: 1.1)),
+          const SizedBox(height: 2),
+          Text(DisclosureWording.headlineCaption,
+              style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black.withValues(alpha: 0.75))),
+          const SizedBox(height: 8),
+          // Directly under the count.
+          const Text(DisclosureWording.ratingDisclaimer,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
           if (partial > 0) ...[
             const SizedBox(height: 4),
             Text('$partial more partially disclosed',
@@ -636,7 +646,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
           ],
           if (silent.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text('Silent on: ${_seafoodSilentSummary(silent)}',
+            Text('${DisclosureWording.notVisible}: ${_seafoodSilentSummary(silent)}',
                 style: TextStyle(
                     fontSize: 13.5, color: Colors.black.withValues(alpha: 0.7))),
           ],
@@ -681,12 +691,6 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
               ],
             ),
           ],
-          const SizedBox(height: 10),
-          Text('A count of what the label discloses — not a rating of the food.',
-              style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black.withValues(alpha: 0.55))),
         ],
       ),
     );
