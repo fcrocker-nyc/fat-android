@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../interpreter/disclosure_status.dart';
 import '../interpreter/prepared_food.dart';
 import '../widgets/label_image_viewer.dart';
 import 'dart:io';
@@ -16,6 +17,7 @@ import '../services/processor_service.dart';
 import '../services/establishments_service.dart';
 import '../widgets/establishment_cards.dart';
 import '../widgets/share_card_renderer.dart';
+import '../widgets/meter_status_style.dart';
 import '../interpreter/seafood_detail_lines.dart';
 import '../interpreter/meter_card_text.dart';
 
@@ -252,8 +254,10 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
               _header(),
               if (_panelPaths.isNotEmpty) _imageCarousel(),
               _productTypeBanner(),
-              if (result.isPreparedFood) _preparedFoodBanner(),
+              // Same order as the meat results: the disclosure summary leads,
+              // then what the label says.
               _atAGlanceCard(),
+              if (result.isPreparedFood) _preparedFoodBanner(),
               _disclosureSummary(),
               if (_sharedPlants.isNotEmpty)
                 _sharedSection()
@@ -559,11 +563,15 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
                 result.seafoodCategories[c]?.status == DisclosureStatus.notRequired)
             .length
         : 0;
-    final total = _seafoodTotal - notApplicable;
+    final silent = _silentSeafood;
+    // Applicable AND examined: a category the photo did not show is not
+    // counted (this app has no "whole label photographed" option yet).
+    final total = _seafoodTotal - notApplicable - silent.length;
+    final segments = total < 1 ? 1 : total;
     final disclosed = result.knownCount;
     final partial = result.partialCount;
-    final silent = _silentSeafood;
     final v = _seafoodVerification;
+    final moreInformation = DisclosureWording.moreInformation(disclosed);
 
     return Container(
       width: double.infinity,
@@ -576,6 +584,9 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const Text(DisclosureWording.meterTitle,
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -590,42 +601,45 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            children: List.generate(total, (i) {
-              return Expanded(
-                child: Container(
-                  height: 12,
-                  margin: EdgeInsets.only(right: i == total - 1 ? 0 : 3),
-                  decoration: BoxDecoration(
-                    color: i < disclosed
-                        ? _disclosureGreen
-                        : Colors.black.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              );
-            }),
+          Semantics(
+            label:
+                '$disclosed of $total examined categories fully disclosed. ${DisclosureWording.ratingDisclaimer}',
+            child: ExcludeSemantics(
+              child: Row(
+                children: List.generate(segments, (i) {
+                  return Expanded(
+                    child: Container(
+                      height: 12,
+                      margin: EdgeInsets.only(right: i == segments - 1 ? 0 : 3),
+                      decoration: BoxDecoration(
+                        color: i < disclosed
+                            ? _disclosureGreen
+                            : Colors.black.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
           ),
           const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text('$disclosed',
-                  style: const TextStyle(
-                      fontSize: 46,
-                      fontWeight: FontWeight.w900,
-                      color: _disclosureGreen,
-                      height: 1.0)),
-              const SizedBox(width: 8),
-              Text(
-                  notApplicable > 0
-                      ? 'of $total applicable categories disclosed'
-                      : 'of $total categories disclosed',
-                  style:
-                      const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            ],
-          ),
+          Text(DisclosureWording.headline(disclosed),
+              style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.black,
+                  height: 1.1)),
+          const SizedBox(height: 2),
+          Text(DisclosureWording.caption(total),
+              style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black.withValues(alpha: 0.75))),
+          const SizedBox(height: 8),
+          // Directly under the count.
+          const Text(DisclosureWording.ratingDisclaimer,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
           if (partial > 0) ...[
             const SizedBox(height: 4),
             Text('$partial more partially disclosed',
@@ -634,7 +648,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
           ],
           if (silent.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text('Silent on: ${_seafoodSilentSummary(silent)}',
+            Text('${DisclosureWording.notVisible}: ${_seafoodSilentSummary(silent)}',
                 style: TextStyle(
                     fontSize: 13.5, color: Colors.black.withValues(alpha: 0.7))),
           ],
@@ -679,12 +693,12 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
               ],
             ),
           ],
-          const SizedBox(height: 10),
-          Text('A count of what the label discloses — not a rating of the food.',
-              style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black.withValues(alpha: 0.55))),
+          // Lead-in to the detail cards that follow.
+          if (moreInformation != null) ...[
+            const SizedBox(height: 10),
+            Text(moreInformation!,
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+          ],
         ],
       ),
     );
@@ -699,9 +713,8 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       tierCounts[c] = (tierCounts[c] ?? 0) + 1;
     }
     final hasDisclosed = result.knownCount + result.partialCount > 0;
-    final notRequiredCount = result.seafoodCategories.values
-        .where((r) => r.status == DisclosureStatus.notRequired)
-        .length;
+    final tally = DisclosureStatusResolver.tally(
+        DisclosureStatusResolver.seafoodStatuses(result).values);
 
     // Seafood surfaces only 3 tiers.
     const seafoodTiers = [
@@ -723,15 +736,14 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
           const Text('What This Label Discloses',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
           const SizedBox(height: 10),
-          _dotRow(_disclosureGreen, 'Disclosed', result.knownCount),
-          const SizedBox(height: 10),
-          _dotRow(_fatAmber, 'Partially disclosed', result.partialCount),
-          const SizedBox(height: 10),
-          _dotRow(_fatRed, 'Not disclosed', result.missingCount),
-          if (notRequiredCount > 0) ...[
-            const SizedBox(height: 10),
-            _dotRow(Colors.blue, 'Not required', notRequiredCount),
-          ],
+          // The statuses this label has, worded as on the meter.
+          for (final s in MeterStatus.values)
+            if (tally.count(s) > 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _dotRow(
+                    MeterStatusStyle.color(s), s.label, tally.count(s)),
+              ),
           if (hasDisclosed) ...[
             const SizedBox(height: 12),
             Container(height: 1, color: Colors.black.withValues(alpha: 0.12)),
@@ -764,9 +776,12 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 10),
-        Text(label,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const Spacer(),
+        Expanded(
+          child: Text(label,
+              style:
+                  const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        ),
+        const SizedBox(width: 8),
         Text('$count',
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
       ],
@@ -857,19 +872,21 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
     final value = result.seafoodCategories[category];
     final status = value?.status ?? DisclosureStatus.missing;
 
+    // The status shown on the meter for this category.
+    final meterStatus = DisclosureStatusResolver.seafoodStatus(result, category);
+
     String statusText;
     switch (status) {
       case DisclosureStatus.known:
-        statusText = value?.value ?? 'Disclosed.';
-        break;
       case DisclosureStatus.partial:
-        statusText = value?.value ?? 'Partially disclosed.';
+        statusText = value?.value ?? meterStatus.label;
         break;
       case DisclosureStatus.missing:
-        statusText = '${category.displayName} not disclosed.';
+        // Nothing found: "Not visible in submitted image".
+        statusText = DisclosureStatusResolver.absentLine(meterStatus);
         break;
       case DisclosureStatus.notRequired:
-        statusText = value?.value ?? 'Not required by federal law.';
+        statusText = value?.value ?? DisclosureStatusResolver.notApplicableLine;
         break;
     }
 
@@ -896,6 +913,8 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
           Text(category.displayName,
               style:
                   const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 6),
+          MeterStatusChip(meterStatus),
           const SizedBox(height: 6),
           Text(statusText,
               style: TextStyle(
@@ -1135,7 +1154,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       context,
       result,
       shareText:
-          'FAT Seafood Evaluation — discloses ${result.knownCount} of $_seafoodTotal transparency categories. farmanimaltransparency.com',
+          'FAT Seafood Evaluation — ${DisclosureStatusResolver.tally(DisclosureStatusResolver.seafoodStatuses(result).values).summaryLine}. ${DisclosureWording.ratingDisclaimer} farmanimaltransparency.com',
     );
     if (shared) return;
 

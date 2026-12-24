@@ -555,7 +555,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
         body: _text(
             'A FAT read is built in three steps. Each step asks a different question.\n\n'
             'Step 1 — What was disclosed?\n'
-            'We read the label and check which transparency categories are present. For meat, there are 16 categories (species, breed, country of origin, farm/ranch, processor, feed, animal welfare, pasture/outdoor access, regenerative/land use, quality, dietary attributes, medicine, age at slaughter, USDA required language, the establishment number, and supply-chain intermediaries). For seafood, there is a partly overlapping set of 16 categories with seafood-specific additions. Each category gets one of three states: Disclosed (green), Partially disclosed (amber), or Not disclosed (red).\n\n'
+            'We read the label and check which transparency categories are present. For meat, there are 16 categories (species, breed, country of origin, farm/ranch, processor, feed, animal welfare, pasture/outdoor access, regenerative/land use, quality, dietary attributes, medicine, age at slaughter, USDA required language, the establishment number, and supply-chain intermediaries). For seafood, there is a partly overlapping set of 16 categories with seafood-specific additions. Each category gets one of six statuses: Fully disclosed, Partially disclosed, Not disclosed in the sources examined, Not applicable, Not examined, or Conflicting evidence.\n\n'
             'Step 2 — How credible is what was disclosed?\n'
             'Disclosure alone isn\'t proof. A claim can be Third-Party Audited (independently audited on-farm by an organization that is neither the producer nor the regulator), USDA Process Verified Program (a USDA Process Verified Program — or another USDA program that audits or grades the claim, such as USDA grade marks — stands behind the claim; government-backed, but not an independent third-party audit), Producer Affidavit (claims USDA approved on the producer\'s documentation — label approval is not verification; e.g. Grass Fed, Pasture Raised, Free Range, No Antibiotics Ever without a certifier — no on-farm audit), or Unverified Marketing (the words are on the package with no audit and no government label-language approval). The same disclosure can carry very different weight depending on which of those four credibility tiers applies.\n\n'
             'Step 3 — Who is behind this product, and what does the public record say?\n'
@@ -566,10 +566,10 @@ final List<_LearnSection> _sections = <_LearnSection>[
       _LearnTopic(
         title: 'Step 1 — What Is Disclosed',
         subtitle:
-            'The 16 categories and the three lights · meat & poultry deep-dive',
+            'The 16 categories and the six statuses · meat & poultry deep-dive',
         body: [
           const _Para(
-              'Step 1 of a FAT read asks a single question: what did the label actually disclose? FAT reads a meat or poultry label against 16 transparency categories and assigns each a status light.'),
+              'Step 1 of a FAT read asks a single question: what did the label actually disclose? FAT reads a meat or poultry label against 16 transparency categories and gives each one of six statuses.'),
           const _Head('The 16 meat & poultry categories'),
           const _Bullets([
             'Species',
@@ -589,15 +589,18 @@ final List<_LearnSection> _sections = <_LearnSection>[
             'Establishment number',
             'Supply-chain intermediaries',
           ]),
-          const _Head('The three lights'),
+          const _Head('The six statuses'),
           const _Bullets([
-            'Disclosed (green) — the category is clearly and specifically addressed on the label.',
-            'Partially disclosed (amber) — the label touches the category but leaves it incomplete or ambiguous.',
-            'Not disclosed (red) — the label says nothing about the category.',
+            'Fully disclosed (green) — the label states this clearly and specifically.',
+            'Partially disclosed (amber) — the label says something about this, but leaves out detail.',
+            'Not disclosed in the sources examined (red) — the photos were marked as showing the whole label, and this was not on it.',
+            'Not applicable (blue) — no U.S. labeling rule asks for this on this kind of product.',
+            'Not examined (gray) — the submitted image did not show this. It may be elsewhere on the package. On a category row this reads “Not visible in submitted image”.',
+            'Conflicting evidence (purple) — the label and a public record FAT matched to it do not agree.',
           ]),
-          const _Head('From lights to the disclosure read'),
+          const _Head('From statuses to the disclosure read'),
           const _Para(
-              'The mix of green, amber, and red lights across the 16 categories is the disclosure read — how many of the 16 the label discloses, and how specifically. Combined with the Step 2 credibility of those claims, it tells you how open the brand chose to be. A label that discloses many categories but backs them only with marketing language is a weaker story than a sparser label whose few disclosures are all third-party audited. FAT reports the count and the backing — it does not grade the food.'),
+              'The mix of statuses across the 16 categories is the disclosure read — how many categories the label fully discloses, of those FAT could examine, and how specifically. Combined with the Step 2 credibility of those claims, it tells you how open the brand chose to be. A label that discloses many categories but backs them only with marketing language is a weaker story than a sparser label whose few disclosures are all third-party audited. FAT reports the count and the backing — it does not grade the food.'),
         ],
       ),
       // 1.3 — custom("credibility")
@@ -693,12 +696,12 @@ final List<_LearnSection> _sections = <_LearnSection>[
         body: _text(
             'When FAT reads a label as a prepared food, the results look a little different from a package of steak. Here is what you will see.\n\n'
             'The ingredient statement line.\nOn a meat or poultry prepared food, the card opens with a line about the ingredient list. If FAT read one, it says “Ingredient statement: on the label — lists: beef, pork”, naming each meat, poultry or seafood ingredient it found. If it didn’t, it says “Ingredient statement: not found in the photos (it may be on a panel you didn’t photograph)”. The line is information only. It doesn’t change the count.\n\n'
-            'The not-applicable reason.\nCategories that don’t apply show in blue and come out of the count, and the card says how many and why, for example: “8 not applicable — prepared / multi-ingredient food: no U.S. labeling rule requires these details for ingredient meat”. The count then reads “of 8 applicable categories disclosed”.\n\n'
+            'The not-applicable reason.\nCategories that don’t apply show in blue and come out of the count, and the card says how many and why, for example: “8 not applicable — prepared / multi-ingredient food: no U.S. labeling rule requires these details for ingredient meat”. The count then covers only the categories that apply and that FAT could examine, for example “of the 8 categories that apply and were visible in your photo”.\n\n'
             'What is set aside.\nBreed, farm or ranch, age at slaughter, feed, animal welfare, medicine, hormones and supply-chain intermediaries, when the label is silent on them. If the label does say something about one of them, such as “organic chicken”, it still counts.\n\n'
             'What still counts.\nThe USDA required language (Category 1), species, processor, brand, owner, country of origin claims, quality, and organic. Any other voluntary claim on the label still counts and still shows its credibility tier.\n\n'
             'More than one animal.\nSpecies lists every meat, poultry or seafood ingredient FAT finds: “Contains: Beef, Pork, Chicken” on a pepperoni pizza, “Contains: Clam, Pork” on a clam chowder made with bacon.\n\n'
             'USDA or FDA.\nIf the label carries the USDA inspection legend or an establishment number, FAT reads it as a USDA-inspected product. Category 1 and the processor count, and the establishment number is described as the plant that made the product, not the slaughterhouse of the meat inside. If neither mark is found, FAT infers that FDA regulates the product. Labels don’t state how much meat is in them, so this is an inference. Category 1 and the processor are then set aside too (for example, “10 not applicable”), and FAT doesn’t flag a missing establishment number. If the legend is on a panel you didn’t photograph, rescan with that panel included.\n\n'
-            'Prepared seafood.\nChowders, crab cakes, fish sticks and similar foods go through the seafood side. FAT lists every fish and shellfish named. When the label is silent on them, it sets aside strain, vessel or farm, harvest timing, wild-or-farmed and feed, welfare, medicine, hormones, supply-chain intermediaries and country of origin. Processed seafood is outside seafood origin labeling, so no origin statement is required. The card counts “of N applicable categories” and a note near the top explains why. The ingredient statement line appears on meat and poultry prepared foods only.\n\n'
+            'Prepared seafood.\nChowders, crab cakes, fish sticks and similar foods go through the seafood side. FAT lists every fish and shellfish named. When the label is silent on them, it sets aside strain, vessel or farm, harvest timing, wild-or-farmed and feed, welfare, medicine, hormones, supply-chain intermediaries and country of origin. Processed seafood is outside seafood origin labeling, so no origin statement is required. The card counts only the categories that apply and that FAT could examine, and a note near the top explains why. The ingredient statement line appears on meat and poultry prepared foods only.\n\n'
             'No meat at all.\nIf the ingredient list names no meat, poultry or seafood, as on a cheese pizza, FAT doesn’t score the label and says so on the Scan screen.'),
       ),
     ],
@@ -1528,7 +1531,7 @@ final List<_LearnSection> _sections = <_LearnSection>[
         subtitle: '16 categories, two-question model, FDA vs USDA regulatory fork',
         body: [
           const _Para(
-              'FAT reads a seafood label with the same two-question model used for meat: what did the label disclose (Step 1), and how credible is that claim (Step 2)? The disclosure statuses — Disclosed, Partial, Not disclosed — and the four credibility tiers work identically. What changes is the category list and one structural fact: the regulatory agency itself.'),
+              'FAT reads a seafood label with the same two-question model used for meat: what did the label disclose (Step 1), and how credible is that claim (Step 2)? The six disclosure statuses and the four credibility tiers work identically. What changes is the category list and one structural fact: the regulatory agency itself.'),
           const _Head('The FDA vs USDA regulatory fork'),
           const _Para(
               'Almost all seafood is regulated by the FDA, which does not put an inspection mark or establishment number on consumer packaging. The single exception is Siluriformes (catfish, basa, swai, pangasius), regulated by USDA exactly like meat — with an EST. number, inspection mark, and full enforcement pipeline. This fork determines which categories can be scored as Disclosed and which score as Not Required.'),

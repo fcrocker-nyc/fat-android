@@ -21,6 +21,14 @@ ProductIdentityKind kind(String t) => ProductIdentityClassifier.classify(t).kind
 
 void main() {
   group('Ingredients & additives', () {
+    test('a quote stops at a footnote mark', () {
+      const text =
+          'FRESH CHICKEN BREAST\nNO Retained Water **Federal regulations prohibit the use of hormones in poultry KEEP REFRIGERATED';
+      expect(finding('retainedWater', text)?.labelQuote, 'NO Retained Water');
+      expect(finding('retainedWater', text)?.title,
+          'Label says: no retained water');
+    });
+
     test('added solution quotes the sentence verbatim', () {
       const text =
           'BONELESS PORK LOIN\nCONTAINS UP TO 12% OF A SOLUTION OF WATER,\nSALT, SODIUM PHOSPHATE. KEEP REFRIGERATED';
@@ -53,7 +61,7 @@ void main() {
     test('absence claim is distinct from a disclosure', () {
       final f = finding('addedWater', 'WHOLE CHICKEN. NO ADDED WATER. ALL NATURAL');
       expect(f?.isAbsenceClaim, true);
-      expect(f!.title.startsWith('Label says none'), true);
+      expect(f!.title.startsWith('Label says: no '), true);
       expect(finding('addedWater', 'WHOLE CHICKEN. ALL NATURAL'), isNull);
     });
 
