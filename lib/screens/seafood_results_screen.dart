@@ -571,6 +571,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
     final disclosed = result.knownCount;
     final partial = result.partialCount;
     final v = _seafoodVerification;
+    final moreInformation = DisclosureWording.moreInformation(disclosed);
 
     return Container(
       width: double.infinity,
@@ -623,14 +624,14 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          Text(DisclosureWording.headline(disclosed, total),
+          Text(DisclosureWording.headline(disclosed),
               style: const TextStyle(
-                  fontSize: 34,
+                  fontSize: 28,
                   fontWeight: FontWeight.w900,
                   color: Colors.black,
                   height: 1.1)),
           const SizedBox(height: 2),
-          Text(DisclosureWording.headlineCaption,
+          Text(DisclosureWording.caption(total),
               style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -691,6 +692,12 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
                 ),
               ],
             ),
+          ],
+          // Lead-in to the detail cards that follow.
+          if (moreInformation != null) ...[
+            const SizedBox(height: 10),
+            Text(moreInformation!,
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
           ],
         ],
       ),
@@ -1147,7 +1154,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       context,
       result,
       shareText:
-          'FAT Seafood Evaluation — ${DisclosureStatusResolver.tally(DisclosureStatusResolver.seafoodStatuses(result).values).headline}. ${DisclosureWording.ratingDisclaimer} farmanimaltransparency.com',
+          'FAT Seafood Evaluation — ${DisclosureStatusResolver.tally(DisclosureStatusResolver.seafoodStatuses(result).values).summaryLine}. ${DisclosureWording.ratingDisclaimer} farmanimaltransparency.com',
     );
     if (shared) return;
 

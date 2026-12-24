@@ -51,15 +51,23 @@ class DisclosureWording {
   DisclosureWording._();
 
   static const String meterTitle = 'Disclosure meter';
-  static const String headlineCaption =
-      'categories fully disclosed, of those FAT could examine';
   static const String notVisible = 'Not visible in submitted image';
   static const String ratingDisclaimer =
       'Disclosure completeness — not a quality, safety or welfare rating.';
 
-  /// "9 of 12 examined".
-  static String headline(int fullyDisclosed, int examined) =>
-      '$fullyDisclosed of $examined examined';
+  /// "9 categories fully disclosed".
+  static String headline(int n) =>
+      '$n ${n == 1 ? 'category' : 'categories'} fully disclosed';
+
+  /// "of the 12 FAT could examine". Only categories that apply and that FAT
+  /// could examine are counted — never "of 16".
+  static String caption(int examined) => 'of the $examined FAT could examine';
+
+  /// "On the 9 fully disclosed categories, here is more information:".
+  /// Null when nothing is fully disclosed, so the line is not shown.
+  static String? moreInformation(int n) => n > 0
+      ? 'On the $n fully disclosed ${n == 1 ? 'category' : 'categories'}, here is more information:'
+      : null;
 }
 
 /// Counts of the six statuses and the headline built from them.
@@ -76,9 +84,20 @@ class DisclosureTally {
       .where((s) => s.isExamined)
       .fold(0, (sum, s) => sum + count(s));
 
-  /// "9 of 12 examined". Never counts categories that were not examined or
-  /// are not applicable.
-  String get headline => DisclosureWording.headline(fullyDisclosed, examined);
+  /// "9 categories fully disclosed".
+  String get headline => DisclosureWording.headline(fullyDisclosed);
+
+  /// "of the 12 FAT could examine". Never counts categories that were not
+  /// examined or are not applicable.
+  String get caption => DisclosureWording.caption(examined);
+
+  /// "9 categories fully disclosed, of the 12 FAT could examine".
+  String get summaryLine => '$headline, $caption';
+
+  /// Lead-in to the detail that follows the meter; null when nothing is
+  /// fully disclosed.
+  String? get moreInformation =>
+      DisclosureWording.moreInformation(fullyDisclosed);
 
   /// Screen-reader sentence for the meter.
   String get accessibilitySummary {

@@ -772,12 +772,12 @@ class _ResultsScreenState extends State<ResultsScreen> {
           // applicable AND were examined — never "of 16".
           Text(tally.headline,
               style: const TextStyle(
-                  fontSize: 34,
+                  fontSize: 28,
                   fontWeight: FontWeight.w900,
                   color: Colors.black,
                   height: 1.1)),
           const SizedBox(height: 2),
-          Text(DisclosureWording.headlineCaption,
+          Text(tally.caption,
               style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -877,6 +877,12 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 ),
               ],
             ),
+          ],
+          // Lead-in to the detail cards that follow.
+          if (tally.moreInformation != null) ...[
+            const SizedBox(height: 10),
+            Text(tally.moreInformation!,
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
           ],
         ],
       ),
@@ -2355,7 +2361,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     final lines = <String>[
       'Farm Animal Transparency (FAT) — Label Analysis',
       'Date: ${_formattedDate(result.scannedAt)}',
-      '${tally.headline} — ${DisclosureWording.ratingDisclaimer}',
+      '${tally.summaryLine} — ${DisclosureWording.ratingDisclaimer}',
       '',
     ];
     for (final cat in FATCategory.values) {

@@ -27,7 +27,16 @@ void main() {
       ...List.filled(3, MeterStatus.notExamined),
     ]);
     expect(tally.examined, 12);
-    expect(tally.headline, '9 of 12 examined');
+    expect(tally.headline, '9 categories fully disclosed');
+    expect(tally.caption, 'of the 12 FAT could examine');
+    expect(tally.summaryLine,
+        '9 categories fully disclosed, of the 12 FAT could examine');
+    expect(tally.moreInformation,
+        'On the 9 fully disclosed categories, here is more information:');
+    expect(DisclosureWording.headline(1), '1 category fully disclosed');
+    expect(DisclosureWording.moreInformation(1),
+        'On the 1 fully disclosed category, here is more information:');
+    expect(DisclosureWording.moreInformation(0), isNull);
   });
 
   test('a missing category is not examined unless the whole label was photographed', () {
