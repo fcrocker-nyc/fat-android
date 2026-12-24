@@ -21,6 +21,12 @@ ProductIdentityKind kind(String t) => ProductIdentityClassifier.classify(t).kind
 
 void main() {
   group('Ingredients & additives', () {
+    test('a quote stops at a footnote mark', () {
+      const text =
+          'FRESH CHICKEN BREAST\nNO Retained Water **Federal regulations prohibit the use of hormones in poultry KEEP REFRIGERATED';
+      expect(finding('retainedWater', text)?.labelQuote, 'NO Retained Water');
+    });
+
     test('added solution quotes the sentence verbatim', () {
       const text =
           'BONELESS PORK LOIN\nCONTAINS UP TO 12% OF A SOLUTION OF WATER,\nSALT, SODIUM PHOSPHATE. KEEP REFRIGERATED';

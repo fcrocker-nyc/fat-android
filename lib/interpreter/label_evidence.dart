@@ -196,6 +196,10 @@ class LabelEvidence {
   };
   static const int _maxSide = 70;
 
+  /// Footnote and bullet marks (* † ‡ •). One after a claim starts a
+  /// different statement, so a quote never runs past it.
+  static const Set<int> _footnoteMarks = {0x2A, 0x2020, 0x2021, 0x2022};
+
   /// Collapse whitespace runs (incl. line breaks) to one space.
   static String collapse(String s) => s.replaceAll(RegExp(r'\s+'), ' ').trim();
 
@@ -237,6 +241,7 @@ class LabelEvidence {
     var e = range.end;
     while (e < hi) {
       final c = text.codeUnitAt(e);
+      if (_footnoteMarks.contains(c)) break;
       if (!sentence && _itemDelims.contains(c)) break;
       if (sentence && c == 0x3B) break;
       if (lineOnly && (c == 0x0A || c == 0x0D)) break;
@@ -248,6 +253,7 @@ class LabelEvidence {
       return c == 0x3B ||
           c == 0x0A ||
           c == 0x0D ||
+          _footnoteMarks.contains(c) ||
           _isSentencePeriod(text, i) ||
           (!sentence && _itemDelims.contains(c));
     }

@@ -65,7 +65,7 @@ class LabelEvidenceSection extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         const Text(
-          'Ingredients, processing and product type the label names, what each means, and what the label can’t tell you. Explanations only — nothing here changes the 16-category count.',
+          'Ingredients, processing and product type the label names, what each means, and what the label can’t tell you. Explanations only — nothing here changes the disclosure meter.',
           style: TextStyle(fontSize: 13.5, color: Colors.black87, height: 1.3),
         ),
         const SizedBox(height: 12),
