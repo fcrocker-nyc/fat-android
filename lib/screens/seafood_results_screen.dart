@@ -252,8 +252,10 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
               _header(),
               if (_panelPaths.isNotEmpty) _imageCarousel(),
               _productTypeBanner(),
-              if (result.isPreparedFood) _preparedFoodBanner(),
+              // Same order as the meat results: the disclosure summary leads,
+              // then what the label says.
               _atAGlanceCard(),
+              if (result.isPreparedFood) _preparedFoodBanner(),
               _disclosureSummary(),
               if (_sharedPlants.isNotEmpty)
                 _sharedSection()

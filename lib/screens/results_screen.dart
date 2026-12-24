@@ -512,10 +512,20 @@ class _ResultsScreenState extends State<ResultsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: _withSpacing(18, [
+              // Display order (matches iOS): what was scanned, any red flag,
+              // the disclosure summary, what the label says, what FAT matched
+              // from public records, then notices and the detail cards.
               _header(),
               if (_panelPaths.isNotEmpty) _imageCarousel(),
-              // Market concentration for the label's species, near the top
-              // (iOS: directly under the Responsible Company card).
+              // Red flags lead the report, above the meter. One compact line
+              // each; the full card stays further down and the line jumps to it.
+              if (_redFlags.isNotEmpty) _redFlagBanner(_redFlags),
+              // The disclosure summary is the headline read.
+              _atAGlanceCard(),
+              // What the label says and how its claims are backed.
+              _disclosureSummary(),
+              // What FAT matched from public records. Market concentration for
+              // the label's species.
               if (_concentration != null)
                 MarketConcentrationBlock(
                   summary: _concentration!,
@@ -523,11 +533,9 @@ class _ResultsScreenState extends State<ResultsScreen> {
                       ? _scrollToOwnership
                       : null,
                 ),
-              _atAGlanceCard(),
               // Montana call-out — processed-in-MT and/or Abundant Montana brand.
               ...[MontanaOriginCard.maybeFrom(_montanaResult())].whereType<Widget>(),
               ..._estWarnings(),
-              _disclosureSummary(),
               if (result.detectedEstablishmentNumber != null) _processorSection(),
               if (_proximityKind.isNotEmpty)
                 NearbyFarmsSection(
@@ -877,6 +885,88 @@ class _ResultsScreenState extends State<ResultsScreen> {
       (_sharedPlants.isEmpty && _oshaViolation) ||
       _epa == EpaOutcome.violation;
 
+  // ── Red flags (lead the report) ────────────────────────────────────────
+  // A finding serious enough to sit above the disclosure meter. Each one is
+  // backed by a public record; information the label simply does not show is
+  // never a red flag — the meter reports that. `key` is the card that carries
+  // the detail.
+
+  final GlobalKey _recallKey = GlobalKey();
+  final GlobalKey _importedKey = GlobalKey();
+
+  List<({GlobalKey key, String text})> get _redFlags {
+    final flags = <({GlobalKey key, String text})>[];
+    final active = _recalls?.activeMatches.length ?? 0;
+    if (active > 0) {
+      flags.add((
+        key: _recallKey,
+        text: active == 1
+            ? 'Active USDA recall on this establishment'
+            : '$active active USDA recalls on this establishment',
+      ));
+    }
+    final plant = _foreignPlant;
+    if (result.isImported && plant != null && !plant.eligible) {
+      flags.add((
+        key: _importedKey,
+        text: 'USDA has delisted the foreign establishment on this label',
+      ));
+    }
+    return flags;
+  }
+
+  void _scrollToCard(GlobalKey key) {
+    final ctx = key.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(ctx,
+          duration: const Duration(milliseconds: 400), alignment: 0.0);
+    }
+  }
+
+  Widget _redFlagBanner(List<({GlobalKey key, String text})> flags) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: _fatRed.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _fatRed.withValues(alpha: 0.5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final flag in flags)
+            Semantics(
+              button: true,
+              hint: 'Shows the details further down',
+              child: InkWell(
+                onTap: () => _scrollToCard(flag.key),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.warning_rounded, size: 20, color: _fatRed),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(flag.text,
+                            style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black)),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(Icons.keyboard_arrow_down, size: 20, color: _fatRed),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   // ── A5. EST Warnings ───────────────────────────────────────────────────
 
   /// Small schematic of the round USDA inspection legend — where the
@@ -1080,6 +1170,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     if (result.isImported) {
       final plant = _foreignPlant;
       widgets.add(_warningBanner(
+        key: _importedKey,
         icon: Icons.public,
         iconColor: _disclosureBlue,
         bgColor: _disclosureBlue.withValues(alpha: 0.07),
@@ -1105,7 +1196,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     }
     // FSIS recall / public-health alert matching this establishment.
     if (_recalls != null && _recalls!.matchCount > 0) {
-      widgets.add(_recallBanner(_recalls!));
+      widgets.add(KeyedSubtree(key: _recallKey, child: _recallBanner(_recalls!)));
     } else if (_recallsSharedOnFile) {
       widgets.add(Container(
         width: double.infinity,
@@ -1258,6 +1349,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
   }
 
   Widget _warningBanner({
+    Key? key,
     required IconData icon,
     required Color iconColor,
     required Color bgColor,
@@ -1268,6 +1360,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     Widget? extra,
   }) {
     return Container(
+      key: key,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: bgColor,
