@@ -38,10 +38,15 @@ BoxDecoration _card(Color fill, Color border) => BoxDecoration(
 class LabelEvidenceSection extends StatelessWidget {
   final String scannedText;
   final ProductType productType;
+
+  /// True when the chilling card is shown above this section, so the
+  /// retained-water entry points to it instead of standing alone.
+  final bool chillCardShown;
   const LabelEvidenceSection({
     super.key,
     required this.scannedText,
     required this.productType,
+    this.chillCardShown = false,
   });
 
   @override
@@ -94,7 +99,12 @@ class LabelEvidenceSection extends StatelessWidget {
             for (final f in fs.where((f) => f.group == group))
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: EvidenceCard(finding: f),
+                child: EvidenceCard(
+                  finding: f,
+                  seeAlso: chillCardShown && f.id == 'retainedWater'
+                      ? 'The chilling method is explained in “How This Chicken Was Chilled”, above.'
+                      : null,
+                ),
               ),
           ],
       ],
@@ -106,7 +116,10 @@ class LabelEvidenceSection extends StatelessWidget {
 
 class EvidenceCard extends StatefulWidget {
   final LabelFinding finding;
-  const EvidenceCard({super.key, required this.finding});
+
+  /// A pointer to another card in the report that covers the same subject.
+  final String? seeAlso;
+  const EvidenceCard({super.key, required this.finding, this.seeAlso});
 
   @override
   State<EvidenceCard> createState() => _EvidenceCardState();
@@ -164,6 +177,17 @@ class _EvidenceCardState extends State<EvidenceCard> {
             note: 'Exact words as the scanner read them (line breaks removed).',
           ),
           const SizedBox(height: 8),
+          if (widget.seeAlso != null) ...[
+            Text(
+              widget.seeAlso!,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: _darkBlue,
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           if (_expanded) ...[
             EvidencePart(letter: 'B', title: 'What it means', text: f.meaning),
             const SizedBox(height: 8),

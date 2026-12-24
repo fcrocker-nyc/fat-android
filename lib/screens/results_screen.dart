@@ -551,7 +551,11 @@ class _ResultsScreenState extends State<ResultsScreen> {
               // Ingredient / additive / processing / product-identity evidence
               // cards (label_evidence.dart). Display only — no status or count change.
               LabelEvidenceSection(
-                  scannedText: result.scannedText, productType: ProductType.meat),
+                  scannedText: result.scannedText,
+                  productType: ProductType.meat,
+                  chillCardShown:
+                      PoultryChillCard.maybeFrom(result, result.scannedText) !=
+                          null),
               if (_envWatch.isNotEmpty)
                 EnvironmentalWatchCard(matters: _envWatch),
               _actions(context),

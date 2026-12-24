@@ -266,6 +266,17 @@ class LabelEvidence {
     return q;
   }
 
+  /// "Label says: no retained water". The rule title's first letter is
+  /// lowered unless the title opens with an acronym.
+  static String absenceTitle(LabelEvidenceRule rule) {
+    final t = rule.title;
+    final acronym = t.length > 1 &&
+        t[1] != t[1].toLowerCase() &&
+        t[1] == t[1].toUpperCase();
+    final lowered = acronym || t.isEmpty ? t : t[0].toLowerCase() + t.substring(1);
+    return 'Label says: no $lowered';
+  }
+
   /// Findings for a label, one per rule, in rule order. Rules consume the
   /// text they match so a later, more general rule ("phosphates") does not
   /// re-report what an earlier, specific one ("STPP") already explained.
@@ -350,7 +361,7 @@ class LabelEvidence {
           LabelFinding(
             id: rule.id,
             group: rule.group,
-            title: 'Label says none: ${rule.title}',
+            title: absenceTitle(rule),
             labelQuote: absence,
             isAbsenceClaim: true,
             meaning: absenceMeaning(rule),
