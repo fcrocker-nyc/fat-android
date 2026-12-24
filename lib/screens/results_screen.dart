@@ -787,8 +787,10 @@ class _ResultsScreenState extends State<ResultsScreen> {
           const Text(DisclosureWording.ratingDisclaimer,
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
-          // Legend: all six statuses, each with its own label, color and count.
+          // Legend: each status this label has, with its label, color and
+          // count. A zero-count red or purple row reads as a finding.
           for (final s in MeterStatus.values)
+            if (tally.count(s) > 0)
             Padding(
               padding: const EdgeInsets.only(bottom: 7),
               child: MergeSemantics(
