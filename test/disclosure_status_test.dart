@@ -28,9 +28,17 @@ void main() {
     ]);
     expect(tally.examined, 12);
     expect(tally.headline, '9 categories fully disclosed');
-    expect(tally.caption, 'of the 12 FAT could examine');
+    // This tally has a "not disclosed" category, which exists only when the
+    // photos were marked as showing the whole label.
+    expect(tally.caption, 'of the 12 categories that apply to this product');
     expect(tally.summaryLine,
-        '9 categories fully disclosed, of the 12 FAT could examine');
+        '9 categories fully disclosed, of the 12 categories that apply to this product');
+    expect(DisclosureWording.caption(8),
+        'of the 8 categories that apply and were visible in your photo');
+    expect(DisclosureWording.caption(1),
+        'of the 1 category that applies and was visible in your photo');
+    expect(DisclosureWording.caption(1, wholeLabelPhotographed: true),
+        'of the 1 category that applies to this product');
     expect(tally.moreInformation,
         'On the 9 fully disclosed categories, here is more information:');
     expect(DisclosureWording.headline(1), '1 category fully disclosed');

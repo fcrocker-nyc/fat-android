@@ -77,9 +77,19 @@ class DisclosureWording {
   static String headline(int n) =>
       '$n ${n == 1 ? 'category' : 'categories'} fully disclosed';
 
-  /// "of the 12 FAT could examine". Only categories that apply and that FAT
-  /// could examine are counted — never "of 16".
-  static String caption(int examined) => 'of the $examined FAT could examine';
+  /// "of the 12 categories that apply and were visible in your photo". Only
+  /// categories that apply and that FAT could examine are counted — never
+  /// "of 16". When the photos were marked as showing the whole label, nothing
+  /// is left out for not being visible, so the line says only "that apply to
+  /// this product".
+  static String caption(int n, {bool wholeLabelPhotographed = false}) {
+    final one = n == 1;
+    final noun = one ? 'category' : 'categories';
+    if (wholeLabelPhotographed) {
+      return 'of the $n $noun that ${one ? 'applies' : 'apply'} to this product';
+    }
+    return 'of the $n $noun that ${one ? 'applies and was' : 'apply and were'} visible in your photo';
+  }
 
   /// "On the 9 fully disclosed categories, here is more information:".
   /// Null when nothing is fully disclosed, so the line is not shown.
@@ -105,11 +115,14 @@ class DisclosureTally {
   /// "9 categories fully disclosed".
   String get headline => DisclosureWording.headline(fullyDisclosed);
 
-  /// "of the 12 FAT could examine". Never counts categories that were not
-  /// examined or are not applicable.
-  String get caption => DisclosureWording.caption(examined);
+  /// "of the 12 categories that apply and were visible in your photo". Never
+  /// counts categories that were not examined or are not applicable. A "not
+  /// disclosed" status exists only when the photos were marked as showing
+  /// the whole label.
+  String get caption => DisclosureWording.caption(examined,
+      wholeLabelPhotographed: count(MeterStatus.notDisclosed) > 0);
 
-  /// "9 categories fully disclosed, of the 12 FAT could examine".
+  /// The headline and the caption on one line.
   String get summaryLine => '$headline, $caption';
 
   /// Lead-in to the detail that follows the meter; null when nothing is
