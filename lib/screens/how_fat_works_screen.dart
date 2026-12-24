@@ -112,7 +112,7 @@ class HowFATWorksScreen extends StatelessWidget {
                   DisclosureDisplayStatus.conflictingEvidence.explanation),
               const SizedBox(height: 8),
               const Text(
-                'The headline count uses only categories that apply and that FAT could examine — for example “9 of 12 examined”. ${DisclosureWording.ratingDisclaimer}',
+                'The headline counts the categories that are fully disclosed, and the line under it gives how many apply and could be examined — for example “9 categories fully disclosed, of the 12 categories that apply and were visible in your photo”. ${DisclosureWording.ratingDisclaimer}',
                 style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../interpreter/disclosure_status.dart';
+import '../widgets/meter_status_style.dart';
+
 /// Single source of truth for the in-app explanation of the FAT Score (meat).
 /// Verbatim port of iOS FATScoringExplanationView.
 /// Mirrors the canonical page at:
@@ -411,27 +414,23 @@ class ScoringExplanationScreen extends StatelessWidget {
         _sectionHeader('The Color System'),
         const SizedBox(height: 10),
         const Text(
-          'Every result in the app uses the same three colors. The same color always means the same thing.',
+          'Every category in a result carries one of six statuses. Each has its own label and color, and the same one always means the same thing.',
           style: TextStyle(fontSize: 14, color: _muted, height: 1.35),
         ),
+        for (final s in DisclosureDisplayStatus.values) ...[
+          const SizedBox(height: 10),
+          _colorRow(
+              color: MeterStatusStyle.color(s),
+              label: s.label,
+              detail: s == DisclosureDisplayStatus.notExamined
+                  ? '${s.explanation} On a category row this reads “${DisclosureWording.notVisible}”.'
+                  : s.explanation),
+        ],
         const SizedBox(height: 10),
-        _colorRow(
-            color: _green,
-            label: 'Green',
-            detail:
-                'Fully disclosed and independently verified by an accredited third-party certifier (USDA Organic, GAP, Certified Humane, AWA).'),
-        const SizedBox(height: 10),
-        _colorRow(
-            color: _amber,
-            label: 'Amber',
-            detail:
-                'Partially disclosed, or government-reviewed but not independently audited — including a USDA Process Verified Program (PVP).'),
-        const SizedBox(height: 10),
-        _colorRow(
-            color: _red,
-            label: 'Red',
-            detail:
-                'Not disclosed on this label. Recorded as a gap, not a violation.'),
+        const Text(
+          'What supports a claim — an independent certification, a USDA program, FSIS label approval or the producer’s own statement — is reported separately, as the type of evidence. It does not change the color.',
+          style: TextStyle(fontSize: 13, color: _muted, height: 1.35),
+        ),
       ],
     );
   }

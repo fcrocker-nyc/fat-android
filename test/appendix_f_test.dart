@@ -105,19 +105,20 @@ void main() {
       expect(on.fatScore, off.fatScore);
     });
 
-    test('headline is "N of M examined", never "of 16"', () {
+    test('headline counts fully disclosed, caption never says "of 16"', () {
       const text = 'Ground Beef Product of USA EST. 45029';
       final off = _meat(text, est: '45029');
       final on = _meat(text, est: '45029', whole: true);
       final t = off.disclosureTally;
       expect(t.fullyDisclosed, off.knownCount);
       expect(t.examined, off.knownCount + off.partialCount);
-      expect(t.headline, '${off.knownCount} of ${t.examined} examined');
-      expect(t.headline.contains('of 16'), isFalse);
+      expect(t.headline, DisclosureWording.headline(off.knownCount));
+      expect(t.caption, DisclosureWording.caption(t.examined));
+      expect(t.summaryLine.contains('of 16'), isFalse);
       // Whole label photographed: the missing categories were examined too.
       expect(on.disclosureTally.examined,
           on.knownCount + on.partialCount + on.missingCount);
-      expect(on.disclosureTally.headline.endsWith(' examined'), isTrue);
+      expect(on.disclosureTally.caption, endsWith('that apply to this product'));
       // Not-applicable categories never count as examined.
       final tally = DisclosureStatusResolver.tally(const [
         DisclosureDisplayStatus.fullyDisclosed,
@@ -127,7 +128,8 @@ void main() {
         DisclosureDisplayStatus.conflictingEvidence,
         DisclosureDisplayStatus.notDisclosed,
       ]);
-      expect(tally.headline, '1 of 4 examined');
+      expect(tally.headline, '1 category fully disclosed');
+      expect(tally.caption, 'of the 4 categories that apply to this product');
       expect(tally.accessibilitySummary,
           contains(DisclosureWording.ratingDisclaimer));
     });

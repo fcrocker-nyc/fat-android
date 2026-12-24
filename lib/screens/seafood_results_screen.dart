@@ -586,7 +586,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
           const SizedBox(height: 12),
           Semantics(
             label:
-                '$disclosed of $total examined categories fully disclosed. ${DisclosureWording.ratingDisclaimer}',
+                '${tally.summaryLine}. ${DisclosureWording.ratingDisclaimer}',
             child: Row(
             children: List.generate(segments, (i) {
               return Expanded(
@@ -605,15 +605,16 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
           ),
           ),
           const SizedBox(height: 10),
-          Text('$disclosed of $total examined',
+          Text(DisclosureWording.headline(disclosed),
               key: const Key('disclosureHeadline'),
               style: const TextStyle(
-                  fontSize: 34,
+                  fontSize: 28,
                   fontWeight: FontWeight.w900,
                   color: Colors.black,
-                  height: 1.0)),
+                  height: 1.05)),
           const SizedBox(height: 6),
-          Text(DisclosureWording.headlineCaption,
+          Text(tally.caption,
+              key: const Key('disclosureCaption'),
               style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -680,6 +681,16 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
                 ),
               ],
             ),
+          ],
+          // Lead-in to the detail cards that follow.
+          if (tally.moreInformation != null) ...[
+            const SizedBox(height: 10),
+            Text(tally.moreInformation!,
+                key: const Key('disclosureMoreInformation'),
+                style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black)),
           ],
         ],
       ),
@@ -1155,7 +1166,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       context,
       result,
       shareText:
-          'FAT Seafood Evaluation — ${result.seafoodDisclosureTally.headline}. ${DisclosureWording.ratingDisclaimer} farmanimaltransparency.com',
+          'FAT Seafood Evaluation — ${result.seafoodDisclosureTally.summaryLine}. ${DisclosureWording.ratingDisclaimer} farmanimaltransparency.com',
     );
     if (shared) return;
 

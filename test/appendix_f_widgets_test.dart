@@ -61,7 +61,7 @@ void main() {
     expect(tester.widget<Switch>(toggle).value, isTrue);
   });
 
-  testWidgets('Results: meter card shows N of M examined and the disclaimer',
+  testWidgets('Results: meter card shows the headline, caption and disclaimer',
       (tester) async {
     final r = _result(
         'Chicken Breast\nHumanely Raised\nPasture Raised\nP-7091\n'
@@ -72,9 +72,8 @@ void main() {
     expect(find.text('Disclosure meter'), findsOneWidget);
     final headline = find.byKey(const Key('disclosureHeadline'));
     expect(tester.widget<Text>(headline).data, r.disclosureTally.headline);
-    expect(r.disclosureTally.headline, endsWith(' examined'));
-    expect(find.text('categories fully disclosed, of those FAT could examine'),
-        findsOneWidget);
+    expect(r.disclosureTally.headline, endsWith(' fully disclosed'));
+    expect(find.text(r.disclosureTally.caption), findsOneWidget);
 
     // The disclaimer sits directly under the count.
     final disclaimer = find.byKey(const Key('disclosureDisclaimer'));
@@ -83,12 +82,17 @@ void main() {
     expect(tester.getTopLeft(disclaimer).dy,
         greaterThan(tester.getTopLeft(headline).dy));
 
-    // Six-status legend, each label present.
+    // Legend: a row for each status this label has, none for the others.
     final card = find.byKey(const Key('card.disclosureMeter'));
     for (final s in DisclosureDisplayStatus.values) {
       expect(find.descendant(of: card, matching: find.text(s.label)),
-          findsOneWidget, reason: s.label);
+          r.disclosureTally.count(s) > 0 ? findsOneWidget : findsNothing,
+          reason: s.label);
     }
+    expect(find.byKey(const Key('disclosureMoreInformation')),
+        r.disclosureTally.moreInformation == null
+            ? findsNothing
+            : findsOneWidget);
 
     final text = _allText(tester);
     expect(text.contains('of 16'), isFalse);
