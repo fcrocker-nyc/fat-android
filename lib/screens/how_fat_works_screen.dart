@@ -1,3 +1,5 @@
+import '../interpreter/disclosure_status.dart';
+import '../widgets/meter_status_style.dart';
 import 'package:flutter/material.dart';
 import '../theme/fat_theme.dart';
 import 'learn_screen.dart';
@@ -43,7 +45,7 @@ class HowFATWorksScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _stepCard(1, 'What is disclosed?',
-                  'We read the label and check which of 16 transparency categories are addressed — species, brand, processor, feed, welfare, hormones, organic, age at slaughter, country of origin, supply-chain intermediaries, and so on. Each category is marked Disclosed, Partially disclosed, or Not disclosed.'),
+                  'We read the label and check which of 16 transparency categories are addressed — species, brand, processor, feed, welfare, hormones, organic, age at slaughter, country of origin, supply-chain intermediaries, and so on. Each category gets one of six statuses, from Fully disclosed to Not examined.'),
               const SizedBox(height: 16),
               _stepCard(2, 'How credible is the disclosure?',
                   'A claim can be Third-Party Audited (independent on-farm audit), USDA Process Verified Program (a USDA Process Verified Program or another USDA program that audits or grades the claim, such as USDA grade marks — government-backed, but not an independent third-party audit), Producer Affidavit (claims USDA approved on the producer\'s documentation — label approval is not verification; no on-farm audit), or Unverified Marketing (no audit and no government label-language approval). Required label basics — including USDA poultry class names such as Broiler or Roaster (9 CFR 381.170) — carry no tier: they are naming standards, not verified claims. The same disclosure can carry very different weight depending on which tier applies.'),
@@ -63,7 +65,9 @@ class HowFATWorksScreen extends StatelessWidget {
               _sectionHeader('How to Read a FAT Card'),
               const SizedBox(height: 10),
               _readRow(Icons.bar_chart,
-                  'The meter shows how many of 16 transparency categories the brand discloses. Fuller means more open — not "better."'),
+                  'The meter shows how many of the categories FAT examined are fully disclosed. Fuller means more open — not "better."'),
+              _readRow(Icons.info_outline,
+                  'Under the count, every card says: ${DisclosureWording.ratingDisclaimer}'),
               _readRow(Icons.shield_outlined,
                   'The USDA-minimum line rides on every card, so a low count is never read as a safety flag.'),
               _readRow(Icons.verified,
@@ -78,21 +82,28 @@ class HowFATWorksScreen extends StatelessWidget {
               ),
 
               const SizedBox(height: 20),
-              _sectionHeader('The Three Lights'),
+              _sectionHeader('The Six Statuses'),
               const SizedBox(height: 10),
               const Text(
-                'Every category on the results screen carries one of three colors. The same color always means the same thing.',
+                'Every category on the results screen carries one of six statuses. Each has its own label and color, and the same one always means the same thing.',
                 style: TextStyle(fontSize: 15),
               ),
               const SizedBox(height: 8),
-              _lightRow(const Color(0xFF34A853), 'Green',
-                  'Disclosed and either independently verified or backed by a federal program with audit teeth.'),
-              _lightRow(const Color(0xFFFBC02D), 'Amber',
-                  'Partially disclosed, or disclosed but backed only by a producer affidavit or a USDA label-language review.'),
-              _lightRow(Colors.red, 'Red',
-                  'Not disclosed at all — or, for required USDA / FDA language (the establishment number on meat, the regulatory inspection mark on seafood), the required content is missing entirely.'),
-              _lightRow(const Color(0xFF2563EB), 'Blue',
-                  'Not applicable — the disclosure isn\'t required to reach this package. This is how a store-cut or store-ground item under the USDA retail exemption is marked: no establishment number is required in-store, so the missing processor identity is a regulatory gap, not a store failure. Blue categories are set aside from the disclosed count, never scored as failures.'),
+              for (final s in MeterStatus.values)
+                _lightRow(
+                  MeterStatusStyle.color(s),
+                  s.label,
+                  s == MeterStatus.notApplicable
+                      ? '${s.explanation} A store-cut item under the USDA retail exemption is marked this way.'
+                      : s == MeterStatus.notExamined
+                          ? '${s.explanation} On a category row this reads “${DisclosureWording.notVisible}”.'
+                          : s.explanation,
+                ),
+              const SizedBox(height: 8),
+              const Text(
+                'The headline count uses only categories that apply and that FAT could examine — for example “9 categories fully disclosed, of the 12 FAT could examine”. ${DisclosureWording.ratingDisclaimer}',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+              ),
 
               const SizedBox(height: 20),
               _sectionHeader('More About FAT'),

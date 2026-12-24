@@ -41,6 +41,24 @@ enum MeterStatus {
     }
   }
 
+  /// One plain sentence explaining the status.
+  String get explanation {
+    switch (this) {
+      case MeterStatus.fullyDisclosed:
+        return 'The label states this clearly and specifically.';
+      case MeterStatus.partiallyDisclosed:
+        return 'The label says something about this, but leaves out detail.';
+      case MeterStatus.notDisclosed:
+        return 'The photos were marked as showing the whole label, and this was not on it.';
+      case MeterStatus.notApplicable:
+        return 'No U.S. labeling rule asks for this on this kind of product.';
+      case MeterStatus.notExamined:
+        return 'The submitted image did not show this. It may be elsewhere on the package.';
+      case MeterStatus.conflictingEvidence:
+        return 'The label and a public record FAT matched to it do not agree.';
+    }
+  }
+
   /// Counts toward the headline denominator: applicable AND examined.
   bool get isExamined =>
       this != MeterStatus.notApplicable && this != MeterStatus.notExamined;
