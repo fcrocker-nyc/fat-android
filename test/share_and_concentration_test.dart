@@ -122,7 +122,11 @@ void main() {
         .whereType<Color>()
         .toSet();
     expect(colors, contains(DisclosureShareCard.disclosedGreen));
-    expect(colors, contains(DisclosureShareCard.missingRed));
-    expect(find.text('What This Label Discloses'), findsOneWidget);
+    // Nothing found is "not examined" (gray), never "not disclosed" (red).
+    expect(colors, contains(DisclosureShareCard.notExaminedGray));
+    expect(colors, isNot(contains(DisclosureShareCard.missingRed)));
+    expect(find.text('Disclosure status'), findsOneWidget);
+    expect(find.text('Not visible in submitted image'), findsWidgets);
+    expect(find.text('Not disclosed'), findsNothing);
   });
 }

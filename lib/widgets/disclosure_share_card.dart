@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import '../models/fat_models.dart';
 import '../theme/fat_theme.dart';
+import '../interpreter/disclosure_status.dart';
 import '../interpreter/meter_card_text.dart';
+import 'meter_status_style.dart';
 import '../interpreter/seafood_detail_lines.dart';
 
 /// Full-color shareable evaluation image — Flutter port of iOS
 /// `DisclosureShareCard.swift`: the at-a-glance meter card plus the category
-/// summary, in the results-screen colors (green disclosed, amber partial,
-/// red not disclosed, blue not applicable). Rendered off-screen to a PNG by
+/// summary, in the meter's six status colors and wording
+/// (`meter_status_style.dart`). Rendered off-screen to a PNG by
 /// `share_card_renderer.dart`.
 ///
 /// Why it used to look black-and-white: every pill was the sage brand tint
@@ -36,31 +38,13 @@ class DisclosureShareCard extends StatelessWidget {
   String _formattedDate(DateTime d) =>
       '${_months[d.month - 1]} ${d.day}, ${d.year}';
 
-  static Color statusColor(DisclosureStatus s) {
-    switch (s) {
-      case DisclosureStatus.known:
-        return disclosedGreen;
-      case DisclosureStatus.partial:
-        return partialAmber;
-      case DisclosureStatus.missing:
-        return missingRed;
-      case DisclosureStatus.notRequired:
-        return notApplicableBlue;
-    }
-  }
+  static const notExaminedGray = MeterStatusStyle.notExaminedGray;
 
-  static String statusText(DisclosureStatus s) {
-    switch (s) {
-      case DisclosureStatus.known:
-        return 'Disclosed';
-      case DisclosureStatus.partial:
-        return 'Partial';
-      case DisclosureStatus.missing:
-        return 'Not disclosed';
-      case DisclosureStatus.notRequired:
-        return 'Not applicable';
-    }
-  }
+  static Color statusColor(MeterStatus s) => MeterStatusStyle.color(s);
+
+  /// Category rows say "Not visible in submitted image", as the meter does.
+  static String statusText(MeterStatus s) =>
+      DisclosureStatusResolver.absentLine(s);
 
   Widget _dot(Color c, double size) => Container(
       width: size,
@@ -76,34 +60,21 @@ class DisclosureShareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSeafood = result.isSeafood;
-    final statuses = <({String name, DisclosureStatus status})>[];
+    final statuses = <({String name, MeterStatus status})>[];
     final grownIn = isSeafood
         ? SeafoodDetailLines.forResult(result)[SeafoodCategory.farmVesselFishery]
         : null;
     if (isSeafood) {
-      for (final c in SeafoodCategory.values) {
-        statuses.add((
-          name: c.displayName,
-          status: result.seafoodCategories[c]?.status ?? DisclosureStatus.missing
-        ));
+      for (final e in DisclosureStatusResolver.seafoodStatuses(result).entries) {
+        statuses.add((name: e.key.displayName, status: e.value));
       }
     } else {
-      for (final c in FATCategory.values) {
-        statuses.add((
-          name: c.displayName,
-          status: result.categories[c]?.status ?? DisclosureStatus.missing
-        ));
+      for (final e in DisclosureStatusResolver.meatStatuses(result).entries) {
+        statuses.add((name: e.key.displayName, status: e.value));
       }
     }
-    final total = statuses.length;
-    final disclosed =
-        statuses.where((e) => e.status == DisclosureStatus.known).length;
-    final partial =
-        statuses.where((e) => e.status == DisclosureStatus.partial).length;
-    final missing =
-        statuses.where((e) => e.status == DisclosureStatus.missing).length;
-    final notApplicable =
-        statuses.where((e) => e.status == DisclosureStatus.notRequired).length;
+    final tally =
+        DisclosureStatusResolver.tally(statuses.map((e) => e.status));
     final naLine =
         isSeafood ? null : MeterCardText.notApplicableLine(result.categories);
     final pillText =
@@ -116,14 +87,6 @@ class DisclosureShareCard extends StatelessWidget {
             ? partialAmber
             : Colors.black.withValues(alpha: 0.55);
     final est = result.detectedEstablishmentNumber;
-
-    Color meterColor(int i) {
-      if (i < disclosed) return disclosedGreen;
-      if (i < disclosed + notApplicable) {
-        return notApplicableBlue.withValues(alpha: 0.35);
-      }
-      return Colors.black.withValues(alpha: 0.10);
-    }
 
     Widget summaryRow(String title, int n, Color c) => Padding(
           padding: const EdgeInsets.only(top: 8),
@@ -203,48 +166,35 @@ class DisclosureShareCard extends StatelessWidget {
           ]),
           const SizedBox(height: 10),
         ],
+        // One segment per category, colored by that category's status.
         Row(children: [
-          for (var i = 0; i < total; i++) ...[
+          for (var i = 0; i < statuses.length; i++) ...[
             if (i > 0) const SizedBox(width: 3),
             Expanded(
               child: Container(
                 height: 12,
                 decoration: BoxDecoration(
-                    color: meterColor(i),
+                    color: statusColor(statuses[i].status),
                     borderRadius: BorderRadius.circular(2)),
               ),
             ),
           ],
         ]),
         const SizedBox(height: 8),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text('$disclosed',
-                style: const TextStyle(
-                    fontSize: 42,
-                    fontWeight: FontWeight.w900,
-                    color: disclosedGreen)),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                  notApplicable > 0
-                      ? 'of ${total - notApplicable} applicable categories disclosed'
-                      : 'of $total categories disclosed',
-                  style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black)),
-            ),
-          ],
-        ),
-        if (partial > 0)
-          Text('$partial more partially disclosed',
-              style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: partialAmber)),
+        Text(tally.headline,
+            style: const TextStyle(
+                fontSize: 32, fontWeight: FontWeight.w900, color: Colors.black)),
+        Text(DisclosureWording.headlineCaption,
+            style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Colors.black.withValues(alpha: 0.75))),
+        const SizedBox(height: 4),
+        const Text(DisclosureWording.ratingDisclaimer,
+            style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.bold,
+                color: Colors.black)),
         if (naLine != null) ...[
           const SizedBox(height: 4),
           Text(naLine,
@@ -276,14 +226,13 @@ class DisclosureShareCard extends StatelessWidget {
       decoration: BoxDecoration(
           color: sage, borderRadius: BorderRadius.circular(16)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('What This Label Discloses',
+        const Text('Disclosure status',
             style: TextStyle(
                 fontSize: 17, fontWeight: FontWeight.w900, color: Colors.black)),
-        summaryRow('Disclosed', disclosed, disclosedGreen),
-        summaryRow('Partially disclosed', partial, partialAmber),
-        summaryRow('Not disclosed', missing, missingRed),
-        if (notApplicable > 0)
-          summaryRow('Not applicable', notApplicable, notApplicableBlue),
+        // Each status this label has.
+        for (final s in MeterStatus.values)
+          if (tally.count(s) > 0)
+            summaryRow(s.label, tally.count(s), statusColor(s)),
       ]),
     );
 

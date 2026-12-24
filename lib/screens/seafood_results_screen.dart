@@ -17,6 +17,7 @@ import '../services/processor_service.dart';
 import '../services/establishments_service.dart';
 import '../widgets/establishment_cards.dart';
 import '../widgets/share_card_renderer.dart';
+import '../widgets/meter_status_style.dart';
 import '../interpreter/seafood_detail_lines.dart';
 import '../interpreter/meter_card_text.dart';
 
@@ -705,9 +706,8 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       tierCounts[c] = (tierCounts[c] ?? 0) + 1;
     }
     final hasDisclosed = result.knownCount + result.partialCount > 0;
-    final notRequiredCount = result.seafoodCategories.values
-        .where((r) => r.status == DisclosureStatus.notRequired)
-        .length;
+    final tally = DisclosureStatusResolver.tally(
+        DisclosureStatusResolver.seafoodStatuses(result).values);
 
     // Seafood surfaces only 3 tiers.
     const seafoodTiers = [
@@ -729,15 +729,14 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
           const Text('What This Label Discloses',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
           const SizedBox(height: 10),
-          _dotRow(_disclosureGreen, 'Disclosed', result.knownCount),
-          const SizedBox(height: 10),
-          _dotRow(_fatAmber, 'Partially disclosed', result.partialCount),
-          const SizedBox(height: 10),
-          _dotRow(_fatRed, 'Not disclosed', result.missingCount),
-          if (notRequiredCount > 0) ...[
-            const SizedBox(height: 10),
-            _dotRow(Colors.blue, 'Not required', notRequiredCount),
-          ],
+          // The statuses this label has, worded as on the meter.
+          for (final s in MeterStatus.values)
+            if (tally.count(s) > 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _dotRow(
+                    MeterStatusStyle.color(s), s.label, tally.count(s)),
+              ),
           if (hasDisclosed) ...[
             const SizedBox(height: 12),
             Container(height: 1, color: Colors.black.withValues(alpha: 0.12)),
@@ -770,9 +769,12 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 10),
-        Text(label,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const Spacer(),
+        Expanded(
+          child: Text(label,
+              style:
+                  const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        ),
+        const SizedBox(width: 8),
         Text('$count',
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
       ],
@@ -863,19 +865,21 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
     final value = result.seafoodCategories[category];
     final status = value?.status ?? DisclosureStatus.missing;
 
+    // The status shown on the meter for this category.
+    final meterStatus = DisclosureStatusResolver.seafoodStatus(result, category);
+
     String statusText;
     switch (status) {
       case DisclosureStatus.known:
-        statusText = value?.value ?? 'Disclosed.';
-        break;
       case DisclosureStatus.partial:
-        statusText = value?.value ?? 'Partially disclosed.';
+        statusText = value?.value ?? meterStatus.label;
         break;
       case DisclosureStatus.missing:
-        statusText = '${category.displayName} not disclosed.';
+        // Nothing found: "Not visible in submitted image".
+        statusText = DisclosureStatusResolver.absentLine(meterStatus);
         break;
       case DisclosureStatus.notRequired:
-        statusText = value?.value ?? 'Not required by federal law.';
+        statusText = value?.value ?? DisclosureStatusResolver.notApplicableLine;
         break;
     }
 
@@ -902,6 +906,8 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
           Text(category.displayName,
               style:
                   const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 6),
+          MeterStatusChip(meterStatus),
           const SizedBox(height: 6),
           Text(statusText,
               style: TextStyle(
@@ -1141,7 +1147,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       context,
       result,
       shareText:
-          'FAT Seafood Evaluation — discloses ${result.knownCount} of $_seafoodTotal transparency categories. farmanimaltransparency.com',
+          'FAT Seafood Evaluation — ${DisclosureStatusResolver.tally(DisclosureStatusResolver.seafoodStatuses(result).values).headline}. ${DisclosureWording.ratingDisclaimer} farmanimaltransparency.com',
     );
     if (shared) return;
 

@@ -122,6 +122,16 @@ class DisclosureStatusResolver {
     return DisclosureTally(c);
   }
 
+  /// The line under a category name when nothing was found for it.
+  static String absentLine(MeterStatus status) =>
+      status == MeterStatus.notExamined
+          ? DisclosureWording.notVisible
+          : status.label;
+
+  /// Shown for a not-applicable category that carries no explanation.
+  static const String notApplicableLine =
+      'No U.S. labeling rule asks for this here.';
+
   // ── Meat results ─────────────────────────────────────────────────────────
 
   /// This app has no "these photos show the whole label" option yet, so a
@@ -159,4 +169,19 @@ class DisclosureStatusResolver {
         ),
     };
   }
+
+  // ── Seafood results ──────────────────────────────────────────────────────
+
+  static MeterStatus seafoodStatus(FATResult result, SeafoodCategory c) =>
+      status(
+        stored: result.seafoodCategories[c]?.status,
+        wholeLabelPhotographed: wholeLabelPhotographed,
+        conflicting: false,
+      );
+
+  /// The seafood categories the app covers, in category order.
+  static Map<SeafoodCategory, MeterStatus> seafoodStatuses(FATResult result) => {
+        for (final c in SeafoodCategory.values)
+          if (c.isAppSupported) c: seafoodStatus(result, c),
+      };
 }

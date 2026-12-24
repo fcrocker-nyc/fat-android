@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import '../services/big_four_ownership.dart';
 import '../widgets/corporate_structure_card.dart';
+import '../widgets/meter_status_style.dart';
 import '../models/fat_models.dart';
 import '../interpreter/cell_cultivated_detail.dart';
 import '../interpreter/disclosure_status.dart';
@@ -436,20 +437,6 @@ class _ResultsScreenState extends State<ResultsScreen> {
   String _formattedDate(DateTime d) =>
       '${_months[d.month - 1]} ${d.day}, ${d.year}';
 
-  Color _statusColor(DisclosureStatus s) {
-    switch (s) {
-      case DisclosureStatus.known:
-        return _disclosureGreen;
-      case DisclosureStatus.partial:
-        return _fatAmber;
-      case DisclosureStatus.missing:
-        return _fatRed;
-      case DisclosureStatus.notRequired:
-        // Neutral blue — not applicable under an exemption, never a failure.
-        return _disclosureBlue;
-    }
-  }
-
   Color _credColor(ClaimCredibility c) {
     switch (c) {
       case ClaimCredibility.verified:
@@ -647,44 +634,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
   // the disclosed claims are backed. Reports counts, not a verdict — no letter
   // grade is shown. The weighted 0–100 index remains behind the scenes only.
 
-  static const _conflictPurple = Color(0xFF7E22CE);
-  static const _notExaminedGray = Color(0xFF6B7280);
-
-  /// One color per status; every use also carries the status label or icon,
-  /// so color is never the only cue.
-  Color _meterColor(MeterStatus s) {
-    switch (s) {
-      case MeterStatus.fullyDisclosed:
-        return _disclosureGreen;
-      case MeterStatus.partiallyDisclosed:
-        return _fatAmber;
-      case MeterStatus.notDisclosed:
-        return _fatRed;
-      case MeterStatus.notApplicable:
-        return _disclosureBlue;
-      case MeterStatus.notExamined:
-        return _notExaminedGray;
-      case MeterStatus.conflictingEvidence:
-        return _conflictPurple;
-    }
-  }
-
-  IconData _meterIcon(MeterStatus s) {
-    switch (s) {
-      case MeterStatus.fullyDisclosed:
-        return Icons.check_circle;
-      case MeterStatus.partiallyDisclosed:
-        return Icons.contrast;
-      case MeterStatus.notDisclosed:
-        return Icons.remove_circle;
-      case MeterStatus.notApplicable:
-        return Icons.block;
-      case MeterStatus.notExamined:
-        return Icons.visibility_off;
-      case MeterStatus.conflictingEvidence:
-        return Icons.warning_rounded;
-    }
-  }
+  Color _meterColor(MeterStatus s) => MeterStatusStyle.color(s);
+  IconData _meterIcon(MeterStatus s) => MeterStatusStyle.icon(s);
 
   String _glanceLabel(FATCategory c) {
     switch (c) {
@@ -1503,6 +1454,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
       tierCounts[c] = (tierCounts[c] ?? 0) + 1;
     }
     final hasDisclosed = result.knownCount + result.partialCount > 0;
+    final tally = DisclosureStatusResolver.tally(
+        DisclosureStatusResolver.meatStatuses(result).values);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -1517,11 +1470,13 @@ class _ResultsScreenState extends State<ResultsScreen> {
           const Text('What This Label Discloses',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
           const SizedBox(height: 10),
-          _dotRow(_disclosureGreen, 'Disclosed', result.knownCount),
-          const SizedBox(height: 10),
-          _dotRow(_fatAmber, 'Partially disclosed', result.partialCount),
-          const SizedBox(height: 10),
-          _dotRow(_fatRed, 'Not disclosed', result.missingCount),
+          // The statuses this label has, worded as on the meter.
+          for (final s in MeterStatus.values)
+            if (tally.count(s) > 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _dotRow(_meterColor(s), s.label, tally.count(s)),
+              ),
           if (hasDisclosed) ...[
             const SizedBox(height: 12),
             Container(height: 1, color: Colors.black.withValues(alpha: 0.12)),
@@ -1554,9 +1509,12 @@ class _ResultsScreenState extends State<ResultsScreen> {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 10),
-        Text(label,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const Spacer(),
+        Expanded(
+          child: Text(label,
+              style:
+                  const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        ),
+        const SizedBox(width: 8),
         Text('$count',
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
       ],
@@ -2089,23 +2047,25 @@ class _ResultsScreenState extends State<ResultsScreen> {
   Widget _categoryCard(FATCategory category) {
     final value = result.categories[category];
     final status = value?.status ?? DisclosureStatus.missing;
-    final accentColor = _statusColor(status);
+    // The status shown on the meter for this category.
+    final meterStatus =
+        DisclosureStatusResolver.meatStatuses(result)[category]!;
+    final accentColor = _meterColor(meterStatus);
 
     String statusText;
     switch (status) {
       case DisclosureStatus.known:
-        statusText = value?.value ?? 'Disclosed.';
-        break;
       case DisclosureStatus.partial:
-        statusText = value?.value ?? 'Partially disclosed.';
+        statusText = value?.value ?? meterStatus.label;
         break;
       case DisclosureStatus.missing:
-        statusText = '${category.displayName} not disclosed.';
+        // Nothing found: "Not visible in submitted image".
+        statusText = DisclosureStatusResolver.absentLine(meterStatus);
         break;
       case DisclosureStatus.notRequired:
         // A structural explanation (e.g. "intermediaries are not used in
         // poultry") beats the generic line when one was provided.
-        statusText = value?.value ?? 'Not required by federal law.';
+        statusText = value?.value ?? DisclosureStatusResolver.notApplicableLine;
         break;
     }
 
@@ -2142,6 +2102,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
                     Text(category.displayName,
                         style: const TextStyle(
                             fontSize: 20, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 6),
+                    MeterStatusChip(meterStatus),
                     const SizedBox(height: 6),
                     Text(statusText,
                         style: TextStyle(
@@ -2388,15 +2350,17 @@ class _ResultsScreenState extends State<ResultsScreen> {
   }
 
   String _summaryText() {
+    final statuses = DisclosureStatusResolver.meatStatuses(result);
+    final tally = DisclosureStatusResolver.tally(statuses.values);
     final lines = <String>[
       'Farm Animal Transparency (FAT) — Label Analysis',
       'Date: ${_formattedDate(result.scannedAt)}',
-      'Discloses ${result.knownCount} of 16 transparency categories (${result.partialCount} partial). A count of what the label discloses — not a rating of the food.',
+      '${tally.headline} — ${DisclosureWording.ratingDisclaimer}',
       '',
     ];
     for (final cat in FATCategory.values) {
       final r = result.categories[cat] ?? FATCategoryResult.missing;
-      var line = '${cat.displayName}: ${r.status.name.toUpperCase()}';
+      var line = '${cat.displayName}: ${statuses[cat]!.label}';
       if (r.displayCredibility != null) line += ' [${r.displayCredibility!.displayName}]';
       lines.add(line);
       if (cat == FATCategory.species) {
