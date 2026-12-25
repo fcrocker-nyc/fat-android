@@ -724,7 +724,6 @@ class _ResultsScreenState extends State<ResultsScreen> {
 
   Widget _atAGlanceCard() {
     final tally = result.disclosureTally;
-    final notExamined = _categoriesWith(DisclosureDisplayStatus.notExamined);
     final notDisclosed = _categoriesWith(DisclosureDisplayStatus.notDisclosed);
     final moreInformation = tally.moreInformation;
     final naLine = MeterCardText.notApplicableLine(result.categories);
@@ -859,16 +858,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
                     fontWeight: FontWeight.w600,
                     color: _disclosureBlue)),
           ],
-          // What the photo did not show — never reported as missing from the
-          // package.
-          if (notExamined.isNotEmpty) ...[
-            const SizedBox(height: 5),
-            Text(
-                '${DisclosureWording.notVisible}: ${_silentSummary(notExamined)}',
-                style: TextStyle(
-                    fontSize: 13.5,
-                    color: Colors.black.withValues(alpha: 0.75))),
-          ],
+          // What the photo did not show is listed in full in the scan result
+          // card, directly below, so it is not repeated here.
           if (notDisclosed.isNotEmpty) ...[
             const SizedBox(height: 5),
             Text(
