@@ -50,7 +50,7 @@ enum DisclosureDisplayStatus {
       case notDisclosed:
         return 'The photos were marked as showing the whole label, and this was not on it.';
       case notApplicable:
-        return 'No U.S. labeling rule asks for this on this kind of product.';
+        return 'This does not apply to this kind of product, or no U.S. labeling rule asks for it. The count leaves it out.';
       case notExamined:
         return 'The submitted image did not show this. It may be elsewhere on the package.';
       case conflictingEvidence:

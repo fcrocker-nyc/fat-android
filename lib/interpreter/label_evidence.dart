@@ -221,6 +221,7 @@ class LabelEvidence {
     TextRange16 range, {
     required bool sentence,
     bool lineOnly = false,
+    bool endAtLine = false,
     TextRange16? clip,
   }) {
     final clipLo = clip?.start ?? 0;
@@ -244,7 +245,7 @@ class LabelEvidence {
       if (_footnoteMarks.contains(c)) break;
       if (!sentence && _itemDelims.contains(c)) break;
       if (sentence && c == 0x3B) break;
-      if (lineOnly && (c == 0x0A || c == 0x0D)) break;
+      if ((lineOnly || endAtLine) && (c == 0x0A || c == 0x0D)) break;
       if (_isSentencePeriod(text, e)) break;
       e++;
     }
@@ -305,7 +306,12 @@ class LabelEvidence {
     // quotes stay inside their ingredient statement, or on their own line
     // when outside one (OCR lines are separate label lines).
     String q(TextRange16 r, LabelEvidenceRule rule) {
-      if (rule.quotesSentence) return quote(text, r, sentence: true);
+      if (rule.quotesSentence) {
+        // "Retained water" ends its statement, and labels rarely print a
+        // period after it, so the next line is another claim.
+        return quote(text, r,
+            sentence: true, endAtLine: rule.id == 'retainedWater');
+      }
       final sc = scopeOf(r);
       if (sc != null) return quote(text, r, sentence: false, clip: sc);
       return quote(text, r, sentence: false, lineOnly: true);

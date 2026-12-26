@@ -64,6 +64,19 @@ void main() {
       expect(f?.title, 'Label says: no retained water');
     });
 
+    test('a retained-water quote stops at the line break', () {
+      expect(
+          finding('retainedWater',
+                  'WHOLE CHICKEN\nNo Retained Water\nNo Artificial Ingredients\nNo Added Hormones')
+              ?.labelQuote,
+          'No Retained Water');
+      expect(
+          finding('retainedWater',
+                  'WHOLE CHICKEN\nContains up to 6% retained water\nNET WT 4 LB')
+              ?.labelQuote,
+          'Contains up to 6% retained water');
+    });
+
     test('uncured bacon cure findings', () {
       const text =
           'UNCURED BACON. NO NITRATES OR NITRITES ADDED EXCEPT THOSE NATURALLY OCCURRING IN CELERY POWDER. Ingredients: pork, water, salt, sugar, celery powder.';

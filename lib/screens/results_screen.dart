@@ -964,20 +964,25 @@ class _ResultsScreenState extends State<ResultsScreen> {
     return null;
   }
 
+  /// Red only when the photos show the whole label, as in the notice at the
+  /// top. Otherwise the number may simply not have been photographed.
   Widget _estMissingCard() {
     const bodyStyle = TextStyle(
         fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black, height: 1.25);
     final clue = _estBrandClue();
+    final tint = result.wholeLabelPhotographed ? _fatRed : _notExaminedGray;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: _fatRed.withValues(alpha: 0.08),
+        color: tint.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _fatRed.withValues(alpha: 0.5)),
+        border: Border.all(color: tint.withValues(alpha: 0.5)),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(Icons.dangerous, color: _fatRed, size: 22),
+        Icon(
+            result.wholeLabelPhotographed ? Icons.dangerous : Icons.info,
+            color: tint, size: 22),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -986,7 +991,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                     ? 'No Establishment Number Found'
                     : 'Establishment number: ${DisclosureWording.notVisible}',
                 style: TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.bold, color: _fatRed)),
+                    fontSize: 16, fontWeight: FontWeight.bold, color: tint)),
             const SizedBox(height: 8),
             const Text(
                 'A USDA establishment number (EST. #) is required on all federally inspected meat and poultry labels under 9 CFR 317.2 and 381.96.',
@@ -2316,7 +2321,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
             _recallBanner(recalls)
           else if (_recallsSharedOnFile)
             _sharedRecallNotice(),
-          // Red: no number found where one is required (9 CFR 317.2 / 381.96).
+          // No number found where one is required (9 CFR 317.2 / 381.96).
           if (RequiredInfoNotice.check(result) != null) _estMissingCard(),
           if (result.retailExempt) _retailExemptionNotice(),
           if (result.estSpeciesMismatch &&

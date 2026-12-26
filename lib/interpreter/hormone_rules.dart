@@ -16,7 +16,9 @@
 // - 21 CFR 558.500: ractopamine is approved for swine, cattle and turkeys. It
 //   is not a hormone, so pork and turkey must not read as free of growth drugs.
 //
-// Beef and lamb get no line: growth hormones are allowed there.
+// Beef and lamb get no line of their own: growth hormones are allowed there.
+// In a food that mixes them with another animal they do, so that the rule for
+// that animal is not read as covering the whole food.
 //
 // Mirrors iOS HormoneRules.swift; identical strings.
 
@@ -38,10 +40,15 @@ class HormoneRules {
     final animals = _animals(result);
     final lines = animals.map(_rule).whereType<String>().toList();
     if (lines.isEmpty) return const [];
+    final allowed = animals.where((a) => a == 'Beef' || a == 'Lamb');
+    if (allowed.isNotEmpty) {
+      lines.add(
+          'This does not cover the ${allowed.join(' or ').toLowerCase()} in this product: FDA has approved growth hormone implants for beef cattle and sheep.');
+    }
     if (noHormoneClaim(result.scannedText) != null) {
       lines.add(animals.every((a) => _rule(a) != null)
           ? 'The label’s “no hormones” claim does not set this product apart: growth hormones are not allowed for this kind of animal under any brand.'
-          : 'This product contains more than one kind of animal. A “no hormones” claim means little for those listed here, because growth hormones are not allowed for them under any brand.');
+          : 'This product contains more than one kind of animal. A “no hormones” claim means little for the animals those rules cover, because growth hormones are not allowed for them under any brand.');
     }
     return lines;
   }

@@ -306,7 +306,8 @@ void main() {
     test('food with several meats', () {
       final found = lines(
           'Pizza\nIngredients: flour, beef, pork, chicken\nNo Added Hormones');
-      expect(found.length, 3);
+      expect(found.length, 4);
+      expect(found[2], startsWith('This does not cover the beef'));
       expect(found.last, contains('more than one kind'));
     });
 

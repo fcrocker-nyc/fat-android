@@ -97,6 +97,12 @@ void main() {
         find.byKey(const Key('requiredInfoNotice')),
         _category(FATCategory.displayOrder.first.name),
       ]);
+      // The card under Processor follows the same rule.
+      expect(
+          find.descendant(
+              of: _category('processor'),
+              matching: find.byIcon(whole ? Icons.dangerous : Icons.info)),
+          findsOneWidget);
     }
     await _pump(tester,
         ResultsScreen(key: UniqueKey(), result: meatResult('$_chicken\nP-7091')));
