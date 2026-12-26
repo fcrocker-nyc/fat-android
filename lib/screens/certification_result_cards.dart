@@ -2682,22 +2682,22 @@ class PoultryChillCard extends StatelessWidget {
     final airChilled = t.contains('air chilled');
     final hasRetained = t.contains('retained water');
     final zeroRetained = t.contains('no retained water') ||
-        t.contains('0% retained water') ||
-        t.contains('0 % retained water') ||
+        // Not the end of a larger figure, as in "10%" or "10.0%".
+        RegExp(r'(?<![\d.])0\s*% retained water').hasMatch(t) ||
         t.contains('zero retained water');
 
-    int? pct;
+    double? pct;
     bool positive = false;
     bool zero = zeroRetained;
     if (hasRetained && !zeroRetained) {
       for (final p in [
-        r'(\d{1,2})\s*%\s*retained water',
-        r'retained water[^0-9%]{0,20}(\d{1,2})\s*%',
-        r'up to\s*(\d{1,2})\s*%\s*retained water',
+        r'(\d{1,2}(?:\.\d+)?)\s*%\s*retained water',
+        r'retained water[^0-9%]{0,20}(\d{1,2}(?:\.\d+)?)\s*%',
+        r'up to\s*(\d{1,2}(?:\.\d+)?)\s*%\s*retained water',
       ]) {
         final m = RegExp(p).firstMatch(t);
         if (m != null) {
-          pct = int.tryParse(m.group(1) ?? '');
+          pct = double.tryParse(m.group(1) ?? '');
           break;
         }
       }

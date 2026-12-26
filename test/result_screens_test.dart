@@ -157,13 +157,18 @@ void main() {
     const air = 'Air chilling — what this label points to';
     const water = 'Water chilling — what this label points to';
 
-    for (final claim in ['Air Chilled', 'No Retained Water', 'Retained water 0%']) {
+    for (final claim in ['Air Chilled', 'No Retained Water', 'Retained water 0%', '0% Retained Water', '0.0% Retained Water']) {
       await show(claim);
       expect(find.text(air), findsOneWidget, reason: claim);
       expect(find.text('Water chilling'), findsOneWidget, reason: claim);
     }
     for (final claim in [
       'Up to 4% retained water',
+      '10% retained water',
+      'Up to 20% retained water',
+      '10.0% retained water',
+      '0.5% retained water',
+      'Retained water 0.5%',
       'Air Chilled\nUp to 4% retained water',
     ]) {
       await show(claim);
