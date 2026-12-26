@@ -597,7 +597,19 @@ class _ResultsScreenState extends State<ResultsScreen> {
                     title: IngredientMeats.noticeTitle,
                     text: IngredientMeats.notice),
               _atAGlanceCard(),
-              if (hasActiveRecall) _activeRecallPointer(),
+              if (hasActiveRecall)
+                _redFlagPointer(
+                    'activeRecallPointer',
+                    'Active USDA recall on this establishment',
+                    'See the details under Processor',
+                    _showProcessor),
+              if (_foreignPlant case final plant? when !plant.eligible)
+                _redFlagPointer(
+                    'delistedPlantPointer',
+                    'USDA has delisted the foreign establishment on this label',
+                    'See the details under Country / Origin',
+                    () => _scrollTo(
+                        _categoryKeys[FATCategory.countryOrigin]!)),
               if (requiredInfo != null && !requiredInfo.isWarning)
                 RequiredInfoNoticeView(
                     notice: requiredInfo, showDetails: _showProcessor),
@@ -616,12 +628,13 @@ class _ResultsScreenState extends State<ResultsScreen> {
     );
   }
 
-  /// Keeps an open recall noticeable above the list. Its details are under
-  /// Processor, with the rest of the plant's record.
-  Widget _activeRecallPointer() {
+  /// Keeps a serious public-record finding noticeable above the list. Its
+  /// details stay in the category it belongs to.
+  Widget _redFlagPointer(
+      String key, String title, String details, VoidCallback showDetails) {
     return InkWell(
-      key: const Key('activeRecallPointer'),
-      onTap: _showProcessor,
+      key: Key(key),
+      onTap: showDetails,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(14),
@@ -630,23 +643,23 @@ class _ResultsScreenState extends State<ResultsScreen> {
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: _fatRed.withValues(alpha: 0.45)),
         ),
-        child: const Row(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.warning_rounded, size: 22, color: _fatRed),
-            SizedBox(width: 10),
+            const Icon(Icons.warning_rounded, size: 22, color: _fatRed),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Active USDA recall on this establishment',
-                      style: TextStyle(
+                  Text(title,
+                      style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w900,
                           color: _fatRed)),
-                  SizedBox(height: 2),
-                  Text('See the details under Processor',
-                      style: TextStyle(
+                  const SizedBox(height: 2),
+                  Text(details,
+                      style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                           decoration: TextDecoration.underline,
@@ -830,8 +843,10 @@ class _ResultsScreenState extends State<ResultsScreen> {
                   fontWeight: FontWeight.bold,
                   color: Colors.black)),
           const SizedBox(height: 12),
-          // Legend: all six statuses, each with its own label, color and count.
-          for (final status in DisclosureDisplayStatus.values)
+          // Legend: each status this label has. A zero-count red or purple
+          // row would read as a finding.
+          for (final status in DisclosureDisplayStatus.values
+              .where((s) => tally.count(s) > 0))
             Padding(
               padding: const EdgeInsets.only(bottom: 7),
               child: Row(
@@ -2372,7 +2387,9 @@ class _ResultsScreenState extends State<ResultsScreen> {
           // cards (label_evidence.dart). Display only — no status or count
           // change.
           LabelEvidenceSection(
-              scannedText: text, productType: ProductType.meat),
+              scannedText: text,
+              productType: ProductType.meat,
+              chillCardShown: PoultryChillCard.maybeFrom(result, text) != null),
         ];
       default:
         cards = const [];

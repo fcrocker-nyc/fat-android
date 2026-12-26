@@ -84,11 +84,12 @@ void main() {
     expect(tester.getTopLeft(disclaimer).dy,
         greaterThan(tester.getTopLeft(headline).dy));
 
-    // Six-status legend, each label present.
+    // Legend: only the statuses this label has.
     final card = find.byKey(const Key('card.disclosureMeter'));
     for (final s in DisclosureDisplayStatus.values) {
       expect(find.descendant(of: card, matching: find.text(s.label)),
-          findsOneWidget, reason: s.label);
+          r.disclosureTally.count(s) > 0 ? findsOneWidget : findsNothing,
+          reason: s.label);
     }
 
     final text = _allText(tester);

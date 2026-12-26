@@ -2663,8 +2663,9 @@ class _ChillBlock {
 }
 
 class PoultryChillCard extends StatelessWidget {
-  final List<_ChillBlock> _blocks;
-  const PoultryChillCard._(this._blocks);
+  /// Section heading to its blocks, in display order.
+  final Map<String, List<_ChillBlock>> _sections;
+  const PoultryChillCard._(this._sections);
 
   static PoultryChillCard? maybeFrom(FATResult result, String scannedText) {
     final t = scannedText
@@ -2687,6 +2688,7 @@ class PoultryChillCard extends StatelessWidget {
 
     int? pct;
     bool positive = false;
+    bool zero = zeroRetained;
     if (hasRetained && !zeroRetained) {
       for (final p in [
         r'(\d{1,2})\s*%\s*retained water',
@@ -2700,9 +2702,16 @@ class PoultryChillCard extends StatelessWidget {
         }
       }
       positive = (pct == null) || (pct > 0);
+      zero = !positive;
     }
 
     if (!airChilled && !hasRetained) return null;
+
+    // The method the label points to: a retained-water figure means water
+    // chilling; an air-chilled claim or no retained water, without a figure,
+    // means air chilling.
+    final indicatesAir = !positive && (airChilled || zero);
+    const pointsTo = ' — what this label points to';
 
     final blocks = <_ChillBlock>[];
     if (positive) {
@@ -2710,7 +2719,7 @@ class PoultryChillCard extends StatelessWidget {
         'Water-chilled',
         'The retained-water number points to chilling in cold water, which the bird partly absorbed. It is not proof that a wash chemical was added.',
         _CertColors.fatBlue, _CertColors.systemGray6));
-    } else if (zeroRetained) {
+    } else if (zero) {
       blocks.add(const _ChillBlock(
         'No retained water',
         'The label reports no water added in chilling — consistent with air chilling, and it means the bird was not plumped with water in a chiller bath.',
@@ -2728,16 +2737,33 @@ class PoultryChillCard extends StatelessWidget {
         'This label shows both "air-chilled" and a retained-water percentage. A percentage points to water chilling, so the two don\'t fit together.',
         _CertColors.danger, _CertColors.fatRedTint));
     }
-    blocks.add(const _ChillBlock(
-      'Safe to eat',
-      "EFSA, FAO/WHO, and a New Zealand review all put the wash chemicals used on chicken far below safety limits; USDA and the EU find no harm from eating the chicken. FAT's concern is disclosure, not danger.",
-      _CertColors.successGreen, _CertColors.successGreenSoft));
-    blocks.add(const _ChillBlock(
-      'Not an OSHA violation',
-      "There's no OSHA limit for antimicrobial sprays to break — worker exposure is a gap in the rules, not a citation. The processing plant's own safety record is shown separately.",
-      _CertColors.fatDarkBlue, _CertColors.systemGray6));
+    final methods = [
+      _ChillBlock(
+        'Air chilling${indicatesAir ? pointsTo : ''}',
+        'Cold air cools the bird, which takes up little or no water. “Air-chilled” is the processor’s own claim; no one audits it.',
+        _CertColors.fatDarkBlue, _CertColors.systemGray6),
+      _ChillBlock(
+        'Water chilling${positive ? pointsTo : ''}',
+        'The bird is cooled in cold water and takes some of it up. The label must state the most it can hold as a retained-water percentage (9 CFR 441.10).',
+        _CertColors.fatDarkBlue, _CertColors.systemGray6),
+    ];
+    // Background for either method; not a verdict on this product.
+    const washes = [
+      _ChillBlock(
+        'Food-safety reviews',
+        "EFSA, FAO/WHO, and a New Zealand review all put the wash chemicals used on chicken far below safety limits; USDA and the EU find no harm from eating the chicken. FAT's concern is disclosure, not danger.",
+        _CertColors.successGreen, _CertColors.successGreenSoft),
+      _ChillBlock(
+        'Not an OSHA violation',
+        "There's no OSHA limit for antimicrobial sprays to break — worker exposure is a gap in the rules, not a citation. The processing plant's own safety record is shown separately.",
+        _CertColors.fatDarkBlue, _CertColors.systemGray6),
+    ];
 
-    return PoultryChillCard._(blocks);
+    return PoultryChillCard._({
+      'What this label says': blocks,
+      'The two chilling methods': methods,
+      'About antimicrobial washes': washes,
+    });
   }
 
   @override
@@ -2766,7 +2792,24 @@ class PoultryChillCard extends StatelessWidget {
               ),
             ]),
           ),
-          ..._blocks.map((b) => Padding(
+          const Text(
+              'After slaughter, a chicken is chilled in cold air or in cold water. Here is what this label says about that, and how the two methods compare.',
+              style: TextStyle(
+                  fontSize: 13.5, color: Colors.black87, height: 1.4)),
+          for (final section in _sections.entries) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: Semantics(
+                header: true,
+                child: Text(section.key.toUpperCase(),
+                    style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.8,
+                        color: Colors.black54)),
+              ),
+            ),
+            ...section.value.map((b) => Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Container(
                   width: double.infinity,
@@ -2792,6 +2835,7 @@ class PoultryChillCard extends StatelessWidget {
                   ),
                 ),
               )),
+          ],
         ],
       ),
     );

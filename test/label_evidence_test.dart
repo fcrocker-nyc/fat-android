@@ -53,8 +53,15 @@ void main() {
     test('absence claim is distinct from a disclosure', () {
       final f = finding('addedWater', 'WHOLE CHICKEN. NO ADDED WATER. ALL NATURAL');
       expect(f?.isAbsenceClaim, true);
-      expect(f!.title.startsWith('Label says none'), true);
+      expect(f!.title, 'Label says: no added water');
       expect(finding('addedWater', 'WHOLE CHICKEN. ALL NATURAL'), isNull);
+    });
+
+    test('a quote stops at a footnote mark', () {
+      final f = finding('retainedWater',
+          'FRESH CHICKEN BREAST\nNO Retained Water **Federal regulations prohibit the use of hormones in poultry KEEP REFRIGERATED');
+      expect(f?.labelQuote, 'NO Retained Water');
+      expect(f?.title, 'Label says: no retained water');
     });
 
     test('uncured bacon cure findings', () {

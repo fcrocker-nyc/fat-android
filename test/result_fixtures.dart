@@ -35,6 +35,7 @@ FATResult meatResult(String text, {bool wholeLabel = false}) {
     foreignEstablishment: foreign?.display,
     foreignEstablishmentToken: foreign?.token,
     foreignCountry: foreign?.countryName,
+    foreignLookupKeys: foreign?.lookupKeys ?? const [],
     isPreparedFood: prepared.isPrepared,
     preparedFsisJurisdiction: usda,
     wholeLabelPhotographed: wholeLabel,

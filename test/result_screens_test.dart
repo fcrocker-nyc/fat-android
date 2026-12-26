@@ -1,16 +1,23 @@
 // The Evaluation Result screens as a shopper sees them: order from top to
 // bottom, the USDA notice, the shortcut, and the fold on prepared foods.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:fat_app/interpreter/disclosure_status.dart';
 import 'package:fat_app/interpreter/hormone_rules.dart';
 import 'package:fat_app/interpreter/required_info.dart';
 import 'package:fat_app/models/fat_models.dart';
 import 'package:fat_app/screens/results_screen.dart';
+import 'package:fat_app/screens/scoring_explanation_screen.dart';
 import 'package:fat_app/screens/seafood_results_screen.dart';
+import 'package:fat_app/screens/seafood_scoring_explanation_screen.dart';
+import 'package:fat_app/services/foreign_establishment_service.dart';
 
 import 'result_fixtures.dart';
 
@@ -133,5 +140,71 @@ void main() {
       find.byKey(const Key('disclosureHeadline')),
       for (final c in SeafoodCategory.displayOrder) _category(c.name),
     ]);
+  });
+
+  testWidgets('the chilling card compares both methods', (tester) async {
+    Future<void> show(String claim) => _pump(
+        tester,
+        ResultsScreen(
+            key: UniqueKey(),
+            result: meatResult('Whole Chicken\n$claim\nP-7091')));
+    const air = 'Air chilling — what this label points to';
+    const water = 'Water chilling — what this label points to';
+
+    for (final claim in ['Air Chilled', 'No Retained Water', 'Retained water 0%']) {
+      await show(claim);
+      expect(find.text(air), findsOneWidget, reason: claim);
+      expect(find.text('Water chilling'), findsOneWidget, reason: claim);
+    }
+    for (final claim in [
+      'Up to 4% retained water',
+      'Air Chilled\nUp to 4% retained water',
+    ]) {
+      await show(claim);
+      expect(find.text(water), findsOneWidget, reason: claim);
+      expect(find.text('Air chilling'), findsOneWidget, reason: claim);
+    }
+    expect(find.text('Safe to eat'), findsNothing);
+    // The ingredient entry points to the card.
+    expect(
+        find.descendant(
+            of: _category('qualityPalatability'),
+            matching: find.textContaining('“How This Chicken Was Chilled”')),
+        findsOneWidget);
+  });
+
+  testWidgets('a delisted foreign plant is flagged above the list',
+      (tester) async {
+    for (final (country, token, eligible) in [
+      ('Italy', 'IT 1937 L CE', false),
+      ('Italy', 'IT 1938 L CE', true),
+    ]) {
+      final r = meatResult('Prosciutto\nPork\nProduct of $country\n$token');
+      expect(r.foreignLookupKeys, isNotEmpty);
+      await http.runWithClient(
+          () => ForeignEstablishmentService.instance.resolve(r.foreignLookupKeys),
+          () => MockClient((_) async => http.Response(
+              jsonEncode({'found': true, 'eligible': eligible}), 200)));
+      await _pump(tester, ResultsScreen(key: UniqueKey(), result: r));
+      final pointer = find.byKey(const Key('delistedPlantPointer'));
+      expect(pointer, eligible ? findsNothing : findsOneWidget);
+      if (!eligible) {
+        _expectInOrder(tester, [pointer, _category(FATCategory.displayOrder.first.name)]);
+      }
+    }
+  });
+
+  testWidgets('both scoring screens explain all six statuses', (tester) async {
+    for (final screen in const [
+      ScoringExplanationScreen(),
+      SeafoodScoringExplanationScreen(),
+    ]) {
+      await _pump(tester, screen);
+      expect(find.text('The Six Statuses'), findsOneWidget);
+      expect(find.text('The Color System'), findsNothing);
+      for (final s in DisclosureDisplayStatus.values) {
+        expect(find.text(s.explanation), findsWidgets, reason: s.label);
+      }
+    }
   });
 }
