@@ -2681,29 +2681,27 @@ class PoultryChillCard extends StatelessWidget {
 
     final airChilled = t.contains('air chilled');
     final hasRetained = t.contains('retained water');
-    final zeroRetained = t.contains('no retained water') ||
-        // Not the end of a larger figure, as in "10%" or "10.0%".
-        RegExp(r'(?<![\d.])0\s*% retained water').hasMatch(t) ||
-        t.contains('zero retained water');
 
-    double? pct;
-    bool positive = false;
-    bool zero = zeroRetained;
-    if (hasRetained && !zeroRetained) {
-      for (final p in [
-        r'(\d{1,2}(?:\.\d+)?)\s*%\s*retained water',
-        r'retained water[^0-9%]{0,20}(\d{1,2}(?:\.\d+)?)\s*%',
-        r'up to\s*(\d{1,2}(?:\.\d+)?)\s*%\s*retained water',
-      ]) {
-        final m = RegExp(p).firstMatch(t);
-        if (m != null) {
-          pct = double.tryParse(m.group(1) ?? '');
-          break;
-        }
+    // The whole number is read, so the 0 in "10%" or "5.0%" never counts as
+    // 0%. Mirrors iOS PoultryChillDetector.
+    const number = r'(?<![\d.,])(\d{1,3}(?:\.\d+)?)\s*%';
+    double? percent;
+    for (final p in [
+      '$number\\s*retained water',
+      'retained water[^0-9%.]{0,20}$number',
+    ]) {
+      final m = RegExp(p).firstMatch(t);
+      if (m != null) {
+        percent = double.parse(m.group(1)!);
+        break;
       }
-      positive = (pct == null) || (pct > 0);
-      zero = !positive;
     }
+    final zero = hasRetained &&
+        (percent != null
+            ? percent == 0
+            : t.contains('no retained water') ||
+                t.contains('zero retained water'));
+    final positive = hasRetained && !zero;
 
     if (!airChilled && !hasRetained) return null;
 

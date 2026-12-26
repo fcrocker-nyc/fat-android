@@ -127,7 +127,7 @@ class LabelEvidence {
   };
 
   static final RegExp _negationBefore = _re(
-    '(?:\\b(?:no|not|never|non|without|zero)|\\bfree[\\s$dashes]+(?:of|from)|\\b0[\\s]*%)[\\s$dashes]*(?:added[\\s$dashes]+)?(?:artificial[\\s$dashes]+)?(?:or[\\s$dashes]+\\w+[\\s$dashes]+)?\$',
+    '(?:\\b(?:no|not|never|non|without|zero)|\\bfree[\\s$dashes]+(?:of|from)|(?<![0-9.,])0(?:\\.0+)?[\\s]*%)[\\s$dashes]*(?:added[\\s$dashes]+)?(?:artificial[\\s$dashes]+)?(?:or[\\s$dashes]+\\w+[\\s$dashes]+)?\$',
   );
   static final RegExp _negationAfter = _re(
     '^[\\s$dashes]*(?:free\\b|not[\\s$dashes]+added\\b)',

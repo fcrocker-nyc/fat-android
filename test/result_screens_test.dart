@@ -169,6 +169,9 @@ void main() {
       '10.0% retained water',
       '0.5% retained water',
       'Retained water 0.5%',
+      '5.0% retained water',
+      '.5% retained water',
+      'Retained water: 10%',
       'Air Chilled\nUp to 4% retained water',
     ]) {
       await show(claim);

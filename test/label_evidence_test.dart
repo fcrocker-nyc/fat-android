@@ -77,6 +77,22 @@ void main() {
           'Contains up to 6% retained water');
     });
 
+    // The 0 in "10%" or "5.0%" is not a claim of 0%.
+    test('a retained-water percentage is read whole', () {
+      const cases = {
+        '0%': true, '0 %': true, '0.0%': true, //
+        '10%': false, '20%': false, '10 %': false,
+        '0.5%': false, '5.0%': false, '.5%': false,
+      };
+      cases.forEach((percent, isAbsence) {
+        expect(
+            finding('retainedWater', 'WHOLE CHICKEN\n$percent retained water')
+                ?.isAbsenceClaim,
+            isAbsence,
+            reason: percent);
+      });
+    });
+
     test('uncured bacon cure findings', () {
       const text =
           'UNCURED BACON. NO NITRATES OR NITRITES ADDED EXCEPT THOSE NATURALLY OCCURRING IN CELERY POWDER. Ingredients: pork, water, salt, sugar, celery powder.';
