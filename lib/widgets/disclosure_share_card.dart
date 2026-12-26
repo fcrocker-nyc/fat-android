@@ -206,12 +206,12 @@ class DisclosureShareCard extends StatelessWidget {
         // were examined — never "of 16".
         Text(tally.headline,
             style: const TextStyle(
-                fontSize: 32,
+                fontSize: 28,
                 fontWeight: FontWeight.w900,
                 color: Colors.black,
                 height: 1.0)),
         const SizedBox(height: 6),
-        Text(DisclosureWording.headlineCaption,
+        Text(tally.caption,
             style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,

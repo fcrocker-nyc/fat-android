@@ -551,9 +551,16 @@ class _ResultsScreenState extends State<ResultsScreen> {
             children: _withSpacing(18, [
               _header(),
               if (_panelPaths.isNotEmpty) _imageCarousel(),
+              // 1. Red flags lead: a record-backed finding (active recall,
+              //    delisted foreign plant, or a missing establishment number
+              //    on a whole-label scan). Each line jumps to its detail card.
+              if (_redFlags.isNotEmpty) _redFlagBanner(_redFlags),
+              // 2. The disclosure meter — the one-glance answer.
+              _atAGlanceCard(),
+              // 3. What the label says, then the evidence behind its claims.
               _scanResultCard(),
-              // Market concentration for the label's species, near the top
-              // (iOS: directly under the Responsible Company card).
+              _disclosureSummary(),
+              // 4. What FAT matched from public records.
               if (_concentration != null)
                 MarketConcentrationBlock(
                   summary: _concentration!,
@@ -561,10 +568,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
                       ? _scrollToOwnership
                       : null,
                 ),
-              _atAGlanceCard(),
               // Montana call-out — processed-in-MT and/or Abundant Montana brand.
               ...[MontanaOriginCard.maybeFrom(_montanaResult())].whereType<Widget>(),
-              _disclosureSummary(),
               ..._estWarnings(),
               if (result.detectedEstablishmentNumber != null) _processorSection(),
               if (_proximityKind.isNotEmpty)
@@ -596,7 +601,11 @@ class _ResultsScreenState extends State<ResultsScreen> {
               // Ingredient / additive / processing / product-identity evidence
               // cards (label_evidence.dart). Display only — no status or count change.
               LabelEvidenceSection(
-                  scannedText: result.scannedText, productType: ProductType.meat),
+                  scannedText: result.scannedText,
+                  productType: ProductType.meat,
+                  chillCardShown:
+                      PoultryChillCard.maybeFrom(result, result.scannedText) !=
+                          null),
               if (_envWatch.isNotEmpty)
                 EnvironmentalWatchCard(matters: _envWatch),
               _actions(context),
@@ -674,7 +683,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
 
   // ── Disclosure meter card (Appendix F, F.2) ────────────────────────────
   // Sixteen segments, one per FAT category, each in the color of that
-  // category's displayed status; the headline "N of M examined" (never
+  // category's displayed status; the caption under the headline (never
   // "of 16"); the rating disclaimer directly under the count; and a legend of
   // all six statuses. Reports counts, not a verdict — no letter grade.
 
@@ -715,8 +724,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
 
   Widget _atAGlanceCard() {
     final tally = result.disclosureTally;
-    final notExamined = _categoriesWith(DisclosureDisplayStatus.notExamined);
     final notDisclosed = _categoriesWith(DisclosureDisplayStatus.notDisclosed);
+    final moreInformation = tally.moreInformation;
     final naLine = MeterCardText.notApplicableLine(result.categories);
     final ingredientLine = MeterCardText.ingredientStatementLine(
       isPreparedFood: result.isPreparedFood,
@@ -784,17 +793,19 @@ class _ResultsScreenState extends State<ResultsScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          // Headline: fully disclosed, out of the categories that are
-          // applicable AND were examined — never "of 16".
+          // Headline: how many categories are fully disclosed. The line
+          // under it gives the categories that are applicable AND were
+          // examined — never "of 16".
           Text(tally.headline,
               key: const Key('disclosureHeadline'),
               style: const TextStyle(
-                  fontSize: 34,
+                  fontSize: 28,
                   fontWeight: FontWeight.w900,
                   color: Colors.black,
-                  height: 1.0)),
+                  height: 1.05)),
           const SizedBox(height: 6),
-          Text(DisclosureWording.headlineCaption,
+          Text(tally.caption,
+              key: const Key('disclosureCaption'),
               style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -808,8 +819,10 @@ class _ResultsScreenState extends State<ResultsScreen> {
                   fontWeight: FontWeight.bold,
                   color: Colors.black)),
           const SizedBox(height: 12),
-          // Legend: all six statuses, each with its own label, color and count.
+          // Legend: each status this label has, with its label, color and
+          // count. A zero-count red or purple row reads as a finding.
           for (final status in DisclosureDisplayStatus.values)
+            if (tally.count(status) > 0)
             Padding(
               padding: const EdgeInsets.only(bottom: 7),
               child: Row(
@@ -845,16 +858,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
                     fontWeight: FontWeight.w600,
                     color: _disclosureBlue)),
           ],
-          // What the photo did not show — never reported as missing from the
-          // package.
-          if (notExamined.isNotEmpty) ...[
-            const SizedBox(height: 5),
-            Text(
-                '${DisclosureWording.notVisible}: ${_silentSummary(notExamined)}',
-                style: TextStyle(
-                    fontSize: 13.5,
-                    color: Colors.black.withValues(alpha: 0.75))),
-          ],
+          // What the photo did not show is listed in full in the scan result
+          // card, directly below, so it is not repeated here.
           if (notDisclosed.isNotEmpty) ...[
             const SizedBox(height: 5),
             Text(
@@ -882,6 +887,16 @@ class _ResultsScreenState extends State<ResultsScreen> {
               ],
             ),
           ],
+          // Lead-in to the detail cards that follow.
+          if (moreInformation != null) ...[
+            const SizedBox(height: 10),
+            Text(moreInformation,
+                key: const Key('disclosureMoreInformation'),
+                style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black)),
+          ],
         ],
       ),
     );
@@ -893,6 +908,97 @@ class _ResultsScreenState extends State<ResultsScreen> {
   bool get _hasEnforcement =>
       (_sharedPlants.isEmpty && _oshaViolation) ||
       _epa == EpaOutcome.violation;
+
+  // ── Red flags (lead the report) ────────────────────────────────────────
+  // A finding serious enough to sit above the disclosure meter. Each one is
+  // backed by a public record; information the label simply does not show is
+  // never a red flag — the meter reports that. `key` is the card that carries
+  // the detail.
+
+  final GlobalKey _recallKey = GlobalKey();
+  final GlobalKey _importedKey = GlobalKey();
+  final GlobalKey _estMissingKey = GlobalKey();
+
+  List<({GlobalKey key, String text})> get _redFlags {
+    final flags = <({GlobalKey key, String text})>[];
+    final active = _recalls?.activeMatches.length ?? 0;
+    if (active > 0) {
+      flags.add((
+        key: _recallKey,
+        text: active == 1
+            ? 'Active USDA recall on this establishment'
+            : '$active active USDA recalls on this establishment',
+      ));
+    }
+    final plant = _foreignPlant;
+    if (result.isImported && plant != null && !plant.eligible) {
+      flags.add((
+        key: _importedKey,
+        text: 'USDA has delisted the foreign establishment on this label',
+      ));
+    }
+    // Only when the shopper said the photos show the whole label. Otherwise
+    // the number is "not visible", which is not evidence it is missing.
+    if (result.estMissing && result.wholeLabelPhotographed) {
+      flags.add((
+        key: _estMissingKey,
+        text: 'No establishment number found on the label',
+      ));
+    }
+    return flags;
+  }
+
+  void _scrollToCard(GlobalKey key) {
+    final ctx = key.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(ctx,
+          duration: const Duration(milliseconds: 400), alignment: 0.0);
+    }
+  }
+
+  Widget _redFlagBanner(List<({GlobalKey key, String text})> flags) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: _fatRed.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _fatRed.withValues(alpha: 0.5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final flag in flags)
+            Semantics(
+              button: true,
+              hint: 'Shows the details further down',
+              child: InkWell(
+                onTap: () => _scrollToCard(flag.key),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.warning_rounded, size: 20, color: _fatRed),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(flag.text,
+                            style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black)),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(Icons.keyboard_arrow_down, size: 20, color: _fatRed),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 
   // ── A5. EST Warnings ───────────────────────────────────────────────────
 
@@ -1077,7 +1183,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
   List<Widget> _estWarnings() {
     final widgets = <Widget>[];
     if (result.estMissing) {
-      widgets.add(_estMissingCard());
+      widgets.add(KeyedSubtree(key: _estMissingKey, child: _estMissingCard()));
     }
     // Retail exemption — a NEUTRAL note (not a violation) when the item was
     // cut/ground/packed in-store under 9 CFR 303.1(d). Mutually exclusive with the
@@ -1102,6 +1208,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     if (result.isImported) {
       final plant = _foreignPlant;
       widgets.add(_warningBanner(
+        key: _importedKey,
         icon: Icons.public,
         iconColor: _disclosureBlue,
         bgColor: _disclosureBlue.withValues(alpha: 0.07),
@@ -1127,7 +1234,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     }
     // FSIS recall / public-health alert matching this establishment.
     if (_recalls != null && _recalls!.matchCount > 0) {
-      widgets.add(_recallBanner(_recalls!));
+      widgets.add(KeyedSubtree(key: _recallKey, child: _recallBanner(_recalls!)));
     } else if (_recallsSharedOnFile) {
       widgets.add(Container(
         width: double.infinity,
@@ -1288,8 +1395,10 @@ class _ResultsScreenState extends State<ResultsScreen> {
     required Color titleColor,
     required String body,
     Widget? extra,
+    Key? key,
   }) {
     return Container(
+      key: key,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: bgColor,
@@ -2768,7 +2877,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     final lines = <String>[
       'Farm Animal Transparency (FAT) — Label Analysis',
       'Date: ${_formattedDate(result.scannedAt)}',
-      '${result.disclosureTally.headline} — ${DisclosureWording.ratingDisclaimer}',
+      '${result.disclosureTally.summaryLine} — ${DisclosureWording.ratingDisclaimer}',
       '',
     ];
     for (final cat in FATCategory.values) {

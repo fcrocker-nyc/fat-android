@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../interpreter/disclosure_status.dart';
+import '../widgets/meter_status_style.dart';
+
 /// Single source of truth for the in-app explanation of the FAT Score (seafood).
 /// Verbatim port of iOS FATSeafoodScoringExplanationView.
 /// Mirrors the canonical page at:
@@ -336,27 +339,23 @@ class SeafoodScoringExplanationScreen extends StatelessWidget {
         _sectionHeader('The Color System'),
         const SizedBox(height: 10),
         const Text(
-          'The same three colors used for meat. Same color, same meaning — across every category and every product type.',
+          'The same six statuses used for meat. Same label, same color, same meaning — across every category and every product type.',
           style: TextStyle(fontSize: 14, color: _muted, height: 1.35),
         ),
+        for (final s in DisclosureDisplayStatus.values) ...[
+          const SizedBox(height: 10),
+          _colorRow(
+              color: MeterStatusStyle.color(s),
+              label: s.label,
+              detail: s == DisclosureDisplayStatus.notExamined
+                  ? '${s.explanation} On a category row this reads “${DisclosureWording.notVisible}”.'
+                  : s.explanation),
+        ],
         const SizedBox(height: 10),
-        _colorRow(
-            color: _green,
-            label: 'Green',
-            detail:
-                'Fully disclosed and independently verified by an accredited third-party certifier (e.g. MSC, ASC, or BAP certification with a documented audit).'),
-        const SizedBox(height: 10),
-        _colorRow(
-            color: _amber,
-            label: 'Amber',
-            detail:
-                'Partially disclosed, or government-reviewed but not independently audited — including a USDA Process Verified Program, the USDA catfish inspection mark, or a country of origin that meets U.S. labeling rules but names no farm or vessel.'),
-        const SizedBox(height: 10),
-        _colorRow(
-            color: _red,
-            label: 'Red',
-            detail:
-                'Not disclosed on this label. No fishery, no vessel, no farm, no processor, no certification — recorded as a gap, not a violation.'),
+        const Text(
+          'What supports a claim — an independent certification, a USDA program, FSIS label approval or the producer’s own statement — is reported separately, as the type of evidence. It does not change the color.',
+          style: TextStyle(fontSize: 13, color: _muted, height: 1.35),
+        ),
       ],
     );
   }

@@ -2659,7 +2659,25 @@ class _ChillBlock {
   final String body;
   final Color accent;
   final Color bg;
-  const _ChillBlock(this.title, this.body, this.accent, this.bg);
+
+  /// A section label or a plain paragraph instead of a boxed block.
+  final bool isLabel;
+  final bool isText;
+  const _ChillBlock(this.title, this.body, this.accent, this.bg)
+      : isLabel = false,
+        isText = false;
+  const _ChillBlock.label(this.title)
+      : body = '',
+        accent = Colors.black,
+        bg = Colors.transparent,
+        isLabel = true,
+        isText = false;
+  const _ChillBlock.text(this.body)
+      : title = '',
+        accent = Colors.black,
+        bg = Colors.transparent,
+        isLabel = false,
+        isText = true;
 }
 
 class PoultryChillCard extends StatelessWidget {
@@ -2704,7 +2722,11 @@ class PoultryChillCard extends StatelessWidget {
 
     if (!airChilled && !hasRetained) return null;
 
-    final blocks = <_ChillBlock>[];
+    final blocks = <_ChillBlock>[
+      const _ChillBlock.text('After slaughter, a chicken is chilled in cold air or in a cold-water bath. Here is what this label says about that, and how the two methods compare.'),
+      // 1. What this label says.
+      const _ChillBlock.label('What this label says'),
+    ];
     if (positive) {
       blocks.add(const _ChillBlock(
         'Water-chilled',
@@ -2728,13 +2750,29 @@ class PoultryChillCard extends StatelessWidget {
         'This label shows both "air-chilled" and a retained-water percentage. A percentage means water immersion, so the two can\'t both describe the same bird.',
         _CertColors.danger, _CertColors.fatRedTint));
     }
+    // 2. Both methods, side by side, with this label's one marked.
+    final pointsToAir = !positive && (airChilled || zeroRetained);
+    blocks.add(const _ChillBlock.label('The two chilling methods'));
+    blocks.add(_ChillBlock(
+      'Air chilling${pointsToAir ? ' — what this label points to' : ''}',
+      'Cold air cools the bird. It takes up no water, so the label carries no retained-water percentage. “Air-chilled” is the processor’s own claim; no one audits it.',
+      _CertColors.fatDarkBlue, _CertColors.systemGray6));
+    blocks.add(_ChillBlock(
+      'Water chilling${positive ? ' — what this label points to' : ''}',
+      'The bird is cooled in a cold-water bath, where an antimicrobial wash is usually added. It takes up some water, and the label must state the most it holds as a retained-water percentage (9 CFR 441.10).',
+      _CertColors.fatDarkBlue, _CertColors.systemGray6));
+
+    // 3. Background that applies whichever method was used. Titles name the
+    // subject; they are not FAT's verdict on this product.
+    blocks.add(const _ChillBlock.label('About the antimicrobial wash'));
+    blocks.add(const _ChillBlock.text('Almost every conventionally processed chicken in the U.S. is treated with an antimicrobial wash such as peracetic acid or chlorine. Labels do not have to say so.'));
     blocks.add(const _ChillBlock(
-      'Safe to eat',
-      "EFSA, FAO/WHO, and a New Zealand review all put these chemicals far below safety limits; USDA and the EU find no harm from eating the chicken. FAT's concern is disclosure, not danger.",
+      'Food-safety reviews',
+      'EFSA, FAO/WHO, and a New Zealand review all put these washes far below safety limits; USDA and the EU find no harm from eating the chicken. FAT’s concern is disclosure, not danger.',
       _CertColors.successGreen, _CertColors.successGreenSoft));
     blocks.add(const _ChillBlock(
       'Not an OSHA violation',
-      "There's no OSHA limit for these sprays to break — worker exposure is a gap in the rules, not a citation. The processing plant's own safety record is shown separately.",
+      'There’s no OSHA limit for these washes to break — worker exposure is a gap in the rules, not a citation. The processing plant’s own safety record is shown separately.',
       _CertColors.fatDarkBlue, _CertColors.systemGray6));
 
     return PoultryChillCard._(blocks);
@@ -2768,7 +2806,26 @@ class PoultryChillCard extends StatelessWidget {
           ),
           ..._blocks.map((b) => Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Container(
+                child: b.isLabel
+                    ? Semantics(
+                        header: true,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(b.title.toUpperCase(),
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.8,
+                                  color: Colors.black.withValues(alpha: 0.6))),
+                        ),
+                      )
+                    : b.isText
+                        ? Text(b.body,
+                            style: TextStyle(
+                                fontSize: 13.5,
+                                height: 1.4,
+                                color: Colors.black.withValues(alpha: 0.8)))
+                        : Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
