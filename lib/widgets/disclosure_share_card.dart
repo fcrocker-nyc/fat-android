@@ -211,7 +211,7 @@ class DisclosureShareCard extends StatelessWidget {
                 color: Colors.black,
                 height: 1.0)),
         const SizedBox(height: 6),
-        Text(DisclosureWording.headlineCaption,
+        Text(DisclosureWording.shareCaption,
             style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,

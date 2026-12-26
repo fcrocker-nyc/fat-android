@@ -112,7 +112,7 @@ class HowFATWorksScreen extends StatelessWidget {
                   DisclosureDisplayStatus.conflictingEvidence.explanation),
               const SizedBox(height: 8),
               const Text(
-                'The headline count uses only categories that apply and that FAT could examine — for example “9 of 12 examined”. ${DisclosureWording.ratingDisclaimer}',
+                'A result opens with the count out of all 16 categories, for example “9 of 16 categories disclosed”. The line under it counts only the categories that apply and that FAT could examine, for example “9 of 12 examined”. For a food with meat or seafood as one ingredient, the opening count leaves out the categories that do not apply. ${DisclosureWording.ratingDisclaimer}',
                 style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,

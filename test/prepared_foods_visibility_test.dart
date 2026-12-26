@@ -38,17 +38,14 @@ void main() {
     expect(src, contains('Reads food where meat is just one of the ingredients'));
   });
 
-  test('Learn TOC: Prepared Foods section right after How FAT Reads a Label',
-      () {
+  test('Learn TOC: Prepared Foods section right after the 16 categories', () {
     final toc = learnTableOfContents();
     expect(toc[0].$1, 'How FAT Reads a Label');
-    expect(toc[1].$1, sectionTitle);
-    expect(toc[1].$2, [movedTopic, companionTopic]);
-    // Moved, not copied: the topic appears exactly once.
+    expect(toc[17].$1, sectionTitle);
+    expect(toc[17].$2, [movedTopic, companionTopic]);
+    // One home only: the topic appears exactly once.
     final all = toc.expand((s) => s.$2).toList();
     expect(all.where((t) => t == movedTopic).length, 1);
-    expect(toc.firstWhere((s) => s.$1.startsWith('Meat & Poultry')).$2,
-        isNot(contains(movedTopic)));
   });
 
   test('companion topic text', () {
@@ -80,7 +77,7 @@ void main() {
     ));
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
-    expect(find.text(sectionTitle.toUpperCase()), findsOneWidget);
+    expect(find.text(sectionTitle), findsOneWidget);
     expect(find.text(movedTopic), findsOneWidget);
     expect(find.text(companionTopic), findsOneWidget);
     await tester.tap(find.text(companionTopic));

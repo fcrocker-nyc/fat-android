@@ -7,20 +7,26 @@ import 'package:url_launcher/url_launcher.dart';
 import '../services/big_four_ownership.dart';
 import '../widgets/corporate_structure_card.dart';
 import '../models/fat_models.dart';
+import '../interpreter/ask_the_brand.dart';
+import '../interpreter/category_meaning.dart';
 import '../interpreter/cell_cultivated_detail.dart';
+import '../interpreter/chicken_wash.dart';
 import '../interpreter/disclosure_status.dart';
 import '../interpreter/establishment_wording.dart';
 import '../interpreter/evidence_type.dart';
+import '../interpreter/hormone_rules.dart';
+import '../interpreter/ingredient_meats.dart';
 import '../interpreter/label_certification.dart';
 import '../interpreter/pasture_feed_split.dart';
 import '../interpreter/shopkind_criteria.dart';
 import '../interpreter/meat_seasoning_detail.dart';
 import '../interpreter/meter_card_text.dart';
 import '../interpreter/prepared_food.dart';
+import '../interpreter/required_info.dart';
+import '../interpreter/result_name.dart';
 import '../theme/fat_theme.dart';
 import '../data/pork_owner_database.dart';
 import '../data/ground_beef_blending_registry.dart';
-import '../data/montana_origin.dart';
 import '../services/foreign_establishment_service.dart';
 import '../services/recall_service.dart';
 import '../services/scan_store.dart';
@@ -43,6 +49,8 @@ import '../data/brand_resolver.dart';
 import 'certification_result_cards.dart';
 import 'shopkind_screen.dart';
 import '../widgets/ask_the_brand_card.dart';
+import '../widgets/brand_resolution_card.dart';
+import '../widgets/result_header_widgets.dart';
 import '../widgets/label_image_viewer.dart';
 
 /// Meat / poultry scan result screen — Flutter port of iOS ResultsView.
@@ -423,7 +431,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
   /// text (display-only; no status or count change).
   List<String> get _cellCultivatedLines => CellCultivatedDetail.meatLines(result);
 
-  /// Cat. 14 "seasoned / marinated" detail lines, derived from the saved
+  /// Quality "seasoned / marinated" detail lines, derived from the saved
   /// scanned text (display-only; no status or count change).
   List<String> get _seasoningLines => MeatSeasoningDetail.forResult(result);
 
@@ -478,23 +486,6 @@ class _ResultsScreenState extends State<ResultsScreen> {
     }
   }
 
-  IconData _statusIcon(DisclosureDisplayStatus s) {
-    switch (s) {
-      case DisclosureDisplayStatus.fullyDisclosed:
-        return Icons.check_circle;
-      case DisclosureDisplayStatus.partiallyDisclosed:
-        return Icons.adjust;
-      case DisclosureDisplayStatus.notDisclosed:
-        return Icons.cancel;
-      case DisclosureDisplayStatus.notApplicable:
-        return Icons.remove_circle_outline;
-      case DisclosureDisplayStatus.notExamined:
-        return Icons.visibility_off;
-      case DisclosureDisplayStatus.conflictingEvidence:
-        return Icons.warning_amber_rounded;
-    }
-  }
-
   /// Icons for the five evidence types. One neutral color is used for all of
   /// them: they are kinds of evidence, not ranks.
   IconData _evidenceIcon(EvidenceType t) {
@@ -539,69 +530,132 @@ class _ResultsScreenState extends State<ResultsScreen> {
   }
 
   // ── Build ──────────────────────────────────────────────────────────────
+
+  final Map<FATCategory, GlobalKey> _categoryKeys = {
+    for (final c in FATCategory.values) c: GlobalKey(),
+  };
+  final GlobalKey _foldedKey = GlobalKey();
+  bool _showFolded = false;
+
+  void _scrollTo(GlobalKey key) {
+    final ctx = key.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(ctx,
+          duration: const Duration(milliseconds: 400), alignment: 0.0);
+    }
+  }
+
+  void _showProcessor() => _scrollTo(_categoryKeys[FATCategory.processor]!);
+
+  void _showAnimalCare() {
+    final folded = _foldedCategories;
+    for (final c in const [
+      FATCategory.animalWelfare,
+      FATCategory.medicine,
+      FATCategory.hormones,
+    ]) {
+      if (!folded.contains(c)) {
+        _scrollTo(_categoryKeys[c]!);
+        return;
+      }
+    }
+    setState(() => _showFolded = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollTo(_foldedKey));
+  }
+
+  BrandResolution? get _brandResolution =>
+      BrandResolver.instance.resolve(result.scannedText);
+
+  // Order set 2026-12-26: names, summary, then every category with all that
+  // FAT knows about it. Only what belongs to no category follows.
   @override
   Widget build(BuildContext context) {
+    final resolution = _brandResolution;
+    final requiredInfo = RequiredInfoNotice.check(result);
+    final hasActiveRecall = _recalls?.activeMatches.isNotEmpty ?? false;
     return Scaffold(
       backgroundColor: Colors.white,
+      appBar: resultAppBar(),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: _withSpacing(18, [
-              _header(),
-              if (_panelPaths.isNotEmpty) _imageCarousel(),
-              _scanResultCard(),
-              // Market concentration for the label's species, near the top
-              // (iOS: directly under the Responsible Company card).
-              if (_concentration != null)
-                MarketConcentrationBlock(
-                  summary: _concentration!,
-                  onSeeDetails: result.detectedEstablishmentNumber != null
-                      ? _scrollToOwnership
-                      : null,
-                ),
+              if (requiredInfo != null && requiredInfo.isWarning)
+                RequiredInfoNoticeView(
+                    notice: requiredInfo, showDetails: _showProcessor),
+              ResultNameHeader(
+                brand: AskTheBrand.brandName(result,
+                    resolvedBrand: resolution?.matchedBrand),
+                product: ResultName.product(result.scannedText),
+                date: _formattedDate(result.scannedAt),
+                isRevised: result.isRevised,
+              ),
+              if (result.isPreparedFood)
+                const PreparedFoodTopNotice(
+                    title: IngredientMeats.noticeTitle,
+                    text: IngredientMeats.notice),
               _atAGlanceCard(),
-              // Montana call-out — processed-in-MT and/or Abundant Montana brand.
-              ...[MontanaOriginCard.maybeFrom(_montanaResult())].whereType<Widget>(),
-              _disclosureSummary(),
-              ..._estWarnings(),
-              if (result.detectedEstablishmentNumber != null) _processorSection(),
-              if (_proximityKind.isNotEmpty)
-                NearbyFarmsSection(
-                  isHog: _proximityKind == 'hog CAFO',
-                  isLoading: _proximityLoading,
-                  lookupFinished: _proximityFinished,
-                  result: _proximity,
-                  permitLines: _swinePermits?.cardLines ?? const [],
-                  onOpenUrl: _openUrl,
-                ),
-              // Informational only — no status, count, index or penalty change.
-              if (_showsNcHogLagoonCard) const NcHogLagoonCard(),
-              _categorySection(),
-              if (_pastureFeedSplit.hasFindings) _pastureFeedCard(),
+              if (hasActiveRecall) _activeRecallPointer(),
+              if (requiredInfo != null && !requiredInfo.isWarning)
+                RequiredInfoNoticeView(
+                    notice: requiredInfo, showDetails: _showProcessor),
+              AnimalCareShortcut(
+                title: 'Jump to animal welfare, medicine and hormones',
+                onTap: _showAnimalCare,
+              ),
+              _categorySection(resolution),
+              if (_panelPaths.isNotEmpty) _imageCarousel(),
               ...[AskTheBrandCard.maybeFrom(result)].whereType<Widget>(),
-              _shopKindCard(),
-              // Certification result cards (grass-fed / welfare cert / pasture /
-              // regenerative) — each renders only when detected on the label.
-              ...[
-                CertificationResultCard.maybeFrom(result, result.scannedText),
-                GrassFedResultCard.maybeFrom(result, result.scannedText),
-                PoultryChillCard.maybeFrom(result, result.scannedText),
-                MechanicalTenderizationCard.maybeFrom(result, result.scannedText),
-                GroundBeefContextCard.maybeFrom(result, result.scannedText),
-                PastureResultCard.maybeFrom(result, result.scannedText),
-                RegenerativeResultCard.maybeFrom(result, result.scannedText),
-              ].whereType<Widget>(),
-              // Ingredient / additive / processing / product-identity evidence
-              // cards (label_evidence.dart). Display only — no status or count change.
-              LabelEvidenceSection(
-                  scannedText: result.scannedText, productType: ProductType.meat),
-              if (_envWatch.isNotEmpty)
-                EnvironmentalWatchCard(matters: _envWatch),
               _actions(context),
             ]),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Keeps an open recall noticeable above the list. Its details are under
+  /// Processor, with the rest of the plant's record.
+  Widget _activeRecallPointer() {
+    return InkWell(
+      key: const Key('activeRecallPointer'),
+      onTap: _showProcessor,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: _fatRed.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: _fatRed.withValues(alpha: 0.45)),
+        ),
+        child: const Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.warning_rounded, size: 22, color: _fatRed),
+            SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Active USDA recall on this establishment',
+                      style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          color: _fatRed)),
+                  SizedBox(height: 2),
+                  Text('See the details under Processor',
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          decoration: TextDecoration.underline,
+                          decorationColor: _fatRed,
+                          color: _fatRed)),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -642,44 +696,13 @@ class _ResultsScreenState extends State<ResultsScreen> {
     );
   }
 
-  // ── A1. Header ─────────────────────────────────────────────────────────
-  Widget _header() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Label Analysis',
-            style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 6),
-        Row(children: [
-          Text(_formattedDate(result.scannedAt),
-              style: const TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.w600, color: Colors.black)),
-          if (result.isRevised) ...[
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: Colors.orange.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Text('REVISED',
-                  style: TextStyle(
-                      fontSize: 11, fontWeight: FontWeight.w900, color: Colors.black)),
-            ),
-          ],
-        ]),
-      ],
-    );
-  }
-
   // ── Disclosure meter card (Appendix F, F.2) ────────────────────────────
-  // Sixteen segments, one per FAT category, each in the color of that
-  // category's displayed status; the headline "N of M examined" (never
-  // "of 16"); the rating disclaimer directly under the count; and a legend of
-  // all six statuses. Reports counts, not a verdict — no letter grade.
+  // The count of categories disclosed, then the same count over only those
+  // that apply and were examined; one segment per category in the color of its
+  // displayed status; the rating disclaimer; and a legend of all six statuses. Reports counts, not a verdict — no letter grade.
 
   List<FATCategory> _categoriesWith(DisclosureDisplayStatus status) =>
-      FATCategory.values
+      FATCategory.displayOrder
           .where((c) => result.disclosureStatusFor(c) == status)
           .toList();
 
@@ -722,7 +745,13 @@ class _ResultsScreenState extends State<ResultsScreen> {
       isPreparedFood: result.isPreparedFood,
       scannedText: result.scannedText,
     );
-    const categories = FATCategory.values;
+    // For a prepared food, only the categories that apply.
+    final categories = FATCategory.displayOrder
+        .where((c) =>
+            !result.isPreparedFood ||
+            result.disclosureStatusFor(c) !=
+                DisclosureDisplayStatus.notApplicable)
+        .toList();
 
     return Container(
       key: const Key('card.disclosureMeter'),
@@ -736,11 +765,20 @@ class _ResultsScreenState extends State<ResultsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Disclosure meter',
-              style: TextStyle(
-                  fontSize: 20,
+          Text(tally.summaryHeadline(preparedFood: result.isPreparedFood),
+              key: const Key('disclosureHeadline'),
+              style: const TextStyle(
+                  fontSize: 30,
                   fontWeight: FontWeight.w900,
-                  color: Colors.black)),
+                  color: Colors.black,
+                  height: 1.1)),
+          const SizedBox(height: 8),
+          Text(tally.examinedLine,
+              key: const Key('disclosureExaminedLine'),
+              style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black.withValues(alpha: 0.75))),
           const SizedBox(height: 12),
           // Prepared / multi-ingredient lane: lead with the ingredients
           // statement (9 CFR 317.2(c)(2), 381.118). Informational only — it
@@ -760,7 +798,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
             ),
             const SizedBox(height: 12),
           ],
-          // Sixteen segments, one per FAT category, in category order. Each
+          // One segment per category, in category order. Each
           // takes the color of that category's status.
           Semantics(
             label: tally.accessibilitySummary,
@@ -784,23 +822,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          // Headline: fully disclosed, out of the categories that are
-          // applicable AND were examined — never "of 16".
-          Text(tally.headline,
-              key: const Key('disclosureHeadline'),
-              style: const TextStyle(
-                  fontSize: 34,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.black,
-                  height: 1.0)),
-          const SizedBox(height: 6),
-          Text(DisclosureWording.headlineCaption,
-              style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black.withValues(alpha: 0.75))),
-          const SizedBox(height: 8),
-          // Rule 1 — directly under the count.
+          // Rule 1 — with the count.
           const Text(DisclosureWording.ratingDisclaimer,
               key: Key('disclosureDisclaimer'),
               style: TextStyle(
@@ -817,7 +839,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 children: [
                   SizedBox(
                     width: 20,
-                    child: Icon(_statusIcon(status),
+                    child: Icon(disclosureStatusIcon(status),
                         size: 16, color: _statusColor(status)),
                   ),
                   const SizedBox(width: 8),
@@ -863,36 +885,10 @@ class _ResultsScreenState extends State<ResultsScreen> {
                     fontSize: 13.5,
                     color: Colors.black.withValues(alpha: 0.75))),
           ],
-          if (_hasEnforcement) ...[
-            const SizedBox(height: 10),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.gavel, size: 14, color: Color(0xFFB45309)),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    'Processor has federal enforcement violations on record — see the processor section below.',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFFB45309)),
-                  ),
-                ),
-              ],
-            ),
-          ],
         ],
       ),
     );
   }
-
-  // OSHA is keyed by the number's digits, so when several plants share the
-  // number it can't be attributed to one plant: not shown. EPA is matched to
-  // the resolved plant; a shared number never reports a violation.
-  bool get _hasEnforcement =>
-      (_sharedPlants.isEmpty && _oshaViolation) ||
-      _epa == EpaOutcome.violation;
 
   // ── A5. EST Warnings ───────────────────────────────────────────────────
 
@@ -1029,13 +1025,13 @@ class _ResultsScreenState extends State<ResultsScreen> {
                   child: const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.add_a_photo, size: 18, color: Colors.black),
+                      Icon(Icons.add_a_photo, size: 18, color: Colors.white),
                       SizedBox(width: 6),
                       Text('Add another scan & re-evaluate',
                           style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: Colors.black)),
+                              color: Colors.white)),
                     ],
                   ),
                 ),
@@ -1074,16 +1070,10 @@ class _ResultsScreenState extends State<ResultsScreen> {
     );
   }
 
-  List<Widget> _estWarnings() {
-    final widgets = <Widget>[];
-    if (result.estMissing) {
-      widgets.add(_estMissingCard());
-    }
-    // Retail exemption — a NEUTRAL note (not a violation) when the item was
-    // cut/ground/packed in-store under 9 CFR 303.1(d). Mutually exclusive with the
-    // red banner above (estMissing is false when the exemption applies).
-    if (result.retailExempt) {
-      widgets.add(_warningBanner(
+  // Retail exemption: a NEUTRAL note (not a violation) when the item was
+  // cut, ground or packed in-store under 9 CFR 303.1(d). Mutually exclusive
+  // with the red card above (estMissing is false when the exemption applies).
+  Widget _retailExemptionNotice() => _warningBanner(
         icon: Icons.storefront_outlined,
         iconColor: _disclosureBlue,
         bgColor: _disclosureBlue.withValues(alpha: 0.07),
@@ -1094,14 +1084,13 @@ class _ResultsScreenState extends State<ResultsScreen> {
         titleColor: _disclosureBlue,
         body:
             'This item appears to have been cut, ground, or packed in-store. Under the USDA retail store exemption (21 U.S.C. 661(c)(2); 9 CFR 303.1(d)), a store doing traditional retail cutting and grinding is not an official establishment and has no establishment number to display — so the missing EST number is not a compliance failure. The Processor, USDA inspection mark, and Supply-Chain categories are marked “not applicable” rather than “not disclosed”: the information was never required to travel from the source processing plant to the store scale label. For ground beef, the store must still keep the supplier establishment numbers in its grinder’s log (9 CFR 320.1) — ask at the counter.',
-      ));
-    }
-    // Imported product — the label carries a foreign establishment mark
-    // instead of a USDA establishment number. NEUTRAL: that is the legal
-    // state for an imported package, not a compliance failure.
-    if (result.isImported) {
-      final plant = _foreignPlant;
-      widgets.add(_warningBanner(
+      );
+
+  // Imported product: the label carries a foreign establishment mark instead
+  // of a USDA number. NEUTRAL: the legal state for an imported package.
+  Widget _importedNotice() {
+    final plant = _foreignPlant;
+    return _warningBanner(
         icon: Icons.public,
         iconColor: _disclosureBlue,
         bgColor: _disclosureBlue.withValues(alpha: 0.07),
@@ -1123,13 +1112,11 @@ class _ResultsScreenState extends State<ResultsScreen> {
             'Library. Imported meat is re-inspected by USDA at the port before it '
             'enters commerce — that re-inspection is where problems with imported '
             'product are usually caught.',
-      ));
-    }
-    // FSIS recall / public-health alert matching this establishment.
-    if (_recalls != null && _recalls!.matchCount > 0) {
-      widgets.add(_recallBanner(_recalls!));
-    } else if (_recallsSharedOnFile) {
-      widgets.add(Container(
+      );
+  }
+
+  /// A candidate plant behind a shared number has recalls on file.
+  Widget _sharedRecallNotice() => Container(
         width: double.infinity,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
@@ -1143,13 +1130,11 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
           ),
         ]),
-      ));
-    }
-    // Prepared / Multi-Ingredient lane — a NEUTRAL context banner. The blue
-    // "not applicable" lights and the reduced "of N applicable" meter come
-    // from the notRequired mechanics; this card explains why.
-    if (result.isPreparedFood) {
-      widgets.add(_warningBanner(
+      );
+
+  // Prepared / Multi-Ingredient lane: a NEUTRAL card saying why some
+  // categories read "Not applicable".
+  Widget _preparedFoodNotice() => _warningBanner(
         icon: Icons.ramen_dining_outlined,
         iconColor: _disclosureBlue,
         bgColor: _disclosureBlue.withValues(alpha: 0.07),
@@ -1159,10 +1144,9 @@ class _ResultsScreenState extends State<ResultsScreen> {
         body: result.preparedFsisJurisdiction
             ? 'This looks like a multi-ingredient prepared food under USDA jurisdiction (it carries a USDA legend or establishment number). On a prepared food the establishment number identifies the final assembler — the cannery or processing plant that made the product — not the slaughterhouse of the meat inside. The per-animal categories (breed, farm, age, feed, welfare, medicine, hormones) are marked “not applicable” rather than “not disclosed”: no U.S. labeling regulation requires a prepared-food maker to disclose them for ingredient meat — a regulatory gap, not a brand failure. Anything the brand voluntarily discloses (e.g., “made with organic chicken”) still counts and still earns its credibility tier.'
             : PreparedFoodDetector.fdaBannerText,
-      ));
-    }
-    if (result.estSpeciesMismatch && result.estSpeciesMismatchNote != null) {
-      widgets.add(_warningBanner(
+      );
+
+  Widget _estMismatchWarning() => _warningBanner(
         icon: Icons.warning_amber_rounded,
         iconColor: _orange,
         bgColor: _orange.withValues(alpha: 0.10),
@@ -1170,10 +1154,9 @@ class _ResultsScreenState extends State<ResultsScreen> {
         title: 'Establishment Number May Be Incorrect',
         titleColor: Colors.black,
         body: result.estSpeciesMismatchNote!,
-      ));
-    }
-    if (result.speciesClaimMisuseNote != null) {
-      widgets.add(_warningBanner(
+      );
+
+  Widget _speciesClaimMisuseWarning() => _warningBanner(
         icon: Icons.help_outline,
         iconColor: _orange,
         bgColor: _orange.withValues(alpha: 0.10),
@@ -1181,10 +1164,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
         title: "Claim Doesn't Match the Species",
         titleColor: Colors.black,
         body: result.speciesClaimMisuseNote!,
-      ));
-    }
-    return widgets;
-  }
+      );
 
   /// Recall / public-health-alert card. Red when an ACTIVE notice matches the
   /// establishment on the label; neutral grey when every match is closed —
@@ -1368,125 +1348,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     );
   }
 
-  // ── A6. Evidence supporting a claim (Appendix F, F.3) ──────────────────
-
-  /// Claims on the label with the type of evidence behind each, in category
-  /// order. Types of evidence — not a ranking, and no score is shown.
-  List<({FATCategory category, String claim, EvidenceType type})>
-      get _evidenceItems {
-    final out = <({FATCategory category, String claim, EvidenceType type})>[];
-    for (final c in FATCategory.values) {
-      final r = result.categories[c];
-      final type = r?.evidenceTypeFor(c);
-      if (r == null || type == null) continue;
-      out.add((
-        category: c,
-        claim: MeterCardText.shortClaimName(r.value ?? c.displayName),
-        type: type,
-      ));
-    }
-    return out;
-  }
-
-  Widget _disclosureSummary() {
-    final items = _evidenceItems;
-    return Container(
-      key: const Key('card.evidence'),
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: _fatGreen,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _fatGreen),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Evidence supporting a claim',
-              style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.black)),
-          const SizedBox(height: 4),
-          InkWell(
-            key: const Key('evidenceTypesInfo'),
-            onTap: _showEvidenceTypes,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.help_outline, size: 15, color: Colors.blue),
-                  SizedBox(width: 4),
-                  Text('The five types',
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.blue)),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          if (items.isEmpty)
-            const Text(
-                'No claim with supporting evidence to describe was visible in the submitted image.',
-                style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black))
-          else
-            for (final item in items)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('“${item.claim}”',
-                        style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black)),
-                    const SizedBox(height: 3),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Icon(_evidenceIcon(item.type),
-                              size: 14,
-                              color: Colors.black.withValues(alpha: 0.7)),
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(item.type.label,
-                              style: const TextStyle(
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.black)),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                        '${item.category.displayName} · ${EvidenceSource.label.line}',
-                        style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black.withValues(alpha: 0.65))),
-                  ],
-                ),
-              ),
-          const SizedBox(height: 4),
-          const Text(EvidenceType.notARanking,
-              style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black)),
-        ],
-      ),
-    );
-  }
+  // ── Evidence supporting a claim (Appendix F, F.3) ──────────────────────
 
   /// "The five types" sheet (iOS credibilityInfoSheet).
   void _showEvidenceTypes() {
@@ -1596,7 +1458,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     );
   }
 
-  // ── Scan result card (Appendix F, F.1) ─────────────────────────────────
+  // ── What the label names (Appendix F, F.1) ─────────────────────────────
 
   List<LabelCertification> get _labelCertifications =>
       LabelCertificationDetector.detect(result.scannedText);
@@ -1611,121 +1473,6 @@ class _ResultsScreenState extends State<ResultsScreen> {
             LabelCertificationDetector.namesBetterChickenProject(
                 result.scannedText),
       );
-
-  Widget _scanFact(String title, String value, {EvidenceSource? source}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title.toUpperCase(),
-              style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black.withValues(alpha: 0.6))),
-          const SizedBox(height: 2),
-          Text(value,
-              style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black)),
-          if (source != null) ...[
-            const SizedBox(height: 2),
-            Text(source.line,
-                style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black.withValues(alpha: 0.7))),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _scanResultCard() {
-    final certs = _labelCertifications;
-    final absent = result.absentText;
-    final est = result.detectedEstablishmentNumber;
-    final foreign = result.foreignEstablishment;
-    return Container(
-      key: const Key('card.scanResult'),
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _fatGreen, width: 1.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Scan result',
-              style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.black)),
-          const SizedBox(height: 12),
-          if (certs.isEmpty)
-            _scanFact('Certification', absent)
-          else ...[
-            for (final cert in certs) ...[
-              _scanFact('Certification named on the label', cert.name,
-                  source: cert.source),
-              if (cert.hasTiers)
-                cert.tier != null
-                    ? _scanFact('Tier or step', cert.tier!, source: cert.source)
-                    : _scanFact('Tier or step', absent),
-              _scanFact('What the program covers', cert.scope),
-            ],
-            Text(LabelCertificationDetector.sourceNote,
-                style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black.withValues(alpha: 0.7))),
-            const SizedBox(height: 8),
-          ],
-          Container(height: 1, color: Colors.black.withValues(alpha: 0.12)),
-          const SizedBox(height: 12),
-          if (est != null) ...[
-            _scanFact('Establishment number',
-                'EST. ${_processor?.displayEstNumber ?? est}',
-                source: EvidenceSource.label),
-            const Text(EstablishmentWording.whatTheNumberMeans,
-                key: Key('estMeaning'),
-                style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black)),
-            const SizedBox(height: 10),
-            if (_sharedPlants.isEmpty && _processor?.resolvedName != null)
-              _scanFact('Plant', _processor!.displayName,
-                  source: EvidenceSource.publicRecord),
-            _plantRecordsLink(est, linkKey: const Key('plantRecordsLink')),
-          ] else if (result.retailExempt)
-            _scanFact('Establishment number',
-                'Not applicable — packed in the store')
-          else if (foreign != null)
-            _scanFact('Foreign establishment mark', foreign,
-                source: EvidenceSource.label)
-          else
-            _scanFact('Establishment number', absent),
-          // What the photo does not show is said to be not visible — never
-          // that it is not on the package.
-          if (_categoriesWith(DisclosureDisplayStatus.notExamined).isNotEmpty) ...[
-            const Divider(height: 20),
-            KeyedSubtree(
-              key: const Key('scanResultNotVisible'),
-              child: _scanFact(
-                  DisclosureWording.notVisible,
-                  _categoriesWith(DisclosureDisplayStatus.notExamined)
-                      .map((c) => c.displayName)
-                      .join(' · ')),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
 
   /// Link to the plant's records, worded as what it is: public records FAT
   /// has matched to this plant, with the date the data was last refreshed.
@@ -1934,19 +1681,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     );
   }
 
-  // ── A7. Processor / "Who Stands Behind the Label" ──────────────────────
-  /// Montana call-out: processed-in-MT (from the resolved FSIS record) and/or a
-  /// brand match in the Abundant Montana directory. Recomputes as _processor loads.
-  MontanaOriginResult _montanaResult() {
-    final p = _processor;
-    return MontanaOrigin.detect(
-      state: p?.state,
-      establishmentName: p?.resolvedName,
-      city: p?.city,
-      establishmentNumber: result.detectedEstablishmentNumber,
-      ocrText: result.scannedText,
-    );
-  }
+  // ── Processor and owner ───────────────────────────────────────────────
 
   /// Market-concentration summary (informational only — no count, score or
   /// status reads it). Label species; parent from the brand resolution, then
@@ -1956,7 +1691,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     return MarketConcentrationSummary.resolve(
       labelSpecies: result.categories[FATCategory.species]?.value,
       brandCompany:
-          BrandResolver.instance.resolve(result.scannedText)?.primaryResponsibleCompany,
+          _brandResolution?.primaryResponsibleCompany,
       estParentName: _ownership?.parentName,
       scannedText: result.scannedText,
       establishmentNumber:
@@ -1964,121 +1699,86 @@ class _ResultsScreenState extends State<ResultsScreen> {
     );
   }
 
-  final GlobalKey _ownershipKey = GlobalKey();
-
-  void _scrollToOwnership() {
-    final ctx = _ownershipKey.currentContext;
-    if (ctx != null) {
-      Scrollable.ensureVisible(ctx,
-          duration: const Duration(milliseconds: 400), alignment: 0.0);
-    }
-  }
-
   Widget _processorSection() {
     final est = result.detectedEstablishmentNumber!;
-    final owner = _scanCardOwner(est);
-
-    return Column(
-      key: _ownershipKey,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Who Stands Behind the Label',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 10),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: _fatGreen,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Plant name leads the card: website name → bundled FSIS
-              // directory name → DBA → neutral "Plant name not on file".
-              if (_sharedPlants.isNotEmpty) ...[
-                SharedNumberPlantsCard(plants: _sharedPlants),
-                const SizedBox(height: 10),
-              ] else if (_processor != null) ...[
-                Text(_processor!.displayName,
-                    style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        color: _processor!.resolvedName == null
-                            ? Colors.grey
-                            : Colors.black)),
-                if (_processor!.fullAddress.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(_processor!.fullAddress,
-                      style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87)),
-                ],
-                const SizedBox(height: 8),
-              ],
-              // EST pill
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: _disclosureGreen,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text('USDA EST. ${_processor?.displayEstNumber ?? est}',
-                    style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white)),
-              ),
-              if (owner != null) ...[
-                const SizedBox(height: 12),
-                _ownerBlock(owner),
-              ] else if (_sharedPlants.isEmpty) ...[
-                const SizedBox(height: 12),
-                const Text(
-                  'No corporate-owner record matched this establishment number. The processing facility is federally inspected under this EST number.',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                ),
-              ],
-              // Honest "not found" — the number is on the label but no such
-              // establishment exists in the FSIS directory (e.g. an OCR
-              // misread of the inspection legend). Don't leave it blank.
-              if (_processor == null &&
-                  _sharedPlants.isEmpty &&
-                  !_processorLoading) ...[
-                const SizedBox(height: 10),
-                Text(
-                  'EST $est isn’t in the current USDA directory — the '
-                  'number may have been misread. Re-scan the inspection legend '
-                  '(“USDA / P. …” or “EST. …”) for a cleaner read.',
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: _fatGreen,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Plant name leads the card: website name → bundled FSIS
+          // directory name → DBA → neutral "Plant name not on file".
+          if (_sharedPlants.isNotEmpty) ...[
+            SharedNumberPlantsCard(plants: _sharedPlants),
+            const SizedBox(height: 10),
+          ] else if (_processor != null) ...[
+            Text(_processor!.displayName,
+                style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    color: _processor!.resolvedName == null
+                        ? Colors.grey
+                        : Colors.black)),
+            if (_processor!.fullAddress.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(_processor!.fullAddress,
                   style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 13.5,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black54),
-                ),
-              ],
-              if (_ownership != null) ...[
-                const SizedBox(height: 12),
-                CorporateStructureCard(disclosure: _ownership!),
-              ],
-              if (_sharedPlants.isEmpty) ...[
-                _enforcementBlock(),
-                _regulatorStatusRows(),
-              ] else
-                _sharedEpaRow(),
-              // Ground-beef blending-operator context (roadmap Phase 3): only
-              // for ground beef, and only when this establishment is documented
-              // as a Big Four or named independent/QSR blending operator.
-              ..._blendingOperatorNote(est),
-              const SizedBox(height: 12),
-              _plantRecordsLink(est),
+                      color: Colors.black87)),
             ],
+            const SizedBox(height: 8),
+          ],
+          // EST pill
+          Container(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: _disclosureGreen,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text('USDA EST. ${_processor?.displayEstNumber ?? est}',
+                style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white)),
           ),
-        ),
-      ],
+          const SizedBox(height: 10),
+          const Text(EstablishmentWording.whatTheNumberMeans,
+              key: Key('estMeaning'),
+              style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black)),
+          if (_sharedPlants.isEmpty) ...[
+            _enforcementBlock(),
+            _regulatorStatusRows(),
+          ] else
+            _sharedEpaRow(),
+          // Ground-beef blending-operator context (roadmap Phase 3): only
+          // for ground beef, and only when this establishment is documented
+          // as a Big Four or named independent/QSR blending operator.
+          ..._blendingOperatorNote(est),
+          const SizedBox(height: 12),
+          _plantRecordsLink(est, linkKey: const Key('plantRecordsLink')),
+        ],
+      ),
     );
+  }
+
+  /// Who ultimately owns the plant behind the establishment number.
+  List<Widget> _ownershipCards() {
+    final est = result.detectedEstablishmentNumber;
+    final owner = est == null ? null : _scanCardOwner(est);
+    return [
+      if (_ownership != null) CorporateStructureCard(disclosure: _ownership!),
+      if (owner != null) _ownerBlock(owner),
+    ];
   }
 
   /// Ground-beef blending-operator context card — states documented industry
@@ -2284,7 +1984,26 @@ class _ResultsScreenState extends State<ResultsScreen> {
   /// clean plant reads "no violations on file" rather than an ambiguous blank
   /// (mirrors iOS ResultsView.regulatorStatusRows).
   Widget _regulatorStatusRows() {
-    Widget row(IconData icon, Color color, String text) => Padding(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _epa == EpaOutcome.violation
+            ? _statusRow(Icons.warning_amber_rounded, const Color(0xFFEA580C),
+                'EPA (ECHO) environmental violations in the last 3 years (12 quarters)')
+            : _statusRow(Icons.verified_user_outlined, FATTheme.scanGreen,
+                'No EPA (ECHO) environmental violations in the last 3 years (12 quarters)'),
+        // OSHA data is the plant's full matched DOL enforcement history (not a
+        // fixed rolling window) — say "full record on file," not "last N years."
+        _oshaViolation
+            ? _statusRow(Icons.warning_amber_rounded, const Color(0xFFEA580C),
+                'OSHA worker-safety violations on record')
+            : _statusRow(Icons.verified_user_outlined, FATTheme.scanGreen,
+                'No OSHA worker-safety violations in the full record on file'),
+      ],
+    );
+  }
+
+  Widget _statusRow(IconData icon, Color color, String text) => Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
@@ -2298,39 +2017,26 @@ class _ResultsScreenState extends State<ResultsScreen> {
             ),
           ]),
         );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _epa == EpaOutcome.violation
-            ? row(Icons.warning_amber_rounded, const Color(0xFFEA580C),
-                'EPA (ECHO) environmental violations in the last 3 years (12 quarters)')
-            : row(Icons.verified_user_outlined, FATTheme.scanGreen,
-                'No EPA (ECHO) environmental violations in the last 3 years (12 quarters)'),
-        // OSHA data is the plant's full matched DOL enforcement history (not a
-        // fixed rolling window) — say "full record on file," not "last N years."
-        _oshaViolation
-            ? row(Icons.warning_amber_rounded, const Color(0xFFEA580C),
-                'OSHA worker-safety violations on record')
-            : row(Icons.verified_user_outlined, FATTheme.scanGreen,
-                'No OSHA worker-safety violations in the full record on file'),
-        // Ractopamine / beta-agonists — POSITIVE disclosure only, and PORK ONLY:
-        // the question is only relevant where the drug is actually used in the
-        // supply chain, so the line is noise on chicken, turkey, lamb, and beef
-        // labels (user directive 2026-08-15; mirrors iOS). Verified "never fed"
-        // line when the plant is on the USDA AMS listing; otherwise state that
-        // FSIS requires no label disclosure — NOT that the plant uses it (no
-        // federal registry of users exists). Product-line scope, not company-wide.
-        if (result.categories[FATCategory.species]?.value == 'Pork') ...[
-          if (_betaAgonists != null)
-            row(Icons.verified_outlined, FATTheme.scanGreen,
-                'USDA Verified — Never Fed Beta Agonists (ractopamine): a verified product line at this establishment'
-                '${_betaAgonists!.markets.isEmpty ? '' : ' · verified for ${_betaAgonists!.markets.join(' & ')}'}')
-          else
-            row(Icons.info_outline, const Color(0xFF6B7280),
-                'Ractopamine (beta-agonists): no USDA “never fed” verification on file — USDA requires no label disclosure of use either way'),
-        ],
-      ],
-    );
+
+  /// Ractopamine and similar drugs, for pork from an identified plant only: a
+  /// verified "never fed" listing, or a plain statement that there is none on
+  /// file. Never a claim that the plant uses them (no federal registry of
+  /// users exists).
+  Widget? _betaAgonistRow() {
+    if (result.categories[FATCategory.species]?.value != 'Pork' ||
+        _processor == null) {
+      return null;
+    }
+    final info = _betaAgonists;
+    if (info == null) {
+      return _statusRow(Icons.info_outline, const Color(0xFF6B7280),
+          'Ractopamine (beta-agonists): no USDA “never fed” verification on file — USDA requires no label disclosure of use either way');
+    }
+    final markets = info.markets.isEmpty
+        ? ''
+        : ' · verified for ${info.markets.join(' & ')}';
+    return _statusRow(Icons.verified_outlined, FATTheme.scanGreen,
+        'USDA Verified — Never Fed Beta Agonists (ractopamine): a verified product line at this establishment$markets');
   }
 
   /// Corporate-owner block for the scan card. Keyed by the RESOLVED plant's
@@ -2395,7 +2101,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
               style:
                   const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
           const SizedBox(height: 2),
-          // Share is stated in the Market concentration block at the top when
+          // Share is stated in the Market concentration block above when
           // that block names this owner — don't repeat it here.
           Text(
               _concentration?.ownerId == o.id
@@ -2411,157 +2117,267 @@ class _ResultsScreenState extends State<ResultsScreen> {
     );
   }
 
-  // ── A10. "What We Checked" categories ──────────────────────────────────
-  Widget _categorySection() {
+  // ── "What We Checked": the sixteen categories ──────────────────────────
+
+  /// Prepared foods only: the categories that do not apply. Hormones stays in
+  /// the list when FAT has a rule to state about one of the animals.
+  List<FATCategory> get _foldedCategories {
+    if (!result.isPreparedFood) return const [];
+    return _categoriesWith(DisclosureDisplayStatus.notApplicable)
+        .where((c) =>
+            c != FATCategory.hormones || HormoneRules.lines(result).isEmpty)
+        .toList();
+  }
+
+  Widget _categorySection(BrandResolution? resolution) {
+    final folded = _foldedCategories;
+    const order = FATCategory.displayOrder;
+    Widget card(FATCategory c) =>
+        _categoryCard(c, order.indexOf(c) + 1, resolution);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('What We Checked',
             style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 14),
-        ..._withSpacing(14, FATCategory.values.map(_categoryCard).toList()),
+        InkWell(
+          key: const Key('evidenceTypesInfo'),
+          onTap: _showEvidenceTypes,
+          child: const Padding(
+            padding: EdgeInsets.symmetric(vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.help_outline, size: 16, color: Colors.blue),
+                SizedBox(width: 5),
+                Text('The five types of evidence',
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.blue)),
+              ],
+            ),
+          ),
+        ),
+        ..._withSpacing(14, [
+          for (final c in order)
+            if (!folded.contains(c))
+              KeyedSubtree(key: _categoryKeys[c], child: card(c)),
+          if (folded.isNotEmpty)
+            KeyedSubtree(
+              key: _foldedKey,
+              child: FoldedCategories(
+                title: IngredientMeats.foldedLine(folded.length,
+                    others: folded.length <
+                        _categoriesWith(DisclosureDisplayStatus.notApplicable)
+                            .length),
+                isExpanded: _showFolded,
+                onToggle: () => setState(() => _showFolded = !_showFolded),
+                cards: () => [for (final c in folded) card(c)],
+              ),
+            ),
+        ]),
       ],
     );
   }
 
-  Widget _categoryCard(FATCategory category) {
+  /// One numbered category: what the label says, then all FAT adds to it.
+  Widget _categoryCard(
+      FATCategory category, int number, BrandResolution? resolution) {
     final value = result.categories[category];
-    final status = value?.status ?? DisclosureStatus.missing;
     final display = result.disclosureStatusFor(category);
-    // Accent bar takes the color of the category's displayed status.
-    final accentColor = _statusColor(display);
     final evidence = value?.evidenceTypeFor(category);
+    final note = value?.credibilityNote;
+    return CategoryCard(
+      key: Key('category.${category.name}'),
+      number: number,
+      name: category.displayName,
+      status: display,
+      statusColor: _statusColor(display),
+      isOwner: category == FATCategory.who,
+      value: _statusText(value, display),
+      meaning: category.meaning,
+      resultMeaning: CategoryMeaning.result(display, category),
+      added: [
+        if (evidence != null)
+          EvidenceBadge(
+              label: evidence.label, icon: _evidenceIcon(evidence), note: note)
+        else if (note != null)
+          // A clarifying note with no evidence type (e.g. the
+          // undisclosed-origin caveat, or a USDA poultry class name).
+          CategoryNoteLine(note),
+        ..._categoryDetails(category, value),
+        for (final cert
+            in _labelCertifications.where((c) => c.category == category))
+          CertificationFacts(
+              certification: cert, absentText: result.absentText),
+        ..._addedCards(category, resolution),
+      ],
+    );
+  }
 
-    String statusText;
-    switch (status) {
+  String _statusText(FATCategoryResult? value, DisclosureDisplayStatus display) {
+    switch (value?.status ?? DisclosureStatus.missing) {
       case DisclosureStatus.known:
       case DisclosureStatus.partial:
-        statusText = value?.value ?? display.label;
-        break;
+        return value?.value ?? display.label;
       case DisclosureStatus.missing:
         // Nothing found: "Not visible in submitted image" unless the shopper
         // said the photos show the whole label.
-        statusText = DisclosureStatusResolver.absentLine(display);
-        break;
+        return DisclosureStatusResolver.absentLine(display);
       case DisclosureStatus.notRequired:
         // A structural explanation (e.g. "intermediaries are not used in
         // poultry") beats the generic line when one was provided.
-        statusText = value?.value ?? DisclosureWording.notApplicableLine;
-        break;
+        return value?.value ?? DisclosureWording.notApplicableLine;
     }
+  }
 
-    final isFsisDisclosed =
-        category == FATCategory.usdaFsisRequiredLanguage &&
-            status == DisclosureStatus.known;
-    final subtitleColor = isFsisDisclosed ? _disclosureGreen : Colors.black;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: _fatGreen,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Container(
-                width: 4,
-                decoration: BoxDecoration(
-                  color: accentColor,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+  /// Short detail lines. Display only; no status or count change.
+  List<Widget> _categoryDetails(
+      FATCategory category, FATCategoryResult? value) {
+    switch (category) {
+      case FATCategory.processor:
+        final est = result.detectedEstablishmentNumber;
+        // Honest "not found": the number is on the label but not in the USDA
+        // directory (e.g. an OCR misread).
+        return [
+          if (est != null &&
+              _processor == null &&
+              _sharedPlants.isEmpty &&
+              !_processorLoading)
+            _detailLine(
+                'EST $est isn’t in the current USDA directory — the number may have been misread. Re-scan the inspection legend (“USDA / P. …” or “EST. …”) for a cleaner read.'),
+        ];
+      case FATCategory.supplyChainIntermediary:
+        final captivity = value?.captivityStatus;
+        final permits = _swinePermits?.parentLine;
+        return [
+          if (captivity != null) _captivityBadge(captivity),
+          // State permit records held by the plant's parent.
+          if (permits != null) _detailLine(permits),
+        ];
+      case FATCategory.species:
+        return [
+          for (final line in _cellCultivatedLines) _detailLine(line),
+          for (final line in IngredientMeats.lines(result)) _detailLine(line),
+        ];
+      case FATCategory.qualityPalatability:
+        return [for (final line in _seasoningLines) _detailLine(line)];
+      case FATCategory.hormones:
+        final rules = HormoneRules.lines(result);
+        return [
+          for (final line in rules) _detailLine(line),
+          if (rules.isNotEmpty)
+            InkWell(
+              onTap: () => _openUrl(HormoneRules.sourceUrl),
+              child: const Text(HormoneRules.sourceTitle,
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue)),
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(category.displayName,
-                        style: const TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.w900)),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 9, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(_statusIcon(display),
-                              size: 13, color: _statusColor(display)),
-                          const SizedBox(width: 5),
-                          Flexible(
-                            child: Text(display.label,
-                                style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: _statusColor(display))),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(statusText,
-                        style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: subtitleColor)),
-                    if (evidence != null) ...[
-                      const SizedBox(height: 6),
-                      _evidenceBadge(evidence, value?.credibilityNote),
-                    ] else if (value?.credibilityNote != null) ...[
-                      // A clarifying note with no credibility badge (e.g. the
-                      // undisclosed-origin caveat, or an FSIS poultry class
-                      // name — a required naming standard, not a tier) still
-                      // renders on its own.
-                      const SizedBox(height: 6),
-                      Text(value!.credibilityNote!,
-                          style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black54)),
-                    ],
-                    if (category == FATCategory.supplyChainIntermediary &&
-                        value?.captivityStatus != null) ...[
-                      const SizedBox(height: 2),
-                      _captivityBadge(value!.captivityStatus!),
-                    ],
-                    // State permit records held by the plant's parent —
-                    // a detail line only; Cat. 16 status/count unchanged.
-                    if (category == FATCategory.supplyChainIntermediary &&
-                        _swinePermits?.parentLine != null)
-                      _detailLine(_swinePermits!.parentLine!),
-                    if (category == FATCategory.species)
-                      for (final line in _cellCultivatedLines) _detailLine(line),
-                    if (category == FATCategory.qualityPalatability)
-                      for (final line in _seasoningLines) _detailLine(line),
-                    // Same resolved name as the processor card (website →
-                    // bundled FSIS directory → DBA). Mirrors iOS.
-                    if (category == FATCategory.processor &&
-                        _processor?.resolvedName != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text('Identified: ${_processor!.resolvedName}',
-                            style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black)),
-                      ),
-                  ],
-                ),
-              ),
+        ];
+      default:
+        return const [];
+    }
+  }
+
+  /// Everything the app knows about one category beyond the label's own
+  /// words: notices, public records and explanations.
+  List<Widget> _addedCards(FATCategory category, BrandResolution? resolution) {
+    final text = result.scannedText;
+    final List<Widget?> cards;
+    switch (category) {
+      case FATCategory.species:
+        cards = [if (result.isPreparedFood) _preparedFoodNotice()];
+      case FATCategory.countryOrigin:
+        cards = [
+          if (result.isImported) _importedNotice(),
+          GroundBeefContextCard.maybeFrom(result, text, GroundBeefPart.origin),
+        ];
+      case FATCategory.processor:
+        final recalls = _recalls;
+        cards = [
+          if (recalls != null && recalls.matchCount > 0)
+            _recallBanner(recalls)
+          else if (_recallsSharedOnFile)
+            _sharedRecallNotice(),
+          // Red: no number found where one is required (9 CFR 317.2 / 381.96).
+          if (RequiredInfoNotice.check(result) != null) _estMissingCard(),
+          if (result.retailExempt) _retailExemptionNotice(),
+          if (result.estSpeciesMismatch &&
+              result.estSpeciesMismatchNote != null)
+            _estMismatchWarning(),
+          if (result.detectedEstablishmentNumber != null) _processorSection(),
+          PoultryChillCard.maybeFrom(result, text),
+          if (ChickenWash.applies(result))
+            const CategoryNote(title: ChickenWash.title, text: ChickenWash.body),
+          GroundBeefContextCard.maybeFrom(result, text, GroundBeefPart.blend),
+        ];
+      case FATCategory.who:
+        final concentration = _concentration;
+        cards = [
+          if (resolution != null) BrandResolutionCard(resolution: resolution),
+          if (concentration != null)
+            MarketConcentrationBlock(summary: concentration),
+          ..._ownershipCards(),
+          if (_envWatch.isNotEmpty) EnvironmentalWatchCard(matters: _envWatch),
+        ];
+      case FATCategory.supplyChainIntermediary:
+        cards = [
+          if (_proximityKind.isNotEmpty) ...[
+            // Said first, because none of it is evidence of where this meat
+            // came from.
+            const Text(NearbyFarmsCopy.notTheSource,
+                style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black)),
+            NearbyFarmsSection(
+              isHog: _proximityKind == 'hog CAFO',
+              isLoading: _proximityLoading,
+              lookupFinished: _proximityFinished,
+              result: _proximity,
+              permitLines: _swinePermits?.cardLines ?? const [],
+              onOpenUrl: _openUrl,
             ),
           ],
-        ),
-      ),
-    );
+          // Informational only — no status, count, index or penalty change.
+          if (_showsNcHogLagoonCard) const NcHogLagoonCard(),
+        ];
+      case FATCategory.feed:
+        cards = [
+          // This notice is what marks Feed "Conflicting evidence".
+          if (result.speciesClaimMisuseNote != null)
+            _speciesClaimMisuseWarning(),
+          if (_pastureFeedSplit.hasFindings) _pastureFeedCard(),
+          // "Grass-fed" is true of nearly all cattle; this card separates it
+          // from grass-finished.
+          GrassFedResultCard.maybeFrom(result, text),
+          // Pasture and regenerative claims are read as part of Feed.
+          PastureResultCard.maybeFrom(result, text),
+          RegenerativeResultCard.maybeFrom(result, text),
+        ];
+      case FATCategory.animalWelfare:
+        cards = [
+          CertificationResultCard.maybeFrom(result, text),
+          _shopKindCard(),
+        ];
+      case FATCategory.medicine:
+        cards = [_betaAgonistRow()];
+      case FATCategory.qualityPalatability:
+        cards = [
+          GroundBeefContextCard.maybeFrom(result, text, GroundBeefPart.quality),
+          MechanicalTenderizationCard.maybeFrom(result, text),
+          // Ingredient / additive / processing / product-identity evidence
+          // cards (label_evidence.dart). Display only — no status or count
+          // change.
+          LabelEvidenceSection(
+              scannedText: text, productType: ProductType.meat),
+        ];
+      default:
+        cards = const [];
+    }
+    return cards.whereType<Widget>().toList();
   }
 
   /// Secondary detail line inside a category row — same look as the seafood
@@ -2587,50 +2403,6 @@ class _ResultsScreenState extends State<ResultsScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  /// The type of evidence behind a claim. One neutral color for all five
-  /// types: they are kinds of evidence, not ranks.
-  Widget _evidenceBadge(EvidenceType evidence, String? note) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.85),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 1),
-                child: Icon(_evidenceIcon(evidence),
-                    size: 14, color: Colors.black),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(evidence.label,
-                    style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black)),
-              ),
-            ],
-          ),
-        ),
-        if (note != null) ...[
-          const SizedBox(height: 4),
-          Text(note,
-              style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black)),
-        ],
-      ],
     );
   }
 
@@ -2771,7 +2543,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
       '${result.disclosureTally.headline} — ${DisclosureWording.ratingDisclaimer}',
       '',
     ];
-    for (final cat in FATCategory.values) {
+    for (final cat in FATCategory.displayOrder) {
       final r = result.categories[cat] ?? FATCategoryResult.missing;
       var line = '${cat.displayName}: ${result.disclosureStatusFor(cat).label}';
       final evidence = r.evidenceTypeFor(cat);

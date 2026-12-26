@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fat_app/interpreter/disclosure_status.dart';
 import 'package:fat_app/interpreter/establishment_wording.dart';
-import 'package:fat_app/interpreter/evidence_type.dart';
 import 'package:fat_app/interpreter/label_interpreter.dart';
 import 'package:fat_app/interpreter/pasture_feed_split.dart';
 import 'package:fat_app/interpreter/shopkind_criteria.dart';
@@ -14,6 +13,7 @@ import 'package:fat_app/screens/how_fat_works_screen.dart';
 import 'package:fat_app/screens/results_screen.dart';
 import 'package:fat_app/screens/scan_screen.dart';
 import 'package:fat_app/screens/shopkind_screen.dart';
+import 'package:fat_app/widgets/result_header_widgets.dart';
 
 /// Every piece of text on screen, joined — for "this wording never appears".
 String _allText(WidgetTester tester) => tester
@@ -61,7 +61,7 @@ void main() {
     expect(tester.widget<Switch>(toggle).value, isTrue);
   });
 
-  testWidgets('Results: meter card shows N of M examined and the disclaimer',
+  testWidgets('Results: summary card shows both counts and the disclaimer',
       (tester) async {
     final r = _result(
         'Chicken Breast\nHumanely Raised\nPasture Raised\nP-7091\n'
@@ -69,14 +69,15 @@ void main() {
         est: 'P-7091');
     await _pumpResults(tester, r);
 
-    expect(find.text('Disclosure meter'), findsOneWidget);
     final headline = find.byKey(const Key('disclosureHeadline'));
-    expect(tester.widget<Text>(headline).data, r.disclosureTally.headline);
-    expect(r.disclosureTally.headline, endsWith(' examined'));
-    expect(find.text('categories fully disclosed, of those FAT could examine'),
-        findsOneWidget);
+    expect(tester.widget<Text>(headline).data,
+        r.disclosureTally.summaryHeadline());
+    expect(r.disclosureTally.summaryHeadline(),
+        endsWith(' of 16 categories disclosed'));
+    // Always with the count over only what was examined.
+    expect(find.text(r.disclosureTally.examinedLine), findsOneWidget);
 
-    // The disclaimer sits directly under the count.
+    // The disclaimer sits under the count.
     final disclaimer = find.byKey(const Key('disclosureDisclaimer'));
     expect(tester.widget<Text>(disclaimer).data,
         'Disclosure completeness — not a quality, safety or welfare rating.');
@@ -91,13 +92,12 @@ void main() {
     }
 
     final text = _allText(tester);
-    expect(text.contains('of 16'), isFalse);
     // Photo not marked as the whole label: nothing is "not disclosed".
     expect(text.contains('Not visible in submitted image'), isTrue);
     expect(text.contains(' not disclosed.'), isFalse);
   });
 
-  testWidgets('Results: evidence card, scan card, pasture and ShopKind cards',
+  testWidgets('Results: evidence, plant, pasture and ShopKind sit in their categories',
       (tester) async {
     final r = _result(
         'Chicken Breast\nHumanely Raised\nPasture Raised\nP-7091\n'
@@ -105,48 +105,43 @@ void main() {
         est: 'P-7091');
     await _pumpResults(tester, r);
 
-    // Evidence card: the humanely-raised claim, evidence unknown, source Label.
-    final evidence = find.byKey(const Key('card.evidence'));
-    expect(find.descendant(of: evidence, matching: find.text('Evidence supporting a claim')),
-        findsOneWidget);
-    expect(
-        find.descendant(
-            of: evidence, matching: find.text('Supporting evidence unknown')),
-        findsWidgets);
-    expect(
-        find.descendant(
-            of: evidence,
-            matching: find.text(
-                '${FATCategory.animalWelfare.displayName} · Evidence source: Label')),
-        findsOneWidget);
-    expect(find.descendant(of: evidence, matching: find.text(EvidenceType.notARanking)),
-        findsOneWidget);
-    expect(find.text('The five types'), findsOneWidget);
+    Finder within(FATCategory c, Finder f) => find.descendant(
+        of: find.byKey(Key('category.${c.name}')), matching: f);
 
-    // Scan card: EST, its meaning, and the records link with a refresh line.
-    final scan = find.byKey(const Key('card.scanResult'));
-    expect(find.descendant(of: scan, matching: find.text('Scan result')),
+    // The humanely-raised claim: evidence unknown, said to be from the label.
+    expect(
+        within(FATCategory.animalWelfare,
+            find.text('Supporting evidence unknown')),
         findsOneWidget);
-    expect(find.byKey(const Key('estMeaning')), findsOneWidget);
+    expect(within(FATCategory.animalWelfare, find.text('FROM THE LABEL')),
+        findsOneWidget);
+    expect(find.text('The five types of evidence'), findsOneWidget);
+
+    // Processor: what the EST means, and the records link with its date.
+    expect(
+        within(FATCategory.processor, find.byKey(const Key('estMeaning'))),
+        findsOneWidget);
     expect(tester.widget<Text>(find.byKey(const Key('estMeaning'))).data,
         EstablishmentWording.whatTheNumberMeans);
-    expect(find.descendant(of: scan, matching: find.text('Evidence source: Label')),
+    expect(
+        within(FATCategory.processor,
+            find.text(EstablishmentWording.recordsLink)),
         findsOneWidget);
-    expect(find.text(EstablishmentWording.recordsLink), findsWidgets);
-    expect(find.textContaining('Data last refreshed:'), findsWidgets);
+    expect(find.textContaining('Data last refreshed:'), findsOneWidget);
     // No certification is named on this label.
-    expect(find.descendant(of: scan, matching: find.text('CERTIFICATION')),
-        findsOneWidget);
+    expect(find.text('CERTIFICATION NAMED ON THE LABEL'), findsNothing);
 
     // Pasture and feed: environment claim listed, no diet claim.
-    final pasture = find.byKey(const Key('card.pastureFeed'));
+    final pasture =
+        within(FATCategory.feed, find.byKey(const Key('card.pastureFeed')));
     expect(find.descendant(of: pasture, matching: find.text('• Pasture-raised')),
         findsOneWidget);
     expect(find.descendant(of: pasture, matching: find.text(PastureFeedSplit.noneOnLabel)),
         findsOneWidget);
 
     // ShopKind: the link only — no tier is stated for this label.
-    final shop = find.byKey(const Key('card.shopKind'));
+    final shop = within(
+        FATCategory.animalWelfare, find.byKey(const Key('card.shopKind')));
     expect(shop, findsOneWidget);
     expect(find.byKey(const Key('shopKindMatch')), findsNothing);
     expect(find.descendant(of: shop, matching: find.text(ShopKindCriteria.linkLabel)),
@@ -176,11 +171,13 @@ void main() {
     expect(tester.widget<Text>(match).data,
         'The label names Global Animal Partnership — Step 4. For chicken, ASPCA ShopKind lists that under “Best Choice”.');
     expect(find.text(ShopKindCriteria.matchCaveat), findsOneWidget);
-    // The scan card names the certification and its step.
-    final scan = find.byKey(const Key('card.scanResult'));
-    expect(find.descendant(of: scan, matching: find.text('Global Animal Partnership')),
+    // Animal Welfare names the certification and its step.
+    final facts = find.descendant(
+        of: find.byKey(const Key('category.animalWelfare')),
+        matching: find.byType(CertificationFacts));
+    expect(find.descendant(of: facts, matching: find.text('Global Animal Partnership')),
         findsOneWidget);
-    expect(find.descendant(of: scan, matching: find.text('Step 4')), findsOneWidget);
+    expect(find.descendant(of: facts, matching: find.text('Step 4')), findsOneWidget);
   });
 
   testWidgets('Results: missing EST wording depends on the whole-label flag',

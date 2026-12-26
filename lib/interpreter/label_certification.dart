@@ -7,6 +7,8 @@
 //
 // Mirrors iOS LabelCertification.swift; identical strings.
 
+import '../models/fat_models.dart';
+
 /// Where a fact on the scan-result card came from.
 enum EvidenceSource {
   label('Label'),
@@ -77,6 +79,22 @@ class LabelCertification {
   }
 
   EvidenceSource get source => EvidenceSource.label;
+
+  /// The category whose card shows this certification.
+  FATCategory get category {
+    switch (program) {
+      case CertificationProgram.animalWelfareApproved:
+      case CertificationProgram.certifiedHumane:
+      case CertificationProgram.globalAnimalPartnership:
+      case CertificationProgram.americanHumaneCertified:
+        return FATCategory.animalWelfare;
+      case CertificationProgram.americanGrassfed:
+        return FATCategory.feed;
+      case CertificationProgram.regenerativeOrganicCertified:
+      case CertificationProgram.usdaOrganic:
+        return FATCategory.organic;
+    }
+  }
 
   /// "Global Animal Partnership — Step 4"
   String get display => tier == null ? name : '$name — $tier';

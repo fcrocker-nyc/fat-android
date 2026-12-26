@@ -1,4 +1,5 @@
 // Label Interpreter — Dart port of LabelInterpreter.swift (v1.1)
+import 'hormone_rules.dart';
 import '../models/fat_models.dart';
 import '../data/brand_resolver.dart';
 import 'est_number_guard.dart';
@@ -461,10 +462,6 @@ class LabelInterpreter {
 
     // 2. Known packer-owned operators
     const operators = <String, _OperatorInfo>{
-      'five rivers cattle': _OperatorInfo('Five Rivers Cattle Feeding',
-          'Packer-owned captive feedlot. Five Rivers is a wholly owned subsidiary of Cargill Meat Solutions.'),
-      'five rivers': _OperatorInfo('Five Rivers Cattle Feeding (Cargill)',
-          'Packer-owned captive feedlot. Five Rivers is a wholly owned subsidiary of Cargill Meat Solutions.'),
       'cargill cattle': _OperatorInfo('Cargill Cattle Feeding',
           'Packer-owned captive feedyard operated by Cargill.'),
       'excel beef': _OperatorInfo('Excel Beef (Cargill)',
@@ -531,6 +528,18 @@ class LabelInterpreter {
           captivityStatus: CaptivityStatus.independent,
         );
       }
+    }
+
+    // Five Rivers is a named feeder whose current owner is unconfirmed, so no
+    // owner is stated and it is not called packer-owned. Mirrors iOS.
+    if (text.contains('five rivers')) {
+      return FATCategoryResult(
+        status: DisclosureStatus.known,
+        value: 'Five Rivers Cattle Feeding',
+        credibility: npdesPermit != null ? ClaimCredibility.usdaApproved : ClaimCredibility.labelClaimOnly,
+        credibilityNote: 'Named cattle feeding operation. The label does not say who owns it.${npdesNote != null ? ' $npdesNote' : ''}',
+        captivityStatus: CaptivityStatus.undisclosed,
+      );
     }
 
     // 4. Generic feedlot/intermediary disclosure
@@ -1087,6 +1096,21 @@ class LabelInterpreter {
               : fsisLabelApprovalNote,
         );
       }
+    }
+    // Other common wordings: "No Hormones Added", "Raised without added
+    // hormones", "No antibiotics or hormones". Quoted as printed.
+    final claim = HormoneRules.noHormoneClaim(text);
+    if (claim != null) {
+      final pvp = hasUSDAProcessVerified(text);
+      return FATCategoryResult(
+        status: DisclosureStatus.known,
+        value: claim.replaceAllMapped(
+            RegExp(r'[a-z]+'), (m) => _capitalize(m.group(0)!)),
+        credibility: pvp
+            ? ClaimCredibility.usdaApproved
+            : ClaimCredibility.producerAffidavit,
+        credibilityNote: pvp ? pvpBackedClaimNote : fsisLabelApprovalNote,
+      );
     }
     for (final k in ['federal regulations prohibit', 'no hormones used in accordance']) {
       if (text.contains(k)) {

@@ -311,7 +311,7 @@ class SeafoodScoringExplanationScreen extends StatelessWidget {
               _categoryRow(12, 'Medicine / Antibiotics / Chemicals',
                   appScored: true),
               _categoryRow(13, 'Hormones', appScored: true),
-              _categoryRow(14, 'Quality & Handling', appScored: true),
+              _categoryRow(14, 'Quality, Handling & Additives', appScored: true),
               _categoryRow(15, 'Organic / Certification', appScored: true),
               _categoryRow(16, 'Supply-Chain Intermediaries', appScored: true),
             ],

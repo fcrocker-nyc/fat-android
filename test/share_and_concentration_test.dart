@@ -33,7 +33,7 @@ void main() {
           labelSpecies: 'Beef', brandCompany: 'Tyson Foods, Inc.')!;
       expect(s.ownerId, 'tyson_beef');
       expect(s.marketLine,
-          'US beef processing: the top 4 firms handle about 80% of production. HHI ≈ 2,000 — moderately concentrated.');
+          'US beef processing: the top 4 firms handle about 80% of production. HHI ≈ 2,000 — highly concentrated.');
       expect(s.companyLine,
           'Tyson Fresh Meats (Beef): about 23% of US beef processing.');
       expect(s.foreignLine, isNull);
@@ -81,7 +81,7 @@ void main() {
           labelSpecies: 'Turkey', scannedText: 'butterball whole turkey')!;
       expect(t.ownerId, 'butterball');
       expect(t.marketLine, contains('top 3 firms handle about 50%'));
-      expect(t.marketLine, contains('unconcentrated'));
+      expect(t.marketLine, contains('moderately concentrated'));
       final c = MarketConcentrationSummary.resolve(
           labelSpecies: 'Chicken', brandCompany: 'Tyson Foods, Inc.')!;
       expect(c.ownerId, 'tyson_chicken');

@@ -379,7 +379,7 @@ class ScoringExplanationScreen extends StatelessWidget {
               _categoryRow(11, 'Animal Welfare', appScored: true),
               _categoryRow(12, 'Medicine / Antibiotics', appScored: true),
               _categoryRow(13, 'Hormones', appScored: true),
-              _categoryRow(14, 'Quality / Palatability', appScored: true),
+              _categoryRow(14, 'Quality, Ingredients & Additives', appScored: true),
               _categoryRow(15, 'Organic (USDA)', appScored: true),
               _categoryRow(16, 'Supply-Chain Intermediaries', appScored: true),
             ],

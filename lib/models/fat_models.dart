@@ -158,6 +158,29 @@ enum FATCategory {
   organic,                  // 15
   supplyChainIntermediary;  // 16
 
+  /// Order and numbering of the category cards: what the product is, who is
+  /// behind it, then the animal and how it was raised. Animal welfare,
+  /// medicine and hormones stay together: the shortcut on the results screen
+  /// jumps to the first of them. Must list all 16.
+  static const List<FATCategory> displayOrder = [
+    usdaFsisRequiredLanguage,
+    species,
+    countryOrigin,
+    brand,
+    processor,
+    who,
+    farmRanch,
+    supplyChainIntermediary,
+    breed,
+    ageAtSlaughter,
+    feed,
+    animalWelfare,
+    medicine,
+    hormones,
+    organic,
+    qualityPalatability,
+  ];
+
   String get displayName {
     switch (this) {
       case usdaFsisRequiredLanguage: return 'USDA Required Language';
@@ -173,7 +196,7 @@ enum FATCategory {
       case animalWelfare:            return 'Animal Welfare';
       case medicine:                 return 'Medicine / Antibiotics';
       case hormones:                 return 'Hormones';
-      case qualityPalatability:      return 'Quality / Palatability';
+      case qualityPalatability:      return 'Quality, Ingredients & Additives';
       case organic:                  return 'Organic (USDA)';
       case supplyChainIntermediary:  return 'Supply-Chain Intermediaries';
     }
@@ -246,6 +269,31 @@ enum SeafoodCategory {
   organic,                      // 15 Organic / Certification
   supplyChainIntermediary;      // 16
 
+  /// Same order as [FATCategory.displayOrder], using the seafood counterpart
+  /// of each category. Must list all 16.
+  static const List<SeafoodCategory> displayOrder = [
+    regulatoryRequiredLanguage,
+    speciesIdentity,
+    countryOrigin,
+    brand,
+    processor,
+    who,
+    farmVesselFishery,
+    supplyChainIntermediary,
+    strainVariety,
+    ageAtHarvest,
+    productionMethodFeed,
+    animalWelfare,
+    medicineAntibioticsChemicals,
+    hormones,
+    organic,
+    qualityHandling,
+  ];
+
+  /// The meat category at the same place in the order.
+  FATCategory get meatEquivalent =>
+      FATCategory.displayOrder[displayOrder.indexOf(this)];
+
   String get displayName {
     switch (this) {
       case regulatoryRequiredLanguage:   return 'Regulatory Required Language';
@@ -261,7 +309,7 @@ enum SeafoodCategory {
       case animalWelfare:                return 'Fish Welfare';
       case medicineAntibioticsChemicals: return 'Medicine / Antibiotics / Chemicals';
       case hormones:                     return 'Hormones';
-      case qualityHandling:              return 'Quality & Handling';
+      case qualityHandling:              return 'Quality, Handling & Additives';
       case organic:                      return 'Organic / Certification';
       case supplyChainIntermediary:      return 'Supply-Chain Intermediaries';
     }

@@ -75,8 +75,8 @@ class DisclosureWording {
       'When it is off, anything FAT cannot find is reported as “Not visible in submitted image”, '
       'not as missing from the package.';
 
-  /// Line under the headline count on every meter.
-  static const String headlineCaption =
+  /// Line under the headline count on the share card.
+  static const String shareCaption =
       'categories fully disclosed, of those FAT could examine';
 
   /// Generic line for a not-applicable category with no structural note.
@@ -101,6 +101,25 @@ class DisclosureTally {
   /// "9 of 12 examined". Never counts categories that were not examined or
   /// are not applicable.
   String get headline => '$fullyDisclosed of $examined examined';
+
+  int get _total => counts.values.fold(0, (a, b) => a + b);
+
+  /// "10 of 16 categories disclosed": the summary that opens a result. Always
+  /// shown with [examinedLine], so a category the photo did not show is not
+  /// read as one the label leaves out.
+  ///
+  /// For a food with meat as one ingredient, most raising categories do not
+  /// apply, so the opening count leaves them out.
+  String summaryHeadline({bool preparedFood = false}) {
+    if (!preparedFood) return '$fullyDisclosed of $_total categories disclosed';
+    final applicable = _total - count(DisclosureDisplayStatus.notApplicable);
+    return '$fullyDisclosed of the $applicable categories that apply are disclosed';
+  }
+
+  /// The second line of the summary: the same count over the categories that
+  /// apply and that the photos let FAT examine.
+  String get examinedLine =>
+      '$headline, counting only the categories that apply and that FAT could examine in the photos.';
 
   /// Screen-reader sentence for the meter.
   String get accessibilitySummary {

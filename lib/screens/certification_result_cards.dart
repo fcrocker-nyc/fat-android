@@ -2708,7 +2708,7 @@ class PoultryChillCard extends StatelessWidget {
     if (positive) {
       blocks.add(const _ChillBlock(
         'Water-chilled',
-        'The retained-water number means the bird was chilled in a water bath with an added wash chemical. Chlorine is the weakest of these washes — sometimes no better than plain water — and the chemicals can make lab tests understate contamination.',
+        'The retained-water number points to chilling in cold water, which the bird partly absorbed. It is not proof that a wash chemical was added.',
         _CertColors.fatBlue, _CertColors.systemGray6));
     } else if (zeroRetained) {
       blocks.add(const _ChillBlock(
@@ -2725,16 +2725,16 @@ class PoultryChillCard extends StatelessWidget {
     if (airChilled && positive) {
       blocks.add(const _ChillBlock(
         "These two claims don't match",
-        'This label shows both "air-chilled" and a retained-water percentage. A percentage means water immersion, so the two can\'t both describe the same bird.',
+        'This label shows both "air-chilled" and a retained-water percentage. A percentage points to water chilling, so the two don\'t fit together.',
         _CertColors.danger, _CertColors.fatRedTint));
     }
     blocks.add(const _ChillBlock(
       'Safe to eat',
-      "EFSA, FAO/WHO, and a New Zealand review all put these chemicals far below safety limits; USDA and the EU find no harm from eating the chicken. FAT's concern is disclosure, not danger.",
+      "EFSA, FAO/WHO, and a New Zealand review all put the wash chemicals used on chicken far below safety limits; USDA and the EU find no harm from eating the chicken. FAT's concern is disclosure, not danger.",
       _CertColors.successGreen, _CertColors.successGreenSoft));
     blocks.add(const _ChillBlock(
       'Not an OSHA violation',
-      "There's no OSHA limit for these sprays to break — worker exposure is a gap in the rules, not a citation. The processing plant's own safety record is shown separately.",
+      "There's no OSHA limit for antimicrobial sprays to break — worker exposure is a gap in the rules, not a citation. The processing plant's own safety record is shown separately.",
       _CertColors.fatDarkBlue, _CertColors.systemGray6));
 
     return PoultryChillCard._(blocks);
@@ -2814,9 +2814,25 @@ class PoultryChillCard extends StatelessWidget {
 // Source: "Lean Beef in America" — FAT/Honest Cattle research briefing v.4
 // (Aug 27, 2026), Sections 1, 6, 7, 9.
 
+/// The card is split over the categories its facts belong to.
+enum GroundBeefPart {
+  /// Country / Origin: the origin claim, import share.
+  origin("What This Label Can't Tell You"),
+
+  /// Processor: a blend of many animals, "pink slime".
+  blend('What Goes Into Ground Beef'),
+
+  /// Quality: primal name, hamburger, grind.
+  quality('What the Name on This Ground Beef Means');
+
+  final String title;
+  const GroundBeefPart(this.title);
+}
+
 class GroundBeefContextCard extends StatelessWidget {
+  final GroundBeefPart part;
   final List<_ChillBlock> _blocks;
-  const GroundBeefContextCard._(this._blocks);
+  const GroundBeefContextCard._(this.part, this._blocks);
 
   static const List<String> _groundBeefKeywords = [
     'ground beef', 'hamburger', 'beef patty', 'beef patties',
@@ -2833,85 +2849,89 @@ class GroundBeefContextCard extends StatelessWidget {
     return RegExp(r'\b\d{2,3}\s*%\s*lean\b').hasMatch(t);
   }
 
-  static GroundBeefContextCard? maybeFrom(FATResult result, String scannedText) {
+  static GroundBeefContextCard? maybeFrom(
+      FATResult result, String scannedText, GroundBeefPart part) {
     if (!isGroundBeef(result, scannedText)) return null;
 
-    final hasOriginClaim =
-        result.categories[FATCategory.countryOrigin]?.status ==
-            DisclosureStatus.known;
-
     final blocks = <_ChillBlock>[];
-    if (hasOriginClaim) {
-      blocks.add(const _ChillBlock(
-        '"Product of USA" means more than it used to',
-        'Since January 1, 2026, this claim is legally reserved for products where every contributing animal — including any trim blended in — was born, raised, slaughtered, and processed entirely in the U.S. A ground-beef package can no longer carry it if any imported trim is blended in, so this label\'s claim is a stronger signal than it would have been before 2026.',
-        _CertColors.successGreen, _CertColors.successGreenSoft));
-    } else {
-      blocks.add(const _ChillBlock(
-        "No origin claim — here's what that does and doesn't mean",
-        'Most ground beef now carries no "Product of USA" claim at all. Under the 2026 rule, that silence means one of exactly two things: the packer has fully domestic product but skipped the optional paperwork, or the packer blended in imported trim and is legally barred from making the claim. Nothing on the package — or in federal law — tells a shopper which. Mandatory country-of-origin labeling for beef was repealed in 2015 and remains voluntary.',
-        _CertColors.fatOrange, _CertColors.fatOrangeTint));
+    switch (part) {
+      case GroundBeefPart.origin:
+        final hasOriginClaim =
+            result.categories[FATCategory.countryOrigin]?.status ==
+                DisclosureStatus.known;
+
+        if (hasOriginClaim) {
+          blocks.add(const _ChillBlock(
+            '"Product of USA" means more than it used to',
+            'Since January 1, 2026, this claim is legally reserved for products where every contributing animal — including any trim blended in — was born, raised, slaughtered, and processed entirely in the U.S. A ground-beef package can no longer carry it if any imported trim is blended in, so this label\'s claim is a stronger signal than it would have been before 2026.',
+            _CertColors.successGreen, _CertColors.successGreenSoft));
+        } else {
+          blocks.add(const _ChillBlock(
+            "No origin claim — here's what that does and doesn't mean",
+            'Most ground beef now carries no "Product of USA" claim at all. Under the 2026 rule, that silence means one of exactly two things: the packer has fully domestic product but skipped the optional paperwork, or the packer blended in imported trim and is legally barred from making the claim. Nothing on the package — or in federal law — tells a shopper which. Mandatory country-of-origin labeling for beef was repealed in 2015 and remains voluntary.',
+            _CertColors.fatOrange, _CertColors.fatOrangeTint));
+        }
+
+        // National import-exposure context — a NATIONAL, aggregate figure, never a
+        // claim about the scanned package. Refresh quarterly (see roadmap Phase 4).
+        blocks.add(const _ChillBlock(
+          'National context, not this package',
+          '≈38.7% of all U.S. ground-beef trim was imported in 2025 — up from a ~25% average over the prior two decades (Oklahoma State University Extension). This is a national figure, refreshed quarterly — not a claim about this specific package.',
+          _CertColors.fatDarkBlue, _CertColors.systemGray6));
+      case GroundBeefPart.blend:
+        blocks.add(const _ChillBlock(
+          'Ground beef is a blend, not one animal',
+          'Retail ground beef is almost always fed-cattle trim (about 50% lean) cut with much leaner trim (90%+ lean) from cull cows — domestic, and increasingly imported from Australia, New Zealand, Brazil, Uruguay, or Argentina. No public record links a specific package to a specific animal or farm; the establishment shown above is the most specific fact that can actually be confirmed. And some imported trim enters through trading houses whose domestic resale to grinders leaves no public record at all — the one point in the chain where the paper trail goes dark for structural rather than elective reasons.',
+          _CertColors.fatBlue, _CertColors.systemGray6));
+
+        blocks.add(const _ChillBlock(
+          'It can legally contain up to 15% LFTB',
+          'Lean Finely Textured Beef ("pink slime") — beef fat and connective tissue processed to remove pathogens — was reclassified by USDA in 2018 as ground beef itself, not a separate additive. A package can be labeled "100% beef" while containing up to 15% LFTB, with no separate disclosure required. There is no way to tell from a label whether it\'s present.',
+          _CertColors.fatAmber, _CertColors.fatAmberTint));
+      case GroundBeefPart.quality:
+        // GFW Appendix A blocks — named primal, hamburger added-fat, grind spec.
+        final t = scannedText.toLowerCase();
+        const primalTerms = [
+          'ground chuck', 'ground sirloin', 'ground round', 'ground brisket',
+        ];
+        final primal = primalTerms.cast<String?>().firstWhere(
+            (p) => t.contains(p!), orElse: () => null);
+        if (primal != null) {
+          final display = primal.split(' ').map((w) =>
+              w[0].toUpperCase() + w.substring(1)).join(' ');
+          blocks.add(_ChillBlock(
+            '"$display" names the source, not the leanness',
+            'The USDA rule behind a primal name is real and enforceable: both the lean and the fat must come only from that primal. What the rule does NOT require is any particular lean-to-fat ratio — no fat-percentage requirement attaches to the name, only the general 30%-fat cap on all ground beef. Market convention puts ground chuck near 80–85% lean and ground sirloin leaner, but that is convention, not regulation. In FAT\'s national survey of 724 direct-market producers, named-primal grinds commanded premiums of 6–66% over plain ground from the same animal — and only two of twelve sellers stated a lean percentage alongside the name.',
+            _CertColors.fatAmber, _CertColors.fatAmberTint));
+        }
+
+        if (t.contains('hamburger')) {
+          blocks.add(const _ChillBlock(
+            '"Hamburger" may contain added fat',
+            'Under USDA rules, "ground beef" may not contain added fat — the fat present must come in with the meat. "Hamburger" may have beef fat added. Both cap at 30% fat. The word choice on the label is a real, regulated distinction most shoppers never hear about.',
+            _CertColors.fatBlue, _CertColors.systemGray6));
+        }
+
+        const grindTerms = [
+          'coarse ground', 'coarsely ground', 'coarse grind', 'chili grind',
+          'double ground', 'single grind', 'steakhouse grind', 'medium grind',
+          'fine grind',
+        ];
+        var grindSpec = grindTerms.cast<String?>().firstWhere(
+            (g) => t.contains(g!), orElse: () => null);
+        grindSpec ??= RegExp(r'\b\d\s*/\s*\d{1,2}\s*(?:"|inch|in\.)\s*(?:grind|plate)')
+            .firstMatch(t)?.group(0);
+        if (grindSpec != null) {
+          final display = grindSpec.split(' ').map((w) =>
+              w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)).join(' ');
+          blocks.add(_ChillBlock(
+            'Grind disclosed: $display — a rare transparency',
+            'Grind texture (the grinder-plate size and single vs. double grind) changes how ground beef binds, renders, and eats — yet it is not a required label element, appears in no USDA reporting, and only 2 of 724 surveyed producers mention it at all. This label is one of the few that does.',
+            _CertColors.successGreen, _CertColors.successGreenSoft));
+        }
     }
-
-    blocks.add(const _ChillBlock(
-      'Ground beef is a blend, not one animal',
-      'Retail ground beef is almost always fed-cattle trim (about 50% lean) cut with much leaner trim (90%+ lean) from cull cows — domestic, and increasingly imported from Australia, New Zealand, Brazil, Uruguay, or Argentina. No public record links a specific package to a specific animal or farm; the establishment shown above is the most specific fact that can actually be confirmed. And some imported trim enters through trading houses whose domestic resale to grinders leaves no public record at all — the one point in the chain where the paper trail goes dark for structural rather than elective reasons.',
-      _CertColors.fatBlue, _CertColors.systemGray6));
-
-    // GFW Appendix A blocks — named primal, hamburger added-fat, grind spec.
-    final t = scannedText.toLowerCase();
-    const primalTerms = [
-      'ground chuck', 'ground sirloin', 'ground round', 'ground brisket',
-    ];
-    final primal = primalTerms.cast<String?>().firstWhere(
-        (p) => t.contains(p!), orElse: () => null);
-    if (primal != null) {
-      final display = primal.split(' ').map((w) =>
-          w[0].toUpperCase() + w.substring(1)).join(' ');
-      blocks.add(_ChillBlock(
-        '"$display" names the source, not the leanness',
-        'The USDA rule behind a primal name is real and enforceable: both the lean and the fat must come only from that primal. What the rule does NOT require is any particular lean-to-fat ratio — no fat-percentage requirement attaches to the name, only the general 30%-fat cap on all ground beef. Market convention puts ground chuck near 80–85% lean and ground sirloin leaner, but that is convention, not regulation. In FAT\'s national survey of 724 direct-market producers, named-primal grinds commanded premiums of 6–66% over plain ground from the same animal — and only two of twelve sellers stated a lean percentage alongside the name.',
-        _CertColors.fatAmber, _CertColors.fatAmberTint));
-    }
-
-    if (t.contains('hamburger')) {
-      blocks.add(const _ChillBlock(
-        '"Hamburger" may contain added fat',
-        'Under USDA rules, "ground beef" may not contain added fat — the fat present must come in with the meat. "Hamburger" may have beef fat added. Both cap at 30% fat. The word choice on the label is a real, regulated distinction most shoppers never hear about.',
-        _CertColors.fatBlue, _CertColors.systemGray6));
-    }
-
-    const grindTerms = [
-      'coarse ground', 'coarsely ground', 'coarse grind', 'chili grind',
-      'double ground', 'single grind', 'steakhouse grind', 'medium grind',
-      'fine grind',
-    ];
-    var grindSpec = grindTerms.cast<String?>().firstWhere(
-        (g) => t.contains(g!), orElse: () => null);
-    grindSpec ??= RegExp(r'\b\d\s*/\s*\d{1,2}\s*(?:"|inch|in\.)\s*(?:grind|plate)')
-        .firstMatch(t)?.group(0);
-    if (grindSpec != null) {
-      final display = grindSpec.split(' ').map((w) =>
-          w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)).join(' ');
-      blocks.add(_ChillBlock(
-        'Grind disclosed: $display — a rare transparency',
-        'Grind texture (the grinder-plate size and single vs. double grind) changes how ground beef binds, renders, and eats — yet it is not a required label element, appears in no USDA reporting, and only 2 of 724 surveyed producers mention it at all. This label is one of the few that does.',
-        _CertColors.successGreen, _CertColors.successGreenSoft));
-    }
-
-    blocks.add(const _ChillBlock(
-      'It can legally contain up to 15% LFTB',
-      'Lean Finely Textured Beef ("pink slime") — beef fat and connective tissue processed to remove pathogens — was reclassified by USDA in 2018 as ground beef itself, not a separate additive. A package can be labeled "100% beef" while containing up to 15% LFTB, with no separate disclosure required. There is no way to tell from a label whether it\'s present.',
-      _CertColors.fatAmber, _CertColors.fatAmberTint));
-
-    // National import-exposure context — a NATIONAL, aggregate figure, never a
-    // claim about the scanned package. Refresh quarterly (see roadmap Phase 4).
-    blocks.add(const _ChillBlock(
-      'National context, not this package',
-      '≈38.7% of all U.S. ground-beef trim was imported in 2025 — up from a ~25% average over the prior two decades (Oklahoma State University Extension). This is a national figure, refreshed quarterly — not a claim about this specific package.',
-      _CertColors.fatDarkBlue, _CertColors.systemGray6));
-
-    return GroundBeefContextCard._(blocks);
+    if (blocks.isEmpty) return null;
+    return GroundBeefContextCard._(part, blocks);
   }
 
   @override
@@ -2928,12 +2948,13 @@ class GroundBeefContextCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: Row(children: const [
-              Icon(Icons.help_outline, size: 18, color: _CertColors.fatBlue),
-              SizedBox(width: 8),
+            child: Row(children: [
+              const Icon(Icons.help_outline,
+                  size: 18, color: _CertColors.fatBlue),
+              const SizedBox(width: 8),
               Expanded(
-                child: Text("What This Label Can't Tell You",
-                    style: TextStyle(
+                child: Text(part.title,
+                    style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
                         color: _CertColors.fatDarkBlue)),
