@@ -331,17 +331,17 @@ void main() {
 
   test('Glance-card baseline: FDA for most seafood, USDA only for catfish, AMS for the counter', () {
     expect(SeafoodDetailLines.baselineLine(_scanFixture(12).result),
-        'Meets FDA labeling requirements — as is required of all seafood sold in the United States.');
+        'FDA labeling rules apply, as they do to most seafood sold in the United States. A photo cannot confirm that they were met.');
     expect(SeafoodDetailLines.baselineLine(_scanFixture(1).result),
-        'Meets FDA labeling requirements — as is required of all seafood sold in the United States.');
+        'FDA labeling rules apply, as they do to most seafood sold in the United States. A photo cannot confirm that they were met.');
     expect(SeafoodDetailLines.baselineLine(_scanFixture(11).result),
-        'Meets USDA minimums — as is required of federally inspected catfish.');
+        'USDA labeling rules apply, as they do to all catfish sold in the United States. A photo cannot confirm that they were met.');
     final counter = FATResult(
       scannedText: '${SeafoodDetailLines.serviceCaseHeader}\nSalmon · Farm-raised · Product of Chile',
       categories: const {},
       productType: ProductType.seafood,
     );
     expect(SeafoodDetailLines.baselineLine(counter),
-        'Meets USDA retail placard requirements — as is required of loose seafood.');
+        'USDA retail placard rules apply, as they do to loose seafood. A photo cannot confirm that they were met.');
   });
 }

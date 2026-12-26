@@ -53,8 +53,44 @@ void main() {
     test('absence claim is distinct from a disclosure', () {
       final f = finding('addedWater', 'WHOLE CHICKEN. NO ADDED WATER. ALL NATURAL');
       expect(f?.isAbsenceClaim, true);
-      expect(f!.title.startsWith('Label says none'), true);
+      expect(f!.title, 'Label says: no added water');
       expect(finding('addedWater', 'WHOLE CHICKEN. ALL NATURAL'), isNull);
+    });
+
+    test('a quote stops at a footnote mark', () {
+      final f = finding('retainedWater',
+          'FRESH CHICKEN BREAST\nNO Retained Water **Federal regulations prohibit the use of hormones in poultry KEEP REFRIGERATED');
+      expect(f?.labelQuote, 'NO Retained Water');
+      expect(f?.title, 'Label says: no retained water');
+    });
+
+    test('a retained-water quote stops at the line break', () {
+      expect(
+          finding('retainedWater',
+                  'WHOLE CHICKEN\nNo Retained Water\nNo Artificial Ingredients\nNo Added Hormones')
+              ?.labelQuote,
+          'No Retained Water');
+      expect(
+          finding('retainedWater',
+                  'WHOLE CHICKEN\nContains up to 6% retained water\nNET WT 4 LB')
+              ?.labelQuote,
+          'Contains up to 6% retained water');
+    });
+
+    // The 0 in "10%" or "5.0%" is not a claim of 0%.
+    test('a retained-water percentage is read whole', () {
+      const cases = {
+        '0%': true, '0 %': true, '0.0%': true, //
+        '10%': false, '20%': false, '10 %': false,
+        '0.5%': false, '5.0%': false, '.5%': false,
+      };
+      cases.forEach((percent, isAbsence) {
+        expect(
+            finding('retainedWater', 'WHOLE CHICKEN\n$percent retained water')
+                ?.isAbsenceClaim,
+            isAbsence,
+            reason: percent);
+      });
     });
 
     test('uncured bacon cure findings', () {

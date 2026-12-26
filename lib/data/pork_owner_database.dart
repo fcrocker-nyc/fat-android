@@ -101,6 +101,21 @@ String _capitalized(String input) {
 
 // ── HHI ─────────────────────────────────────────────────────────────────────
 
+/// The levels the U.S. Department of Justice uses since the 2023 Merger
+/// Guidelines: 1,000 to 1,800 is moderately concentrated, above 1,800 is highly
+/// concentrated. Source: justice.gov/atr/herfindahl-hirschman-index
+class HHIScale {
+  HHIScale._();
+
+  static const double moderate = 1000;
+  static const double high = 1800;
+
+  static String classification(double hhi) {
+    if (hhi > high) return 'Highly Concentrated';
+    return hhi >= moderate ? 'Moderately Concentrated' : 'Unconcentrated';
+  }
+}
+
 class PorkMarketHHI {
   static const double estimatedFull = 1620;
 
@@ -108,11 +123,7 @@ class PorkMarketHHI {
       .where((o) => o.isTop3)
       .fold(0.0, (sum, o) => sum + o.hhiContribution);
 
-  static String classification(double hhi) {
-    if (hhi < 1500) return 'Unconcentrated';
-    if (hhi < 2500) return 'Moderately Concentrated';
-    return 'Highly Concentrated';
-  }
+  static String classification(double hhi) => HHIScale.classification(hhi);
 }
 
 // ── Database ────────────────────────────────────────────────────────────────

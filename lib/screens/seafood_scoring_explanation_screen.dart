@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../interpreter/disclosure_status.dart';
+import '../widgets/disclosure_share_card.dart';
 
 /// Single source of truth for the in-app explanation of the FAT Score (seafood).
 /// Verbatim port of iOS FATSeafoodScoringExplanationView.
@@ -311,7 +313,7 @@ class SeafoodScoringExplanationScreen extends StatelessWidget {
               _categoryRow(12, 'Medicine / Antibiotics / Chemicals',
                   appScored: true),
               _categoryRow(13, 'Hormones', appScored: true),
-              _categoryRow(14, 'Quality & Handling', appScored: true),
+              _categoryRow(14, 'Quality, Handling & Additives', appScored: true),
               _categoryRow(15, 'Organic / Certification', appScored: true),
               _categoryRow(16, 'Supply-Chain Intermediaries', appScored: true),
             ],
@@ -333,30 +335,24 @@ class SeafoodScoringExplanationScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('The Color System'),
+        _sectionHeader('The Six Statuses'),
         const SizedBox(height: 10),
         const Text(
-          'The same three colors used for meat. Same color, same meaning — across every category and every product type.',
+          'The same six statuses used for meat, with the same meanings.',
           style: TextStyle(fontSize: 14, color: _muted, height: 1.35),
         ),
+        for (final status in DisclosureDisplayStatus.values) ...[
+          const SizedBox(height: 10),
+          _colorRow(
+              color: DisclosureShareCard.statusColor(status),
+              label: status.label,
+              detail: status.explanation),
+        ],
         const SizedBox(height: 10),
-        _colorRow(
-            color: _green,
-            label: 'Green',
-            detail:
-                'Fully disclosed and independently verified by an accredited third-party certifier (e.g. MSC, ASC, or BAP certification with a documented audit).'),
-        const SizedBox(height: 10),
-        _colorRow(
-            color: _amber,
-            label: 'Amber',
-            detail:
-                'Partially disclosed, or government-reviewed but not independently audited — including a USDA Process Verified Program, the USDA catfish inspection mark, or a country of origin that meets U.S. labeling rules but names no farm or vessel.'),
-        const SizedBox(height: 10),
-        _colorRow(
-            color: _red,
-            label: 'Red',
-            detail:
-                'Not disclosed on this label. No fishery, no vessel, no farm, no processor, no certification — recorded as a gap, not a violation.'),
+        const Text(
+          'Who backs a claim, such as a third-party audit, a USDA program or the producer’s own statement, is reported separately as the type of evidence. It does not change the status.',
+          style: TextStyle(fontSize: 13, color: _muted, height: 1.35),
+        ),
       ],
     );
   }

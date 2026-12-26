@@ -1,5 +1,6 @@
 import 'dart:convert';
 import '../interpreter/prepared_food.dart';
+import '../widgets/ask_the_brand_card.dart';
 import '../widgets/label_image_viewer.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -18,16 +19,22 @@ import '../widgets/establishment_cards.dart';
 import '../widgets/share_card_renderer.dart';
 import '../interpreter/seafood_detail_lines.dart';
 import '../interpreter/meter_card_text.dart';
+import '../interpreter/disclosure_status.dart';
+import '../interpreter/evidence_type.dart';
+import '../interpreter/ask_the_brand.dart';
+import '../interpreter/category_meaning.dart';
+import '../interpreter/ingredient_meats.dart';
+import '../interpreter/required_info.dart';
+import '../interpreter/result_name.dart';
+import '../data/brand_resolver.dart';
+import '../widgets/brand_resolution_card.dart';
+import '../widgets/result_header_widgets.dart';
+import 'how_fat_works_screen.dart';
 
 /// Seafood scan result screen — Flutter port of iOS SeafoodResultsView.
 ///
-/// NOTE ON MODEL LIMITS: the shared FATResult model in this app exposes only
-/// the meat surface (`categories: Map<FATCategory, FATCategoryResult>`). It has
-/// NO seafoodCategories, productType, productionMethod, or isSiluriformes
-/// fields. This screen therefore renders the seafood layout (header, blue
-/// product-type banner, 3-tier disclosure summary, category section, actions)
-/// using result.categories, and surfaces a note in the banner that production
-/// method / siluriformes data is unavailable from the current model.
+/// Same order as the meat screen: names, summary, every category with all FAT
+/// knows about it, then what belongs to none.
 class SeafoodResultsScreen extends StatefulWidget {
   final FATResult result;
   /// Photographed label panels for this session (shown as a top carousel).
@@ -42,9 +49,9 @@ class SeafoodResultsScreen extends StatefulWidget {
 class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
   bool _didSave = false;
   bool _saving = false;
-  // OSHA worker-safety penalty against the Processor (Cat 7) disclosure score —
-  // relevant to catfish/Siluriformes, the only seafood with an OSHA-linkable
-  // FSIS establishment. Set true after a high-confidence match with violations.
+  // OSHA worker-safety violations on record for the plant — relevant to
+  // catfish/Siluriformes, the only seafood with an OSHA-linkable USDA number.
+  // Set true after a high-confidence match. Display only.
   bool _oshaViolation = false;
   // EPA (ECHO) environmental enforcement, matched to the resolved plant.
   EpaOutcome _epa = EpaOutcome.clean;
@@ -111,6 +118,21 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
     if (mounted) setState(() => _epa = o);
   }
 
+  Widget _plantStatusRow(IconData icon, Color color, String text) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Icon(icon, size: 16, color: color)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(text,
+                style: const TextStyle(
+                    fontSize: 13.5, fontWeight: FontWeight.w600)),
+          ),
+        ]),
+      );
+
   Widget _epaRow() {
     final (IconData icon, Color color, String text) = switch (_epa) {
       EpaOutcome.sharedOnFile => (
@@ -129,20 +151,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
           'No EPA (ECHO) environmental violations in the last 3 years (12 quarters)'
         ),
     };
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-            padding: const EdgeInsets.only(top: 1),
-            child: Icon(icon, size: 16, color: color)),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(text,
-              style:
-                  const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-        ),
-      ]),
-    );
+    return _plantStatusRow(icon, color, text);
   }
 
   /// Shared catfish number: the neutral candidate list + EPA line.
@@ -151,7 +160,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('USDA Inspection Record',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
         const SizedBox(height: 10),
         Container(
           width: double.infinity,
@@ -197,11 +206,8 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
 
   // ── Palette ────────────────────────────────────────────────────────────
   static const _disclosureGreen = Color(0xFF34A853);
-  static const _fatAmber = FATTheme.fatAmber;
-  static const _fatRed = FATTheme.fatRed;
   static const _fatGreen = FATTheme.primaryGreen;
   static const _orange = FATTheme.fatOrange;
-  static const _seafoodUsdaBlue = Color(0xFF3380CC); // usdaApproved (seafood)
 
   static const _months = [
     'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -211,62 +217,118 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
   String _formattedDate(DateTime d) =>
       '${_months[d.month - 1]} ${d.day}, ${d.year}';
 
-  // Seafood uses only 3 credibility tiers (verified, usdaApproved,
-  // labelClaimOnly). producerAffidavit maps to orange if it ever appears.
-  Color _credColor(ClaimCredibility c) {
-    switch (c) {
-      case ClaimCredibility.verified:
-        return _disclosureGreen;
-      case ClaimCredibility.usdaApproved:
-        return _seafoodUsdaBlue;
-      case ClaimCredibility.producerAffidavit:
-        return _orange;
-      case ClaimCredibility.labelClaimOnly:
-        return _fatRed;
-    }
-  }
-
+  /// Icon for the kind of evidence behind a claim. One neutral color is used
+  /// for every kind: they are types of evidence, not ranks.
   IconData _credIcon(ClaimCredibility c) {
     switch (c) {
       case ClaimCredibility.verified:
-        return Icons.verified_user;
+        return Icons.workspace_premium_outlined;
       case ClaimCredibility.usdaApproved:
-        return Icons.verified;
+        return Icons.fact_check_outlined;
       case ClaimCredibility.producerAffidavit:
-        return Icons.description_outlined;
+        return Icons.help_outline;
       case ClaimCredibility.labelClaimOnly:
-        return Icons.info_outline;
+        return Icons.chat_bubble_outline;
     }
+  }
+
+  IconData _evidenceIcon(EvidenceType t) {
+    switch (t) {
+      case EvidenceType.independentCertification:
+        return Icons.workspace_premium_outlined;
+      case EvidenceType.usdaProcessVerified:
+        return Icons.fact_check_outlined;
+      case EvidenceType.fsisLabelApproval:
+        return Icons.description_outlined;
+      case EvidenceType.producerStatement:
+        return Icons.chat_bubble_outline;
+      case EvidenceType.unknown:
+        return Icons.help_outline;
+    }
+  }
+
+  /// The evidence wording shown for a seafood category: the evidence type
+  /// when one applies, else the seafood tier name (e.g. USDA / FDA program).
+  ({String label, IconData icon})? _evidenceFor(
+      SeafoodCategory category, FATCategoryResult? r) {
+    final cred = r?.credibility;
+    if (r == null || cred == null) return null;
+    final type = r.seafoodEvidenceTypeFor(category);
+    return type != null
+        ? (label: type.label, icon: _evidenceIcon(type))
+        : (label: cred.seafoodDisplayName, icon: _credIcon(cred));
+  }
+
+  final Map<SeafoodCategory, GlobalKey> _categoryKeys = {
+    for (final c in SeafoodCategory.values) c: GlobalKey(),
+  };
+  final GlobalKey _foldedKey = GlobalKey();
+  bool _showFolded = false;
+
+  void _scrollTo(GlobalKey key) {
+    final ctx = key.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(ctx,
+          duration: const Duration(milliseconds: 400), alignment: 0.0);
+    }
+  }
+
+  void _showProcessor() => _scrollTo(_categoryKeys[SeafoodCategory.processor]!);
+
+  void _showFishCare() {
+    final folded = _foldedCategories;
+    for (final c in const [
+      SeafoodCategory.animalWelfare,
+      SeafoodCategory.medicineAntibioticsChemicals,
+      SeafoodCategory.hormones,
+    ]) {
+      if (!folded.contains(c)) {
+        _scrollTo(_categoryKeys[c]!);
+        return;
+      }
+    }
+    setState(() => _showFolded = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollTo(_foldedKey));
   }
 
   @override
   Widget build(BuildContext context) {
+    final resolution = BrandResolver.instance.resolve(result.scannedText);
+    final requiredInfo = RequiredInfoNotice.check(result);
     return Scaffold(
       backgroundColor: Colors.white,
+      appBar: resultAppBar(),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: _withSpacing(18, [
-              _header(),
-              if (_panelPaths.isNotEmpty) _imageCarousel(),
-              _productTypeBanner(),
-              if (result.isPreparedFood) _preparedFoodBanner(),
+              if (requiredInfo != null && requiredInfo.isWarning)
+                RequiredInfoNoticeView(
+                    notice: requiredInfo, showDetails: _showProcessor),
+              ResultNameHeader(
+                brand: AskTheBrand.brandName(result,
+                    resolvedBrand: resolution?.matchedBrand),
+                product: ResultName.product(result.scannedText),
+                date: _formattedDate(result.scannedAt),
+                isRevised: result.isRevised,
+              ),
+              if (result.isPreparedFood)
+                const PreparedFoodTopNotice(
+                    title: IngredientMeats.seafoodNoticeTitle,
+                    text: IngredientMeats.seafoodNotice),
               _atAGlanceCard(),
-              _disclosureSummary(),
-              if (_sharedPlants.isNotEmpty)
-                _sharedSection()
-              else if (_processor != null)
-                _fsisRecordSection(),
-              _categorySection(),
-              // Additive / water / glaze / identity evidence cards
-              // (label_evidence.dart). Display only — no status or count change.
-              LabelEvidenceSection(
-                  scannedText: widget.result.scannedText,
-                  productType: ProductType.seafood),
-              if (_envWatch.isNotEmpty)
-                EnvironmentalWatchCard(matters: _envWatch),
+              if (requiredInfo != null && !requiredInfo.isWarning)
+                RequiredInfoNoticeView(
+                    notice: requiredInfo, showDetails: _showProcessor),
+              AnimalCareShortcut(
+                title: 'Jump to fish welfare, medicine and hormones',
+                onTap: _showFishCare,
+              ),
+              _categorySection(resolution),
+              if (_panelPaths.isNotEmpty) _imageCarousel(),
+              ...[AskTheBrandCard.maybeFrom(result)].whereType<Widget>(),
               _actions(context),
             ]),
           ),
@@ -284,7 +346,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
     return out;
   }
 
-  // ── B1. Header ─────────────────────────────────────────────────────────
+  // ── USDA record ───────────────────────────────────────────────────────
   /// FSIS public record for catfish/Siluriformes plants (USDA-inspected seafood).
   /// Mirrors the meat Results enforcement block.
   Widget _fsisRecordSection() {
@@ -323,7 +385,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('USDA Inspection Record',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
         const SizedBox(height: 10),
         Container(
           width: double.infinity,
@@ -357,6 +419,11 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
               else
                 ...rows,
               _epaRow(),
+              if (_oshaViolation)
+                _plantStatusRow(
+                    Icons.warning_amber_rounded,
+                    const Color(0xFFEA580C),
+                    'OSHA worker-safety violations on record'),
             ],
           ),
         ),
@@ -383,20 +450,6 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _header() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Evaluation Results',
-            style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 6),
-        Text(_formattedDate(result.scannedAt),
-            style: const TextStyle(
-                fontSize: 16, fontWeight: FontWeight.w600, color: Colors.black)),
-      ],
     );
   }
 
@@ -483,24 +536,28 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
   }
 
   // ── At-a-glance card ──────────────────────────────────────────────────
-  // Mirrors the meat results screen: FSIS/FDA baseline, a single-color
-  // 16-segment disclosure meter, the disclosed count, what the label is silent
-  // on, and how claims are backed. Reports counts, not a grade.
+  // Mirrors the meat results screen: the disclosed count, a single-color
+  // meter, the USDA/FDA baseline, a legend, what the label is silent on, and
+  // how claims are backed. Reports counts, not a grade.
 
-  int get _seafoodTotal =>
-      SeafoodCategory.values.where((c) => c.isAppSupported).length;
+  List<SeafoodCategory> get _appCategories => SeafoodCategory.displayOrder
+      .where((c) => c.isAppSupported)
+      .toList();
 
-  List<SeafoodCategory> get _silentSeafood => SeafoodCategory.values
+  /// Prepared foods only: the categories that do not apply.
+  List<SeafoodCategory> get _foldedCategories => !result.isPreparedFood
+      ? const []
+      : _appCategories
+          .where((c) =>
+              result.seafoodDisclosureStatusFor(c) ==
+              DisclosureDisplayStatus.notApplicable)
+          .toList();
+
+  List<SeafoodCategory> get _silentSeafood => _appCategories
       .where((c) =>
-          c.isAppSupported &&
           (result.seafoodCategories[c]?.status ?? DisclosureStatus.missing) ==
               DisclosureStatus.missing)
       .toList();
-
-  // OSHA is keyed by the number's digits — not attributable when the number
-  // is shared. EPA is matched to the resolved plant only.
-  bool get _hasEnforcement =>
-      (_sharedPlants.isEmpty && _oshaViolation) || _epa == EpaOutcome.violation;
 
   String _seafoodGlanceLabel(SeafoodCategory c) {
     switch (c) {
@@ -532,38 +589,17 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
     return s;
   }
 
-  // Sourcing-claim pill: names the claims and their seafood tier
-  // (MeterCardText). Same tier → color/icon mapping as the meat pill, read
-  // from the strongest tier among the claims the pill names.
-  ({String line, IconData icon, Color color}) get _seafoodVerification {
-    final line = MeterCardText.seafoodClaimPillText(
-        result.seafoodCategories, result.scannedText);
-    switch (MeterCardText.seafoodStrongestClaimTier(
-        result.seafoodCategories, result.scannedText)) {
-      case ClaimCredibility.verified:
-        return (line: line, icon: Icons.verified, color: _disclosureGreen);
-      case ClaimCredibility.usdaApproved:
-        return (line: line, icon: Icons.verified_user, color: _fatAmber);
-      default:
-        return (line: line, icon: Icons.info_outline, color: Colors.black54);
-    }
-  }
-
   Widget _atAGlanceCard() {
-    // A prepared product counts against the categories that apply to it, the
-    // same "of N applicable" reading the meat meter uses.
-    final notApplicable = result.isPreparedFood
-        ? SeafoodCategory.values
-            .where((c) =>
-                c.isAppSupported &&
-                result.seafoodCategories[c]?.status == DisclosureStatus.notRequired)
-            .length
-        : 0;
-    final total = _seafoodTotal - notApplicable;
-    final disclosed = result.knownCount;
-    final partial = result.partialCount;
     final silent = _silentSeafood;
-    final v = _seafoodVerification;
+    // Applicable AND examined: a category that does not apply, or that the
+    // photo did not show (unless the shopper said the photos show the whole
+    // label), is not counted. Same tally as the share card.
+    final tally = result.seafoodDisclosureTally;
+    final total = tally.examined;
+    final disclosed = tally.fullyDisclosed;
+    final segments = total < 1 ? 1 : total;
+    final pillLine = MeterCardText.seafoodClaimPillText(
+        result.seafoodCategories, result.scannedText);
 
     return Container(
       width: double.infinity,
@@ -576,6 +612,50 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(tally.summaryHeadline(preparedFood: result.isPreparedFood),
+              key: const Key('disclosureHeadline'),
+              style: const TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.black,
+                  height: 1.1)),
+          const SizedBox(height: 8),
+          Text(tally.examinedLine,
+              key: const Key('disclosureExaminedLine'),
+              style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black.withValues(alpha: 0.75))),
+          const SizedBox(height: 12),
+          Semantics(
+            label:
+                '$disclosed of $total examined categories fully disclosed. ${DisclosureWording.ratingDisclaimer}',
+            child: Row(
+            children: List.generate(segments, (i) {
+              return Expanded(
+                child: Container(
+                  height: 12,
+                  margin: EdgeInsets.only(right: i == segments - 1 ? 0 : 3),
+                  decoration: BoxDecoration(
+                    color: i < disclosed
+                        ? _disclosureGreen
+                        : Colors.black.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              );
+            }),
+          ),
+          ),
+          const SizedBox(height: 10),
+          // Rule 1 — with the count.
+          const Text(DisclosureWording.ratingDisclaimer,
+              key: Key('disclosureDisclaimer'),
+              style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black)),
+          const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -590,51 +670,36 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            children: List.generate(total, (i) {
-              return Expanded(
-                child: Container(
-                  height: 12,
-                  margin: EdgeInsets.only(right: i == total - 1 ? 0 : 3),
-                  decoration: BoxDecoration(
-                    color: i < disclosed
-                        ? _disclosureGreen
-                        : Colors.black.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
+          // Legend: the statuses this label has.
+          for (final status in DisclosureDisplayStatus.values)
+            if (tally.count(status) > 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 7),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 20,
+                      child: Icon(disclosureStatusIcon(status),
+                          size: 16, color: Colors.black),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(status.label,
+                          style: const TextStyle(
+                              fontSize: 14.5, fontWeight: FontWeight.w600)),
+                    ),
+                    const SizedBox(width: 8),
+                    Text('${tally.count(status)}',
+                        style: const TextStyle(
+                            fontSize: 14.5, fontWeight: FontWeight.w600)),
+                  ],
                 ),
-              );
-            }),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text('$disclosed',
-                  style: const TextStyle(
-                      fontSize: 46,
-                      fontWeight: FontWeight.w900,
-                      color: _disclosureGreen,
-                      height: 1.0)),
-              const SizedBox(width: 8),
-              Text(
-                  notApplicable > 0
-                      ? 'of $total applicable categories disclosed'
-                      : 'of $total categories disclosed',
-                  style:
-                      const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            ],
-          ),
-          if (partial > 0) ...[
-            const SizedBox(height: 4),
-            Text('$partial more partially disclosed',
-                style: const TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w600, color: _fatAmber)),
-          ],
+              ),
           if (silent.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text('Silent on: ${_seafoodSilentSummary(silent)}',
+            Text(
+                '${result.absentText}: ${_seafoodSilentSummary(silent)}',
                 style: TextStyle(
                     fontSize: 13.5, color: Colors.black.withValues(alpha: 0.7))),
           ],
@@ -642,166 +707,80 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: v.color.withValues(alpha: 0.14),
+              color: Colors.black.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(999),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(v.icon, size: 13, color: v.color),
+                Icon(Icons.info_outline,
+                    size: 13, color: Colors.black.withValues(alpha: 0.7)),
                 const SizedBox(width: 6),
                 Flexible(
-                  child: Text(v.line,
+                  child: Text(pillLine,
                       style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
-                          color: v.color)),
+                          color: Colors.black.withValues(alpha: 0.7))),
                 ),
               ],
             ),
-          ),
-          if (_hasEnforcement) ...[
-            const SizedBox(height: 10),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.gavel, size: 14, color: Color(0xFFB45309)),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    'Processor has federal enforcement violations on record — see the processor section below.',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFFB45309)),
-                  ),
-                ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 10),
-          Text('A count of what the label discloses — not a rating of the food.',
-              style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black.withValues(alpha: 0.55))),
-        ],
-      ),
-    );
-  }
-
-  // ── B4. Disclosure Summary (3 credibility tiers) ───────────────────────
-  Widget _disclosureSummary() {
-    final tierCounts = <ClaimCredibility, int>{};
-    for (final r in result.seafoodCategories.values) {
-      final c = r.credibility;
-      if (c == null) continue;
-      tierCounts[c] = (tierCounts[c] ?? 0) + 1;
-    }
-    final hasDisclosed = result.knownCount + result.partialCount > 0;
-    final notRequiredCount = result.seafoodCategories.values
-        .where((r) => r.status == DisclosureStatus.notRequired)
-        .length;
-
-    // Seafood surfaces only 3 tiers.
-    const seafoodTiers = [
-      ClaimCredibility.verified,
-      ClaimCredibility.usdaApproved,
-      ClaimCredibility.labelClaimOnly,
-    ];
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: _fatGreen,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _fatGreen),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('What This Label Discloses',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 10),
-          _dotRow(_disclosureGreen, 'Disclosed', result.knownCount),
-          const SizedBox(height: 10),
-          _dotRow(_fatAmber, 'Partially disclosed', result.partialCount),
-          const SizedBox(height: 10),
-          _dotRow(_fatRed, 'Not disclosed', result.missingCount),
-          if (notRequiredCount > 0) ...[
-            const SizedBox(height: 10),
-            _dotRow(Colors.blue, 'Not required', notRequiredCount),
-          ],
-          if (hasDisclosed) ...[
-            const SizedBox(height: 12),
-            Container(height: 1, color: Colors.black.withValues(alpha: 0.12)),
-            const SizedBox(height: 12),
-            const Text('Claim Credibility',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 10),
-            for (final tier in seafoodTiers)
-              if ((tierCounts[tier] ?? 0) > 0) ...[
-                _credRow(tier, tierCounts[tier]!),
-                const SizedBox(height: 8),
-              ],
-          ],
-          const SizedBox(height: 4),
-          const Text(
-            'This summary reflects what the label discloses and how claims are backed. It is not a rating, endorsement, or certification.',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
         ],
       ),
     );
   }
 
-  Widget _dotRow(Color color, String label, int count) {
-    return Row(
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 10),
-        Text(label,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const Spacer(),
-        Text('$count',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-      ],
-    );
-  }
-
-  Widget _credRow(ClaimCredibility tier, int count) {
-    final color = _credColor(tier);
-    return Row(
-      children: [
-        Icon(_credIcon(tier), size: 14, color: color),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(tier.seafoodDisplayName,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-        ),
-        Text('$count',
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-      ],
-    );
-  }
-
-  // ── B6. Category Section ───────────────────────────────────────────────
-  Widget _categorySection() {
-    final appCats =
-        SeafoodCategory.values.where((c) => c.isAppSupported).toList();
+  // ── "What We Checked": the sixteen categories ──────────────────────────
+  Widget _categorySection(BrandResolution? resolution) {
+    final folded = _foldedCategories;
+    final order = _appCategories;
     final websiteCats =
         SeafoodCategory.values.where((c) => !c.isAppSupported).toList();
+    Widget card(SeafoodCategory c) =>
+        _categoryCard(c, order.indexOf(c) + 1, resolution);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Transparency Categories',
+        const Text('What We Checked',
             style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 14),
-        ..._withSpacing(14, appCats.map(_categoryCard).toList()),
+        InkWell(
+          key: const Key('howFatWorksLink'),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const HowFATWorksScreen()),
+          ),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.help_outline, size: 16, color: Colors.blue),
+                SizedBox(width: 5),
+                Text('How FAT works',
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.blue)),
+              ],
+            ),
+          ),
+        ),
+        ..._withSpacing(14, [
+          for (final c in order)
+            if (!folded.contains(c))
+              KeyedSubtree(key: _categoryKeys[c], child: card(c)),
+          if (folded.isNotEmpty)
+            KeyedSubtree(
+              key: _foldedKey,
+              child: FoldedCategories(
+                title: IngredientMeats.foldedLine(folded.length, others: false),
+                isExpanded: _showFolded,
+                onToggle: () => setState(() => _showFolded = !_showFolded),
+                cards: () => [for (final c in folded) card(c)],
+              ),
+            ),
+        ]),
         if (websiteCats.isNotEmpty) ...[
           const SizedBox(height: 8),
           const Text('Website Only',
@@ -853,69 +832,79 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
     );
   }
 
-  Widget _categoryCard(SeafoodCategory category) {
+  /// One numbered category: what the label says, then all FAT adds to it.
+  Widget _categoryCard(
+      SeafoodCategory category, int number, BrandResolution? resolution) {
     final value = result.seafoodCategories[category];
-    final status = value?.status ?? DisclosureStatus.missing;
-
-    String statusText;
-    switch (status) {
-      case DisclosureStatus.known:
-        statusText = value?.value ?? 'Disclosed.';
-        break;
-      case DisclosureStatus.partial:
-        statusText = value?.value ?? 'Partially disclosed.';
-        break;
-      case DisclosureStatus.missing:
-        statusText = '${category.displayName} not disclosed.';
-        break;
-      case DisclosureStatus.notRequired:
-        statusText = value?.value ?? 'Not required by federal law.';
-        break;
-    }
-
-    final isRegulatory = category == SeafoodCategory.regulatoryRequiredLanguage;
-    Color subtitleColor;
-    if (status == DisclosureStatus.notRequired) {
-      subtitleColor = Colors.blue;
-    } else if (isRegulatory && status == DisclosureStatus.known) {
-      subtitleColor = _disclosureGreen;
-    } else {
-      subtitleColor = Colors.black;
-    }
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: _fatGreen,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(category.displayName,
-              style:
-                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 6),
-          Text(statusText,
-              style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: subtitleColor)),
-          if (value?.credibility != null) ...[
-            const SizedBox(height: 6),
-            _credibilityBadge(value!.credibility!, value.credibilityNote),
-          ] else if (value?.credibilityNote != null) ...[
-            const SizedBox(height: 4),
-            Text(value!.credibilityNote!,
-                style: const TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w600)),
-          ],
-          for (final line in _detailLines[category] ?? const <SeafoodDetailLine>[])
-            _detailLine(line),
-        ],
-      ),
+    final display = result.seafoodDisclosureStatusFor(category);
+    final evidence = _evidenceFor(category, value);
+    final note = value?.credibilityNote;
+    return CategoryCard(
+      key: Key('category.${category.name}'),
+      number: number,
+      name: category.displayName,
+      status: display,
+      statusColor: null,
+      isOwner: category == SeafoodCategory.who,
+      value: _statusText(value, display),
+      meaning: category.meaning,
+      resultMeaning: CategoryMeaning.seafoodResult(display, category),
+      added: [
+        if (evidence != null)
+          EvidenceBadge(label: evidence.label, icon: evidence.icon, note: note)
+        else if (note != null)
+          CategoryNoteLine(note),
+        for (final line in _detailLines[category] ?? const <SeafoodDetailLine>[])
+          _detailLine(line),
+        ..._addedCards(category, resolution),
+      ],
     );
+  }
+
+  String _statusText(FATCategoryResult? value, DisclosureDisplayStatus display) {
+    switch (value?.status ?? DisclosureStatus.missing) {
+      case DisclosureStatus.known:
+      case DisclosureStatus.partial:
+        return value?.value ?? display.label;
+      case DisclosureStatus.missing:
+        return DisclosureStatusResolver.absentLine(display);
+      case DisclosureStatus.notRequired:
+        return value?.value ?? DisclosureWording.notApplicableLine;
+    }
+  }
+
+  /// Notices and records that belong to one category.
+  List<Widget> _addedCards(
+      SeafoodCategory category, BrandResolution? resolution) {
+    switch (category) {
+      case SeafoodCategory.regulatoryRequiredLanguage:
+        return [_productTypeBanner()];
+      case SeafoodCategory.speciesIdentity:
+        // Explains why some categories read "Not applicable".
+        return [if (result.isPreparedFood) _preparedFoodBanner()];
+      case SeafoodCategory.processor:
+        return [
+          if (_sharedPlants.isNotEmpty)
+            _sharedSection()
+          else if (_processor != null)
+            _fsisRecordSection(),
+        ];
+      case SeafoodCategory.who:
+        return [
+          if (resolution != null) BrandResolutionCard(resolution: resolution),
+          if (_envWatch.isNotEmpty) EnvironmentalWatchCard(matters: _envWatch),
+        ];
+      case SeafoodCategory.qualityHandling:
+        // Additive / water / glaze / identity evidence cards
+        // (label_evidence.dart). Display only — no status or count change.
+        return [
+          LabelEvidenceSection(
+              scannedText: result.scannedText,
+              productType: ProductType.seafood),
+        ];
+      default:
+        return const [];
+    }
   }
 
   Widget _detailLine(SeafoodDetailLine line) {
@@ -961,37 +950,6 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _credibilityBadge(ClaimCredibility cred, String? note) {
-    final color = _credColor(cred);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(_credIcon(cred), size: 13, color: color),
-              const SizedBox(width: 6),
-              Text(cred.seafoodDisplayName,
-                  style: TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.bold, color: color)),
-            ],
-          ),
-        ),
-        if (note != null) ...[
-          const SizedBox(height: 4),
-          Text(note,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-        ],
-      ],
     );
   }
 
@@ -1092,10 +1050,12 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       'Date: ${_formattedDate(result.scannedAt)}',
       '',
     ];
-    for (final cat in SeafoodCategory.values) {
+    for (final cat in SeafoodCategory.displayOrder) {
       final r = result.seafoodCategories[cat] ?? FATCategoryResult.missing;
-      var line = '${cat.displayName}: ${r.status.name.toUpperCase()}';
-      if (r.credibility != null) line += ' [${r.credibility!.seafoodDisplayName}]';
+      var line =
+          '${cat.displayName}: ${result.seafoodDisclosureStatusFor(cat).label}';
+      final evidence = r.seafoodEvidenceTypeFor(cat);
+      if (evidence != null) line += ' [${evidence.shortLabel}]';
       if (!cat.isAppSupported) line += ' (website only)';
       lines.add(line);
       for (final d in _detailLines[cat] ?? const <SeafoodDetailLine>[]) {
@@ -1135,7 +1095,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       context,
       result,
       shareText:
-          'FAT Seafood Evaluation — discloses ${result.knownCount} of $_seafoodTotal transparency categories. farmanimaltransparency.com',
+          'FAT Seafood Evaluation — ${result.seafoodDisclosureTally.headline}. ${DisclosureWording.ratingDisclaimer} farmanimaltransparency.com',
     );
     if (shared) return;
 

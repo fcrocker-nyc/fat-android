@@ -127,11 +127,11 @@ extension _GrassFedCredibilityLabel on _GrassFedCredibility {
   String get displayLabel {
     switch (this) {
       case _GrassFedCredibility.thirdPartyAudited:
-        return 'Third-Party Audited';
+        return 'Independent certification';
       case _GrassFedCredibility.usdaProcessVerified:
         return 'USDA Process Verified';
       case _GrassFedCredibility.fsisApproved:
-        return 'USDA Label Approved (Affidavit Only)';
+        return 'No certifier named — supporting evidence unknown';
       case _GrassFedCredibility.partialClaim:
         return 'Partial Claim';
       case _GrassFedCredibility.weakerThanExpected:
@@ -166,7 +166,7 @@ class _GrassFedKB {
 
   static const alertGrassFedNoCert =
       'This label says "grass-fed" but has no third-party certification. '
-      'Under USDA rules, this claim is backed only by a producer affidavit — no audit.';
+      'FAT does not know what evidence was submitted for it.';
 
   static const alertGrassFinished =
       '"Grass-finished" is the WEAKER claim under USDA rules. '
@@ -200,7 +200,7 @@ class _GrassFedKB {
       'forbs, legumes, hay, haylage, baleage, silage, corn silage (vegetative stage), and '
       'other roughage. Animals cannot be fed grain or grain by-products, must have continuous '
       'access to pasture during the growing season, and cannot be confined to a feedlot. '
-      'However, USDA approval is based on a producer affidavit — most farms are never audited.';
+      'A label that names no certifier does not say what evidence was submitted for the claim.';
 
   static const explainGrassFinishedFSIS =
       'USDA treats "grass-finished" as a distinct and weaker claim than "grass-fed." '
@@ -581,11 +581,12 @@ class _GrassFedClaimCardState extends State<_GrassFedClaimCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header row: title (+ percentage) and credibility badge.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          // The badge drops below the title when both do not fit on one line.
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Expanded(
-                child: Column(
+              Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(_grassFedTitle(claim),
@@ -601,8 +602,6 @@ class _GrassFedClaimCardState extends State<_GrassFedClaimCard> {
                     ],
                   ],
                 ),
-              ),
-              const SizedBox(width: 8),
               _credibilityBadge(
                 _grassFedBadgeIcon(claim.credibility),
                 claim.credibility.displayLabel,
@@ -1463,7 +1462,7 @@ class _UnverifiedClaimCard extends StatelessWidget {
                                 fontWeight: FontWeight.bold,
                                 color: _CertColors.fatDarkBlue)),
                         const SizedBox(height: 2),
-                        const Text('Unverified marketing claim',
+                        const Text('No certifier named',
                             style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -1531,7 +1530,7 @@ extension _PastureCredibilityLabel on _PastureCredibility {
   String get displayLabel {
     switch (this) {
       case _PastureCredibility.thirdPartyAudited:
-        return 'Third-Party Audited';
+        return 'Independent certification';
       case _PastureCredibility.usdaOrganicNOP:
         return 'USDA Organic (Pasture Rule)';
       case _PastureCredibility.usdaProcessVerified:
@@ -1539,7 +1538,7 @@ extension _PastureCredibilityLabel on _PastureCredibility {
       case _PastureCredibility.fsisLabelApproved:
         return 'USDA Label Approved (Producer Documentation)';
       case _PastureCredibility.fsisAffidavitOnly:
-        return 'USDA Label Approved (Affidavit Only)';
+        return 'No certifier named — supporting evidence unknown';
       case _PastureCredibility.marketingClaimOnly:
         return 'Marketing Claim Only';
     }
@@ -1663,8 +1662,9 @@ class _PastureKB {
       '(FSIS-GD-2024-0006). No independent on-farm audit required.';
 
   static const alertHumanelyRaisedUnverified =
-      'There is no USDA regulatory definition of "humanely raised." Without third-party '
-      'certification (e.g., Certified Humane, Animal Welfare Approved, GAP), the claim is unverified.';
+      'There is no USDA regulatory definition of "humanely raised." No certifier '
+      '(e.g., Certified Humane, Animal Welfare Approved, GAP) is named with the claim, '
+      'and FAT does not know what evidence was submitted for it.';
 
   static const explainNoFSISPastureDefinition =
       'USDA does not define "pasture raised" in regulation. USDA reviews the claim '
@@ -1933,11 +1933,11 @@ String _pastureTitle(_PastureClaimType t) {
     case _PastureClaimType.usdaPVPPasture:
       return 'USDA Process Verified — Pasture / Outdoor Access';
     case _PastureClaimType.fsisFreeRange:
-      return 'Free Range (Affidavit Only)';
+      return 'Free Range (no certifier named)';
     case _PastureClaimType.fsisPastureRaisedAffidavit:
-      return 'Pasture Raised (Affidavit Only)';
+      return 'Pasture Raised (no certifier named)';
     case _PastureClaimType.humanelyRaisedUnverified:
-      return 'Humanely Raised (Unverified)';
+      return 'Humanely Raised (no certifier named)';
     case _PastureClaimType.pastureMarketingOnly:
       return 'Pasture Raised (No Certification)';
   }
@@ -2060,17 +2060,16 @@ class _PastureClaimCardState extends State<_PastureClaimCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          // The badge drops below the title when both do not fit on one line.
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Expanded(
-                child: Text(claim.title ?? _pastureTitle(claim.claimType),
+              Text(claim.title ?? _pastureTitle(claim.claimType),
                     style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: _CertColors.fatDarkBlue)),
-              ),
-              const SizedBox(width: 8),
               _credibilityBadge(
                 _pastureBadgeIcon(claim.credibility),
                 claim.credibility.displayLabel,
@@ -2142,11 +2141,11 @@ extension _RegenCredibilityLabel on _RegenCredibility {
   String get displayLabel {
     switch (this) {
       case _RegenCredibility.thirdPartyAudited:
-        return 'Third-Party Audited';
+        return 'Independent certification';
       case _RegenCredibility.usdaProcessVerified:
         return 'USDA Process Verified';
       case _RegenCredibility.fsisAffidavitOnly:
-        return 'USDA Label Approved (Affidavit Only)';
+        return 'No certifier named — supporting evidence unknown';
       case _RegenCredibility.marketingClaimOnly:
         return 'Marketing Claim Only';
     }
@@ -2195,9 +2194,9 @@ class _RegenKB {
       'No uniform baseline — two PVP operations may have very different practices.';
 
   static const alertFSISAffidavit =
-      '"Raised using Regenerative Agriculture Practices" was approved by USDA '
-      'based on a producer affidavit. There is no USDA regulatory definition of '
-      'regenerative and no independent audit is required.';
+      'The label says "Raised using Regenerative Agriculture Practices" with no certifier named. '
+      'There is no USDA regulatory definition of regenerative, and FAT does not know '
+      'what evidence was submitted for the claim.';
 
   static const alertMarketingOnly =
       'This label uses the word "regenerative" without a certification mark. '
@@ -2516,17 +2515,16 @@ class _RegenClaimCardState extends State<_RegenClaimCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          // The badge drops below the title when both do not fit on one line.
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Expanded(
-                child: Text(_regenTitle(claim.claimType),
+              Text(_regenTitle(claim.claimType),
                     style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: _CertColors.fatDarkBlue)),
-              ),
-              const SizedBox(width: 8),
               _credibilityBadge(
                 _regenBadgeIcon(claim.credibility),
                 claim.credibility.displayLabel,
@@ -2589,9 +2587,11 @@ Widget _credibilityBadge(IconData icon, String label, Color color) {
       children: [
         Icon(icon, size: 10, color: color),
         const SizedBox(width: 4),
-        Text(label,
-            style: TextStyle(
-                fontSize: 10, fontWeight: FontWeight.w500, color: color)),
+        Flexible(
+          child: Text(label,
+              style: TextStyle(
+                  fontSize: 10, fontWeight: FontWeight.w500, color: color)),
+        ),
       ],
     ),
   );
@@ -2663,8 +2663,9 @@ class _ChillBlock {
 }
 
 class PoultryChillCard extends StatelessWidget {
-  final List<_ChillBlock> _blocks;
-  const PoultryChillCard._(this._blocks);
+  /// Section heading to its blocks, in display order.
+  final Map<String, List<_ChillBlock>> _sections;
+  const PoultryChillCard._(this._sections);
 
   static PoultryChillCard? maybeFrom(FATResult result, String scannedText) {
     final t = scannedText
@@ -2680,37 +2681,43 @@ class PoultryChillCard extends StatelessWidget {
 
     final airChilled = t.contains('air chilled');
     final hasRetained = t.contains('retained water');
-    final zeroRetained = t.contains('no retained water') ||
-        t.contains('0% retained water') ||
-        t.contains('0 % retained water') ||
-        t.contains('zero retained water');
 
-    int? pct;
-    bool positive = false;
-    if (hasRetained && !zeroRetained) {
-      for (final p in [
-        r'(\d{1,2})\s*%\s*retained water',
-        r'retained water[^0-9%]{0,20}(\d{1,2})\s*%',
-        r'up to\s*(\d{1,2})\s*%\s*retained water',
-      ]) {
-        final m = RegExp(p).firstMatch(t);
-        if (m != null) {
-          pct = int.tryParse(m.group(1) ?? '');
-          break;
-        }
+    // The whole number is read, so the 0 in "10%" or "5.0%" never counts as
+    // 0%. Mirrors iOS PoultryChillDetector.
+    const number = r'(?<![\d.,])(\d{1,3}(?:\.\d+)?)\s*%';
+    double? percent;
+    for (final p in [
+      '$number\\s*retained water',
+      'retained water[^0-9%.]{0,20}$number',
+    ]) {
+      final m = RegExp(p).firstMatch(t);
+      if (m != null) {
+        percent = double.parse(m.group(1)!);
+        break;
       }
-      positive = (pct == null) || (pct > 0);
     }
+    final zero = hasRetained &&
+        (percent != null
+            ? percent == 0
+            : t.contains('no retained water') ||
+                t.contains('zero retained water'));
+    final positive = hasRetained && !zero;
 
     if (!airChilled && !hasRetained) return null;
+
+    // The method the label points to: a retained-water figure means water
+    // chilling; an air-chilled claim or no retained water, without a figure,
+    // means air chilling.
+    final indicatesAir = !positive && (airChilled || zero);
+    const pointsTo = ' — what this label points to';
 
     final blocks = <_ChillBlock>[];
     if (positive) {
       blocks.add(const _ChillBlock(
         'Water-chilled',
-        'The retained-water number means the bird was chilled in a water bath with an added wash chemical. Chlorine is the weakest of these washes — sometimes no better than plain water — and the chemicals can make lab tests understate contamination.',
+        'The retained-water number points to chilling in cold water, which the bird partly absorbed. It is not proof that a wash chemical was added.',
         _CertColors.fatBlue, _CertColors.systemGray6));
-    } else if (zeroRetained) {
+    } else if (zero) {
       blocks.add(const _ChillBlock(
         'No retained water',
         'The label reports no water added in chilling — consistent with air chilling, and it means the bird was not plumped with water in a chiller bath.',
@@ -2725,19 +2732,36 @@ class PoultryChillCard extends StatelessWidget {
     if (airChilled && positive) {
       blocks.add(const _ChillBlock(
         "These two claims don't match",
-        'This label shows both "air-chilled" and a retained-water percentage. A percentage means water immersion, so the two can\'t both describe the same bird.',
+        'This label shows both "air-chilled" and a retained-water percentage. A percentage points to water chilling, so the two don\'t fit together.',
         _CertColors.danger, _CertColors.fatRedTint));
     }
-    blocks.add(const _ChillBlock(
-      'Safe to eat',
-      "EFSA, FAO/WHO, and a New Zealand review all put these chemicals far below safety limits; USDA and the EU find no harm from eating the chicken. FAT's concern is disclosure, not danger.",
-      _CertColors.successGreen, _CertColors.successGreenSoft));
-    blocks.add(const _ChillBlock(
-      'Not an OSHA violation',
-      "There's no OSHA limit for these sprays to break — worker exposure is a gap in the rules, not a citation. The processing plant's own safety record is shown separately.",
-      _CertColors.fatDarkBlue, _CertColors.systemGray6));
+    final methods = [
+      _ChillBlock(
+        'Air chilling${indicatesAir ? pointsTo : ''}',
+        'Cold air cools the bird, which takes up little or no water. “Air-chilled” is the processor’s own claim; no one audits it.',
+        _CertColors.fatDarkBlue, _CertColors.systemGray6),
+      _ChillBlock(
+        'Water chilling${positive ? pointsTo : ''}',
+        'The bird is cooled in cold water and takes some of it up. The label must state the most it can hold as a retained-water percentage (9 CFR 441.10).',
+        _CertColors.fatDarkBlue, _CertColors.systemGray6),
+    ];
+    // Background for either method; not a verdict on this product.
+    const washes = [
+      _ChillBlock(
+        'Food-safety reviews',
+        "EFSA, FAO/WHO, and a New Zealand review all put the wash chemicals used on chicken far below safety limits; USDA and the EU find no harm from eating the chicken. FAT's concern is disclosure, not danger.",
+        _CertColors.successGreen, _CertColors.successGreenSoft),
+      _ChillBlock(
+        'Not an OSHA violation',
+        "There's no OSHA limit for antimicrobial sprays to break — worker exposure is a gap in the rules, not a citation. The processing plant's own safety record is shown separately.",
+        _CertColors.fatDarkBlue, _CertColors.systemGray6),
+    ];
 
-    return PoultryChillCard._(blocks);
+    return PoultryChillCard._({
+      'What this label says': blocks,
+      'The two chilling methods': methods,
+      'About antimicrobial washes': washes,
+    });
   }
 
   @override
@@ -2766,7 +2790,24 @@ class PoultryChillCard extends StatelessWidget {
               ),
             ]),
           ),
-          ..._blocks.map((b) => Padding(
+          const Text(
+              'After slaughter, a chicken is chilled in cold air or in cold water. Here is what this label says about that, and how the two methods compare.',
+              style: TextStyle(
+                  fontSize: 13.5, color: Colors.black87, height: 1.4)),
+          for (final section in _sections.entries) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: Semantics(
+                header: true,
+                child: Text(section.key.toUpperCase(),
+                    style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.8,
+                        color: Colors.black54)),
+              ),
+            ),
+            ...section.value.map((b) => Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Container(
                   width: double.infinity,
@@ -2792,6 +2833,7 @@ class PoultryChillCard extends StatelessWidget {
                   ),
                 ),
               )),
+          ],
         ],
       ),
     );
@@ -2814,9 +2856,25 @@ class PoultryChillCard extends StatelessWidget {
 // Source: "Lean Beef in America" — FAT/Honest Cattle research briefing v.4
 // (Aug 27, 2026), Sections 1, 6, 7, 9.
 
+/// The card is split over the categories its facts belong to.
+enum GroundBeefPart {
+  /// Country / Origin: the origin claim, import share.
+  origin("What This Label Can't Tell You"),
+
+  /// Processor: a blend of many animals, "pink slime".
+  blend('What Goes Into Ground Beef'),
+
+  /// Quality: primal name, hamburger, grind.
+  quality('What the Name on This Ground Beef Means');
+
+  final String title;
+  const GroundBeefPart(this.title);
+}
+
 class GroundBeefContextCard extends StatelessWidget {
+  final GroundBeefPart part;
   final List<_ChillBlock> _blocks;
-  const GroundBeefContextCard._(this._blocks);
+  const GroundBeefContextCard._(this.part, this._blocks);
 
   static const List<String> _groundBeefKeywords = [
     'ground beef', 'hamburger', 'beef patty', 'beef patties',
@@ -2833,85 +2891,89 @@ class GroundBeefContextCard extends StatelessWidget {
     return RegExp(r'\b\d{2,3}\s*%\s*lean\b').hasMatch(t);
   }
 
-  static GroundBeefContextCard? maybeFrom(FATResult result, String scannedText) {
+  static GroundBeefContextCard? maybeFrom(
+      FATResult result, String scannedText, GroundBeefPart part) {
     if (!isGroundBeef(result, scannedText)) return null;
 
-    final hasOriginClaim =
-        result.categories[FATCategory.countryOrigin]?.status ==
-            DisclosureStatus.known;
-
     final blocks = <_ChillBlock>[];
-    if (hasOriginClaim) {
-      blocks.add(const _ChillBlock(
-        '"Product of USA" means more than it used to',
-        'Since January 1, 2026, this claim is legally reserved for products where every contributing animal — including any trim blended in — was born, raised, slaughtered, and processed entirely in the U.S. A ground-beef package can no longer carry it if any imported trim is blended in, so this label\'s claim is a stronger signal than it would have been before 2026.',
-        _CertColors.successGreen, _CertColors.successGreenSoft));
-    } else {
-      blocks.add(const _ChillBlock(
-        "No origin claim — here's what that does and doesn't mean",
-        'Most ground beef now carries no "Product of USA" claim at all. Under the 2026 rule, that silence means one of exactly two things: the packer has fully domestic product but skipped the optional paperwork, or the packer blended in imported trim and is legally barred from making the claim. Nothing on the package — or in federal law — tells a shopper which. Mandatory country-of-origin labeling for beef was repealed in 2015 and remains voluntary.',
-        _CertColors.fatOrange, _CertColors.fatOrangeTint));
+    switch (part) {
+      case GroundBeefPart.origin:
+        final hasOriginClaim =
+            result.categories[FATCategory.countryOrigin]?.status ==
+                DisclosureStatus.known;
+
+        if (hasOriginClaim) {
+          blocks.add(const _ChillBlock(
+            '"Product of USA" means more than it used to',
+            'Since January 1, 2026, this claim is legally reserved for products where every contributing animal — including any trim blended in — was born, raised, slaughtered, and processed entirely in the U.S. A ground-beef package can no longer carry it if any imported trim is blended in, so this label\'s claim is a stronger signal than it would have been before 2026.',
+            _CertColors.successGreen, _CertColors.successGreenSoft));
+        } else {
+          blocks.add(const _ChillBlock(
+            "No origin claim — here's what that does and doesn't mean",
+            'Most ground beef now carries no "Product of USA" claim at all. Under the 2026 rule, that silence means one of exactly two things: the packer has fully domestic product but skipped the optional paperwork, or the packer blended in imported trim and is legally barred from making the claim. Nothing on the package — or in federal law — tells a shopper which. Mandatory country-of-origin labeling for beef was repealed in 2015 and remains voluntary.',
+            _CertColors.fatOrange, _CertColors.fatOrangeTint));
+        }
+
+        // National import-exposure context — a NATIONAL, aggregate figure, never a
+        // claim about the scanned package. Refresh quarterly (see roadmap Phase 4).
+        blocks.add(const _ChillBlock(
+          'National context, not this package',
+          '≈38.7% of all U.S. ground-beef trim was imported in 2025 — up from a ~25% average over the prior two decades (Oklahoma State University Extension). This is a national figure, refreshed quarterly — not a claim about this specific package.',
+          _CertColors.fatDarkBlue, _CertColors.systemGray6));
+      case GroundBeefPart.blend:
+        blocks.add(const _ChillBlock(
+          'Ground beef is a blend, not one animal',
+          'Retail ground beef is almost always fed-cattle trim (about 50% lean) cut with much leaner trim (90%+ lean) from cull cows — domestic, and increasingly imported from Australia, New Zealand, Brazil, Uruguay, or Argentina. No public record links a specific package to a specific animal or farm; the establishment shown above is the most specific fact that can actually be confirmed. And some imported trim enters through trading houses whose domestic resale to grinders leaves no public record at all — the one point in the chain where the paper trail goes dark for structural rather than elective reasons.',
+          _CertColors.fatBlue, _CertColors.systemGray6));
+
+        blocks.add(const _ChillBlock(
+          'It can legally contain up to 15% LFTB',
+          'Lean Finely Textured Beef ("pink slime") — beef fat and connective tissue processed to remove pathogens — was reclassified by USDA in 2018 as ground beef itself, not a separate additive. A package can be labeled "100% beef" while containing up to 15% LFTB, with no separate disclosure required. There is no way to tell from a label whether it\'s present.',
+          _CertColors.fatAmber, _CertColors.fatAmberTint));
+      case GroundBeefPart.quality:
+        // GFW Appendix A blocks — named primal, hamburger added-fat, grind spec.
+        final t = scannedText.toLowerCase();
+        const primalTerms = [
+          'ground chuck', 'ground sirloin', 'ground round', 'ground brisket',
+        ];
+        final primal = primalTerms.cast<String?>().firstWhere(
+            (p) => t.contains(p!), orElse: () => null);
+        if (primal != null) {
+          final display = primal.split(' ').map((w) =>
+              w[0].toUpperCase() + w.substring(1)).join(' ');
+          blocks.add(_ChillBlock(
+            '"$display" names the source, not the leanness',
+            'The USDA rule behind a primal name is real and enforceable: both the lean and the fat must come only from that primal. What the rule does NOT require is any particular lean-to-fat ratio — no fat-percentage requirement attaches to the name, only the general 30%-fat cap on all ground beef. Market convention puts ground chuck near 80–85% lean and ground sirloin leaner, but that is convention, not regulation. In FAT\'s national survey of 724 direct-market producers, named-primal grinds commanded premiums of 6–66% over plain ground from the same animal — and only two of twelve sellers stated a lean percentage alongside the name.',
+            _CertColors.fatAmber, _CertColors.fatAmberTint));
+        }
+
+        if (t.contains('hamburger')) {
+          blocks.add(const _ChillBlock(
+            '"Hamburger" may contain added fat',
+            'Under USDA rules, "ground beef" may not contain added fat — the fat present must come in with the meat. "Hamburger" may have beef fat added. Both cap at 30% fat. The word choice on the label is a real, regulated distinction most shoppers never hear about.',
+            _CertColors.fatBlue, _CertColors.systemGray6));
+        }
+
+        const grindTerms = [
+          'coarse ground', 'coarsely ground', 'coarse grind', 'chili grind',
+          'double ground', 'single grind', 'steakhouse grind', 'medium grind',
+          'fine grind',
+        ];
+        var grindSpec = grindTerms.cast<String?>().firstWhere(
+            (g) => t.contains(g!), orElse: () => null);
+        grindSpec ??= RegExp(r'\b\d\s*/\s*\d{1,2}\s*(?:"|inch|in\.)\s*(?:grind|plate)')
+            .firstMatch(t)?.group(0);
+        if (grindSpec != null) {
+          final display = grindSpec.split(' ').map((w) =>
+              w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)).join(' ');
+          blocks.add(_ChillBlock(
+            'Grind disclosed: $display — a rare transparency',
+            'Grind texture (the grinder-plate size and single vs. double grind) changes how ground beef binds, renders, and eats — yet it is not a required label element, appears in no USDA reporting, and only 2 of 724 surveyed producers mention it at all. This label is one of the few that does.',
+            _CertColors.successGreen, _CertColors.successGreenSoft));
+        }
     }
-
-    blocks.add(const _ChillBlock(
-      'Ground beef is a blend, not one animal',
-      'Retail ground beef is almost always fed-cattle trim (about 50% lean) cut with much leaner trim (90%+ lean) from cull cows — domestic, and increasingly imported from Australia, New Zealand, Brazil, Uruguay, or Argentina. No public record links a specific package to a specific animal or farm; the establishment shown above is the most specific fact that can actually be confirmed. And some imported trim enters through trading houses whose domestic resale to grinders leaves no public record at all — the one point in the chain where the paper trail goes dark for structural rather than elective reasons.',
-      _CertColors.fatBlue, _CertColors.systemGray6));
-
-    // GFW Appendix A blocks — named primal, hamburger added-fat, grind spec.
-    final t = scannedText.toLowerCase();
-    const primalTerms = [
-      'ground chuck', 'ground sirloin', 'ground round', 'ground brisket',
-    ];
-    final primal = primalTerms.cast<String?>().firstWhere(
-        (p) => t.contains(p!), orElse: () => null);
-    if (primal != null) {
-      final display = primal.split(' ').map((w) =>
-          w[0].toUpperCase() + w.substring(1)).join(' ');
-      blocks.add(_ChillBlock(
-        '"$display" names the source, not the leanness',
-        'The USDA rule behind a primal name is real and enforceable: both the lean and the fat must come only from that primal. What the rule does NOT require is any particular lean-to-fat ratio — no fat-percentage requirement attaches to the name, only the general 30%-fat cap on all ground beef. Market convention puts ground chuck near 80–85% lean and ground sirloin leaner, but that is convention, not regulation. In FAT\'s national survey of 724 direct-market producers, named-primal grinds commanded premiums of 6–66% over plain ground from the same animal — and only two of twelve sellers stated a lean percentage alongside the name.',
-        _CertColors.fatAmber, _CertColors.fatAmberTint));
-    }
-
-    if (t.contains('hamburger')) {
-      blocks.add(const _ChillBlock(
-        '"Hamburger" may contain added fat',
-        'Under USDA rules, "ground beef" may not contain added fat — the fat present must come in with the meat. "Hamburger" may have beef fat added. Both cap at 30% fat. The word choice on the label is a real, regulated distinction most shoppers never hear about.',
-        _CertColors.fatBlue, _CertColors.systemGray6));
-    }
-
-    const grindTerms = [
-      'coarse ground', 'coarsely ground', 'coarse grind', 'chili grind',
-      'double ground', 'single grind', 'steakhouse grind', 'medium grind',
-      'fine grind',
-    ];
-    var grindSpec = grindTerms.cast<String?>().firstWhere(
-        (g) => t.contains(g!), orElse: () => null);
-    grindSpec ??= RegExp(r'\b\d\s*/\s*\d{1,2}\s*(?:"|inch|in\.)\s*(?:grind|plate)')
-        .firstMatch(t)?.group(0);
-    if (grindSpec != null) {
-      final display = grindSpec.split(' ').map((w) =>
-          w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)).join(' ');
-      blocks.add(_ChillBlock(
-        'Grind disclosed: $display — a rare transparency',
-        'Grind texture (the grinder-plate size and single vs. double grind) changes how ground beef binds, renders, and eats — yet it is not a required label element, appears in no USDA reporting, and only 2 of 724 surveyed producers mention it at all. This label is one of the few that does.',
-        _CertColors.successGreen, _CertColors.successGreenSoft));
-    }
-
-    blocks.add(const _ChillBlock(
-      'It can legally contain up to 15% LFTB',
-      'Lean Finely Textured Beef ("pink slime") — beef fat and connective tissue processed to remove pathogens — was reclassified by USDA in 2018 as ground beef itself, not a separate additive. A package can be labeled "100% beef" while containing up to 15% LFTB, with no separate disclosure required. There is no way to tell from a label whether it\'s present.',
-      _CertColors.fatAmber, _CertColors.fatAmberTint));
-
-    // National import-exposure context — a NATIONAL, aggregate figure, never a
-    // claim about the scanned package. Refresh quarterly (see roadmap Phase 4).
-    blocks.add(const _ChillBlock(
-      'National context, not this package',
-      '≈38.7% of all U.S. ground-beef trim was imported in 2025 — up from a ~25% average over the prior two decades (Oklahoma State University Extension). This is a national figure, refreshed quarterly — not a claim about this specific package.',
-      _CertColors.fatDarkBlue, _CertColors.systemGray6));
-
-    return GroundBeefContextCard._(blocks);
+    if (blocks.isEmpty) return null;
+    return GroundBeefContextCard._(part, blocks);
   }
 
   @override
@@ -2928,12 +2990,13 @@ class GroundBeefContextCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: Row(children: const [
-              Icon(Icons.help_outline, size: 18, color: _CertColors.fatBlue),
-              SizedBox(width: 8),
+            child: Row(children: [
+              const Icon(Icons.help_outline,
+                  size: 18, color: _CertColors.fatBlue),
+              const SizedBox(width: 8),
               Expanded(
-                child: Text("What This Label Can't Tell You",
-                    style: TextStyle(
+                child: Text(part.title,
+                    style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
                         color: _CertColors.fatDarkBlue)),

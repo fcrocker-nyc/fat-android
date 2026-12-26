@@ -43,6 +43,10 @@ Future<bool> shareDisclosureCard(
   try {
     final overlay = Overlay.of(context, rootOverlay: true);
     final boundaryKey = GlobalKey();
+    // Load the logo first; the snapshot is taken after only a frame or two.
+    await precacheImage(
+        const AssetImage(DisclosureShareCard.logoAsset), context);
+    if (!context.mounted) return false;
 
     entry = OverlayEntry(
       builder: (_) => Positioned(

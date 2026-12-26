@@ -110,17 +110,20 @@ class SeafoodDetailLines {
   static const String serviceCaseHeader =
       'FAT Service-Case Capture (loose seafood at a counter)';
 
+  static const String baselineCaveat =
+      'A photo cannot confirm that they were met.';
+
   /// Federal-baseline line for the seafood at-a-glance card. Most seafood is
   /// FDA-regulated; only catfish / Siluriformes are FSIS-inspected; loose fish
   /// at a service case is held to the AMS retail placard.
   static String baselineLine(FATResult r) {
     if (r.scannedText.startsWith(serviceCaseHeader)) {
-      return 'Meets USDA retail placard requirements — as is required of loose seafood.';
+      return 'USDA retail placard rules apply, as they do to loose seafood. $baselineCaveat';
     }
     if (r.isSiluriformes) {
-      return 'Meets USDA minimums — as is required of federally inspected catfish.';
+      return 'USDA labeling rules apply, as they do to all catfish sold in the United States. $baselineCaveat';
     }
-    return 'Meets FDA labeling requirements — as is required of all seafood sold in the United States.';
+    return 'FDA labeling rules apply, as they do to most seafood sold in the United States. $baselineCaveat';
   }
 
   static String _norm(String s) =>

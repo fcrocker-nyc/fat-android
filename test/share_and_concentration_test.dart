@@ -7,6 +7,7 @@ import 'package:fat_app/data/market_concentration.dart';
 import 'package:fat_app/data/pork_owner_database.dart';
 import 'package:fat_app/interpreter/label_interpreter.dart';
 import 'package:fat_app/models/fat_models.dart';
+import 'package:fat_app/interpreter/disclosure_status.dart';
 import 'package:fat_app/widgets/disclosure_share_card.dart';
 import 'package:fat_app/widgets/share_card_renderer.dart';
 
@@ -32,7 +33,7 @@ void main() {
           labelSpecies: 'Beef', brandCompany: 'Tyson Foods, Inc.')!;
       expect(s.ownerId, 'tyson_beef');
       expect(s.marketLine,
-          'US beef processing: the top 4 firms handle about 80% of production. HHI ≈ 2,000 — moderately concentrated.');
+          'US beef processing: the top 4 firms handle about 80% of production. HHI ≈ 2,000 — highly concentrated.');
       expect(s.companyLine,
           'Tyson Fresh Meats (Beef): about 23% of US beef processing.');
       expect(s.foreignLine, isNull);
@@ -80,7 +81,7 @@ void main() {
           labelSpecies: 'Turkey', scannedText: 'butterball whole turkey')!;
       expect(t.ownerId, 'butterball');
       expect(t.marketLine, contains('top 3 firms handle about 50%'));
-      expect(t.marketLine, contains('unconcentrated'));
+      expect(t.marketLine, contains('moderately concentrated'));
       final c = MarketConcentrationSummary.resolve(
           labelSpecies: 'Chicken', brandCompany: 'Tyson Foods, Inc.')!;
       expect(c.ownerId, 'tyson_chicken');
@@ -122,7 +123,15 @@ void main() {
         .whereType<Color>()
         .toSet();
     expect(colors, contains(DisclosureShareCard.disclosedGreen));
-    expect(colors, contains(DisclosureShareCard.missingRed));
-    expect(find.text('What This Label Discloses'), findsOneWidget);
+    // Nothing is "not disclosed" here, so no red row (statuses with a zero
+    // count are left out).
+    expect(colors, isNot(contains(DisclosureShareCard.missingRed)));
+    // Categories the photo did not show are gray "Not examined", never red.
+    expect(colors, contains(DisclosureShareCard.notExaminedGray));
+    expect(find.text('Disclosure status'), findsOneWidget);
+    expect(find.text(result.disclosureTally.headline), findsOneWidget);
+    expect(find.text(DisclosureWording.ratingDisclaimer), findsOneWidget);
+    expect(find.text(DisclosureWording.notVisible), findsWidgets);
+    expect(find.textContaining('of 16'), findsNothing);
   });
 }

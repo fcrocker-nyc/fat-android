@@ -127,7 +127,7 @@ class LabelEvidence {
   };
 
   static final RegExp _negationBefore = _re(
-    '(?:\\b(?:no|not|never|non|without|zero)|\\bfree[\\s$dashes]+(?:of|from)|\\b0[\\s]*%)[\\s$dashes]*(?:added[\\s$dashes]+)?(?:artificial[\\s$dashes]+)?(?:or[\\s$dashes]+\\w+[\\s$dashes]+)?\$',
+    '(?:\\b(?:no|not|never|non|without|zero)|\\bfree[\\s$dashes]+(?:of|from)|(?<![0-9.,])0(?:\\.0+)?[\\s]*%)[\\s$dashes]*(?:added[\\s$dashes]+)?(?:artificial[\\s$dashes]+)?(?:or[\\s$dashes]+\\w+[\\s$dashes]+)?\$',
   );
   static final RegExp _negationAfter = _re(
     '^[\\s$dashes]*(?:free\\b|not[\\s$dashes]+added\\b)',
@@ -196,6 +196,10 @@ class LabelEvidence {
   };
   static const int _maxSide = 70;
 
+  /// Footnote and bullet marks (* † ‡ •). One after a claim starts a
+  /// different statement, so a quote never runs past it.
+  static const Set<int> _footnoteMarks = {0x2A, 0x2020, 0x2021, 0x2022};
+
   /// Collapse whitespace runs (incl. line breaks) to one space.
   static String collapse(String s) => s.replaceAll(RegExp(r'\s+'), ' ').trim();
 
@@ -217,6 +221,7 @@ class LabelEvidence {
     TextRange16 range, {
     required bool sentence,
     bool lineOnly = false,
+    bool endAtLine = false,
     TextRange16? clip,
   }) {
     final clipLo = clip?.start ?? 0;
@@ -237,9 +242,10 @@ class LabelEvidence {
     var e = range.end;
     while (e < hi) {
       final c = text.codeUnitAt(e);
+      if (_footnoteMarks.contains(c)) break;
       if (!sentence && _itemDelims.contains(c)) break;
       if (sentence && c == 0x3B) break;
-      if (lineOnly && (c == 0x0A || c == 0x0D)) break;
+      if ((lineOnly || endAtLine) && (c == 0x0A || c == 0x0D)) break;
       if (_isSentencePeriod(text, e)) break;
       e++;
     }
@@ -248,6 +254,7 @@ class LabelEvidence {
       return c == 0x3B ||
           c == 0x0A ||
           c == 0x0D ||
+          _footnoteMarks.contains(c) ||
           _isSentencePeriod(text, i) ||
           (!sentence && _itemDelims.contains(c));
     }
@@ -299,7 +306,12 @@ class LabelEvidence {
     // quotes stay inside their ingredient statement, or on their own line
     // when outside one (OCR lines are separate label lines).
     String q(TextRange16 r, LabelEvidenceRule rule) {
-      if (rule.quotesSentence) return quote(text, r, sentence: true);
+      if (rule.quotesSentence) {
+        // "Retained water" ends its statement, and labels rarely print a
+        // period after it, so the next line is another claim.
+        return quote(text, r,
+            sentence: true, endAtLine: rule.id == 'retainedWater');
+      }
       final sc = scopeOf(r);
       if (sc != null) return quote(text, r, sentence: false, clip: sc);
       return quote(text, r, sentence: false, lineOnly: true);
@@ -344,7 +356,7 @@ class LabelEvidence {
           LabelFinding(
             id: rule.id,
             group: rule.group,
-            title: 'Label says none: ${rule.title}',
+            title: absenceTitle(rule),
             labelQuote: absence,
             isAbsenceClaim: true,
             meaning: absenceMeaning(rule),
@@ -356,6 +368,16 @@ class LabelEvidence {
       }
     }
     return out;
+  }
+
+  /// "Label says: no retained water". The rule title's first letter is
+  /// lowered unless the title opens with an acronym.
+  static String absenceTitle(LabelEvidenceRule rule) {
+    final t = rule.title;
+    final acronym = RegExp(r'^.\p{Lu}', unicode: true).hasMatch(t);
+    final lowered =
+        acronym ? t : '${t.substring(0, 1).toLowerCase()}${t.substring(1)}';
+    return 'Label says: no $lowered';
   }
 
   static String absenceMeaning(LabelEvidenceRule rule) =>

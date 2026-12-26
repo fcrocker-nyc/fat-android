@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+import '../interpreter/disclosure_status.dart';
 import '../models/fat_models.dart';
 import '../interpreter/foreign_establishment.dart';
 import '../interpreter/label_interpreter.dart';
@@ -11,6 +14,8 @@ import '../interpreter/seafood_interpreter.dart';
 import '../menu/menu_screens.dart';
 import '../theme/fat_theme.dart';
 import '../services/lost_photo_recovery.dart';
+import '../services/camera_error.dart';
+import '../services/review_prompt.dart';
 import '../services/scan_store.dart';
 import 'results_screen.dart';
 import 'seafood_results_screen.dart';
@@ -75,6 +80,12 @@ class _ScanScreenState extends State<ScanScreen> {
   // marked Revised.
   String _pendingBaseText = '';
   List<String> _pendingBasePaths = const [];
+  // Off by default: unless the shopper says the photos show the whole label,
+  // anything FAT cannot find is "Not visible in submitted image". Android
+  // evaluates as soon as a photo is taken, so the switch is set before
+  // scanning; it is carried through an "add another scan" revision and reset
+  // once the evaluation is closed.
+  bool _wholeLabelPhotographed = false;
   // "Choose Photos": label photos already on the phone, staged with any
   // camera panels, removable one by one, then evaluated together. Photos are
   // read on device like camera photos.
@@ -123,10 +134,19 @@ class _ScanScreenState extends State<ScanScreen> {
     // Photos are being staged: a camera shot joins the tray instead of
     // evaluating on its own.
     if (_staged.isNotEmpty && recoveredPath == null) {
-      final xFile = await LostPhotoRecovery.pickImage(
-        PhotoScan.label,
-        source: source,
-      );
+      final XFile? xFile;
+      try {
+        xFile = await LostPhotoRecovery.pickImage(
+          PhotoScan.label,
+          source: source,
+        );
+      } catch (e) {
+        if (mounted) {
+          setState(() => _errorMessage = CameraError.message(e,
+              otherwise: 'Error processing image: $e', canChoosePhotos: true));
+        }
+        return;
+      }
       if (xFile == null) return;
       final path = await _persistImage(xFile.path);
       if (mounted) setState(() => _staged.add(path));
@@ -147,7 +167,8 @@ class _ScanScreenState extends State<ScanScreen> {
       final imgPath = await _persistImage(xFile.path);
       await _evaluate([imgPath]);
     } catch (e) {
-      setState(() => _errorMessage = 'Error processing image: $e');
+      setState(() => _errorMessage = CameraError.message(e,
+          otherwise: 'Error processing image: $e', canChoosePhotos: true));
     } finally {
       if (mounted) setState(() => _isProcessing = false);
     }
@@ -184,7 +205,8 @@ class _ScanScreenState extends State<ScanScreen> {
       await _evaluate(paths);
       if (mounted) setState(() => _staged.clear());
     } catch (e) {
-      setState(() => _errorMessage = 'Error processing image: $e');
+      setState(() => _errorMessage = CameraError.message(e,
+          otherwise: 'Error processing image: $e', canChoosePhotos: true));
     } finally {
       if (mounted) setState(() => _isProcessing = false);
     }
@@ -268,6 +290,7 @@ class _ScanScreenState extends State<ScanScreen> {
           productionSystem: si.productionSystem,
           detectedEstablishmentNumber: si.detectedEstablishmentNumber,
           isRevised: isRevision,
+          wholeLabelPhotographed: _wholeLabelPhotographed,
           imagePaths: imagePaths,
         );
       } else {
@@ -358,11 +381,14 @@ class _ScanScreenState extends State<ScanScreen> {
           isPreparedFood: prepared.isPrepared,
           preparedFsisJurisdiction: preparedFsis,
           isRevised: isRevision,
+          wholeLabelPhotographed: _wholeLabelPhotographed,
           imagePaths: imagePaths,
         );
       }
 
       await ScanStore.instance.saveResult(fatResult);
+      await ReviewPrompt(await SharedPreferences.getInstance())
+          .recordScan(fatResult);
 
       if (!mounted) return;
       final ret = await Navigator.push(
@@ -379,6 +405,14 @@ class _ScanScreenState extends State<ScanScreen> {
         _pendingBaseText = fatResult.scannedText;
         _pendingBasePaths = fatResult.imagePaths;
         await _pickAndScan(ImageSource.camera);
+      } else if (mounted) {
+        setState(() => _wholeLabelPhotographed = false);
+        // Any way out of the results counts: Done, or the system Back.
+        unawaited(ReviewPrompt.askIfAppropriate(fatResult,
+            stillIdle: () =>
+                mounted &&
+                !_isProcessing &&
+                (ModalRoute.of(context)?.isCurrent ?? false)));
       }
   }
 
@@ -553,6 +587,42 @@ class _ScanScreenState extends State<ScanScreen> {
     );
   }
 
+  /// "These photos show the whole label" — Appendix F, Rule 3. Off unless the
+  /// shopper turns it on.
+  Widget _wholeLabelSwitch() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                DisclosureWording.wholeLabelToggle,
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black),
+              ),
+            ),
+            Switch(
+              key: const Key('scan.wholeLabelToggle'),
+              value: _wholeLabelPhotographed,
+              activeTrackColor: FATTheme.scanGreen,
+              onChanged: (v) => setState(() => _wholeLabelPhotographed = v),
+            ),
+          ],
+        ),
+        Text(
+          DisclosureWording.wholeLabelHelp,
+          style: TextStyle(
+              fontSize: 13,
+              height: 1.3,
+              color: Colors.black.withValues(alpha: 0.7)),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -641,6 +711,8 @@ class _ScanScreenState extends State<ScanScreen> {
                   style: const TextStyle(
                       fontSize: 14, height: 1.3, color: Colors.black),
                 ),
+                const SizedBox(height: 14),
+                _wholeLabelSwitch(),
                 if (_staged.isNotEmpty) _stagedTray(),
               ],
               if (_errorMessage != null) ...[
