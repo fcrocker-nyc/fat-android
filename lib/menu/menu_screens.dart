@@ -363,7 +363,7 @@ class _MenuDishesScreenState extends State<MenuDishesScreen> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: FATTheme.scanGreen, borderRadius: BorderRadius.circular(12)),
                 child: Text(label,
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black)),
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
               ),
             ),
           ),

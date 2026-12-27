@@ -267,6 +267,13 @@ class ProcessorRecord {
     final residues = Map<String, dynamic>.from(enf['residues'] ?? {});
 
     int asInt(v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
+    // The website sends {category: 1, …}; FSIS category 0 means the plant was
+    // not categorized.
+    String? salmonella(v) {
+      final c = '${(v is Map ? v['category'] : v) ?? ''}'.trim();
+      return RegExp(r'^[1-3]$').hasMatch(c) ? c : null;
+    }
+
     String? asStr(v) => (v == null || '$v'.isEmpty) ? null : '$v';
     double? asDbl(v) => v is num ? v.toDouble() : double.tryParse('$v');
 
@@ -312,7 +319,7 @@ class ProcessorRecord {
       primarySpecies: (species['primary_species'] ?? '').toString(),
       lat: asDbl(geo['lat']),
       lon: asDbl(geo['lon']),
-      salmonellaCategory: asStr(pathogen['salmonella_category']),
+      salmonellaCategory: salmonella(pathogen['salmonella_category']),
       hasRecalls: recalls['has_recalls'] == true,
       recallCount: asInt(recalls['count']),
       recallItems: items(recalls),

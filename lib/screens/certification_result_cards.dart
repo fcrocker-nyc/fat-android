@@ -974,7 +974,8 @@ const List<_WelfareTier> _welfareTiers = [
   ),
 ];
 
-/// Verbatim port of WelfareCertKnowledgeBase.unverifiedClaims.
+/// Port of WelfareCertKnowledgeBase.unverifiedClaims, without its "No Hormones
+/// Added" entry: that claim belongs to the Hormones category (HormoneRules).
 const List<_UnverifiedClaim> _unverifiedClaims = [
   _UnverifiedClaim(
     id: 'natural',
@@ -1003,17 +1004,6 @@ const List<_UnverifiedClaim> _unverifiedClaims = [
     alternateTexts: ['Free Range', 'Free Roaming'],
     whatItActuallyMeans:
         'USDA defines this only for poultry: birds must have been allowed access to the outside. No requirement for size, quality, or duration of outdoor access, and no verification that birds actually went outside.',
-  ),
-  _UnverifiedClaim(
-    id: 'no_hormones_poultry',
-    claimText: 'No Hormones Added',
-    alternateTexts: [
-      'Hormone Free',
-      'No Added Hormones',
-      'Raised Without Hormones'
-    ],
-    whatItActuallyMeans:
-        'Federal regulations already prohibit hormones in all poultry and pork production. This claim is technically true for every chicken and pork product sold in the U.S. — it implies a distinction that does not exist.',
   ),
   _UnverifiedClaim(
     id: 'pasture_raised_unverified',

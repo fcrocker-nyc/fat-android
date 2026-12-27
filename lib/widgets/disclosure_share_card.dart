@@ -98,14 +98,14 @@ class DisclosureShareCard extends StatelessWidget {
         ? SeafoodDetailLines.forResult(result)[SeafoodCategory.farmVesselFishery]
         : null;
     if (isSeafood) {
-      for (final c in SeafoodCategory.values) {
+      for (final c in SeafoodCategory.displayOrder) {
         statuses.add((
           name: c.displayName,
           status: result.seafoodDisclosureStatusFor(c),
         ));
       }
     } else {
-      for (final c in FATCategory.values) {
+      for (final c in FATCategory.displayOrder) {
         statuses.add((
           name: c.displayName,
           status: result.disclosureStatusFor(c),

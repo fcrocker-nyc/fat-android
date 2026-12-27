@@ -107,9 +107,12 @@ class _ResultsScreenState extends State<ResultsScreen> {
   /// Who ultimately owns the plant: the site's parent-company database first,
   /// the on-device crosswalk second. Null when neither can attribute it.
   OwnershipDisclosure? _ownership;
-  /// True once Who/Owner was written from an ownership resolution rather than
-  /// from the label, so the later API result may replace the earlier local one.
-  bool _whoSetFromOwnership = false;
+
+  /// How the notes on an owner taken from the plant's record begin.
+  static const String _ultimateParentNote =
+      'Ultimate parent of the establishment printed on this label.';
+  static const String _directoryOwnerNote =
+      'Owner/operator on record in the USDA establishment directory';
   bool _processorLoading = true;
   // Nearby EPA-ECHO CAFO/feedlot violators (beef → feedlots 50mi; pork → hog
   // CAFOs 50mi). Fetched once the processor record supplies coordinates.
@@ -216,10 +219,14 @@ class _ResultsScreenState extends State<ResultsScreen> {
   /// (modifiable) categories map in place; caller wraps this in setState.
   void _applyDirectoryOwner(ProcessorRecord rec) {
     if (result.isSeafood) return;
-    // Never override an owner the label itself disclosed. One we wrote from a
-    // previous (local-crosswalk) resolution may be replaced by the API result.
-    if (result.categories[FATCategory.who]?.status == DisclosureStatus.known &&
-        !_whoSetFromOwnership) {
+    // Never override an owner the label itself disclosed. One we wrote from
+    // the plant's record may be replaced by a better one, such as the API's
+    // ultimate parent, also on a scan reopened from History.
+    final who = result.categories[FATCategory.who];
+    final note = who?.credibilityNote ?? '';
+    if (who?.status == DisclosureStatus.known &&
+        !note.startsWith(_ultimateParentNote) &&
+        !note.startsWith(_directoryOwnerNote)) {
       return;
     }
     final est = result.detectedEstablishmentNumber ?? rec.estNumber;
@@ -228,8 +235,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     // name retired in 2001 — rather than Tyson Foods.
     final res = _ownership;
     if (res != null) {
-      var note =
-          'Ultimate parent of the establishment printed on this label. ${res.basis}';
+      var note = '$_ultimateParentNote ${res.basis}';
       final op = res.operatingCompany;
       if (op != null &&
           op.isNotEmpty &&
@@ -242,7 +248,6 @@ class _ResultsScreenState extends State<ResultsScreen> {
         credibility: ClaimCredibility.usdaApproved,
         credibilityNote: note,
       );
-      _whoSetFromOwnership = true;
       return;
     }
     final owner = _ownerFromDirectory(rec);
@@ -252,9 +257,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
       value: owner,
       credibility: ClaimCredibility.usdaApproved,
       credibilityNote:
-          'Owner/operator on record in the USDA establishment directory '
-          'for EST $est. Identified from the establishment number printed on '
-          'the label.',
+          '$_directoryOwnerNote for EST $est. Identified from the '
+          'establishment number printed on the label.',
     );
   }
 
