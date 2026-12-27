@@ -26,6 +26,14 @@ final _acronym = RegExp(r'\b(?:COOL|SIMP|AMS|FSIS(?!-GD-)|HACCP|NOP)\b');
 /// Citations quoted verbatim (titles of published works).
 const _allowedCitations = [
   'Grass-Fed vs. Grass-Finished: What FSIS Actually Recognizes',
+  // Appendix F evidence-type wording, fixed verbatim on both platforms
+  // (iOS EvidenceType.swift / LabelInterpreter.swift). Each type's
+  // explanation spells the agency out: "USDA’s Agricultural Marketing
+  // Service", "USDA’s Food Safety and Inspection Service".
+  'USDA AMS Process Verified',
+  'USDA AMS audits',
+  'FSIS label approval',
+  'FSIS reviews documents',
 ];
 
 bool _hasAcronym(String s) {

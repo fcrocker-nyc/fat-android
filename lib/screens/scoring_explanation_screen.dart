@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../interpreter/disclosure_status.dart';
+import '../widgets/disclosure_share_card.dart';
 
 /// Single source of truth for the in-app explanation of the FAT Score (meat).
 /// Verbatim port of iOS FATScoringExplanationView.
@@ -379,7 +381,7 @@ class ScoringExplanationScreen extends StatelessWidget {
               _categoryRow(11, 'Animal Welfare', appScored: true),
               _categoryRow(12, 'Medicine / Antibiotics', appScored: true),
               _categoryRow(13, 'Hormones', appScored: true),
-              _categoryRow(14, 'Quality / Palatability', appScored: true),
+              _categoryRow(14, 'Quality, Ingredients & Additives', appScored: true),
               _categoryRow(15, 'Organic (USDA)', appScored: true),
               _categoryRow(16, 'Supply-Chain Intermediaries', appScored: true),
             ],
@@ -408,30 +410,24 @@ class ScoringExplanationScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('The Color System'),
+        _sectionHeader('The Six Statuses'),
         const SizedBox(height: 10),
         const Text(
-          'Every result in the app uses the same three colors. The same color always means the same thing.',
+          'Every category in a result carries one of six statuses. Each has its own label and color.',
           style: TextStyle(fontSize: 14, color: _muted, height: 1.35),
         ),
+        for (final status in DisclosureDisplayStatus.values) ...[
+          const SizedBox(height: 10),
+          _colorRow(
+              color: DisclosureShareCard.statusColor(status),
+              label: status.label,
+              detail: status.explanation),
+        ],
         const SizedBox(height: 10),
-        _colorRow(
-            color: _green,
-            label: 'Green',
-            detail:
-                'Fully disclosed and independently verified by an accredited third-party certifier (USDA Organic, GAP, Certified Humane, AWA).'),
-        const SizedBox(height: 10),
-        _colorRow(
-            color: _amber,
-            label: 'Amber',
-            detail:
-                'Partially disclosed, or government-reviewed but not independently audited — including a USDA Process Verified Program (PVP).'),
-        const SizedBox(height: 10),
-        _colorRow(
-            color: _red,
-            label: 'Red',
-            detail:
-                'Not disclosed on this label. Recorded as a gap, not a violation.'),
+        const Text(
+          'Who backs a claim, such as a third-party audit, a USDA program or the producer’s own statement, is reported separately as the type of evidence. It does not change the status.',
+          style: TextStyle(fontSize: 13, color: _muted, height: 1.35),
+        ),
       ],
     );
   }

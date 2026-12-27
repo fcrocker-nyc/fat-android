@@ -4,12 +4,13 @@
 // Four lines are built here:
 //   • the "N not applicable — …" reason, chosen from WHY each category is
 //     not applicable (retail exemption vs prepared / multi-ingredient lane);
-//   • the raising-claim pill, which names the claims and their credibility tier;
+//   • the raising-claim pill, which names the claims and the type of evidence behind them;
 //   • the prepared-lane ingredient-statement line (informational only);
 //   • the seafood sourcing-claim pill (same shape, seafood tier names).
 // None of them changes a count, a category status, or the score.
 
 import '../models/fat_models.dart';
+import 'evidence_type.dart';
 import 'prepared_food.dart';
 import 'retail_exemption.dart';
 
@@ -70,11 +71,32 @@ class MeterCardText {
   /// statement of law, not a claim the producer added.
   static const String _statutoryHormoneValue = 'Statutory prohibition noted';
 
+  static const String mixedEvidence = 'mixed evidence types';
+
+  /// The type of evidence behind a claim, as shown on the pill. A raising or
+  /// sourcing claim with no certifier named is "Supporting evidence unknown" —
+  /// FAT never infers what was submitted to FSIS. [processVerified]: a USDA
+  /// Process Verified Program is named with the claim.
+  static String evidenceName(ClaimCredibility tier,
+      {bool processVerified = false, bool seafood = false}) {
+    switch (tier) {
+      case ClaimCredibility.verified:
+        return EvidenceType.independentCertification.shortLabel;
+      case ClaimCredibility.usdaApproved:
+        if (processVerified) return EvidenceType.usdaProcessVerified.shortLabel;
+        return seafood ? tier.seafoodDisplayName : tier.displayName;
+      case ClaimCredibility.producerAffidavit:
+      case ClaimCredibility.labelClaimOnly:
+        return EvidenceType.unknown.shortLabel;
+    }
+  }
+
   /// The raising claims on the label, in category order, with their DISPLAY
-  /// tier (tiers are read, never reassigned).
-  static List<({String name, ClaimCredibility tier})> raisingClaims(
-      Map<FATCategory, FATCategoryResult> categories) {
-    final out = <({String name, ClaimCredibility tier})>[];
+  /// tier (tiers are read, never reassigned) and whether a USDA Process
+  /// Verified Program is named with the claim.
+  static List<({String name, ClaimCredibility tier, bool processVerified})>
+      raisingClaims(Map<FATCategory, FATCategoryResult> categories) {
+    final out = <({String name, ClaimCredibility tier, bool processVerified})>[];
     for (final c in raisingCategories) {
       final r = categories[c];
       if (r == null) continue;
@@ -86,7 +108,12 @@ class MeterCardText {
       final value = r.value;
       if (tier == null || value == null || value.isEmpty) continue;
       if (value == _statutoryHormoneValue) continue;
-      out.add((name: shortClaimName(value), tier: tier));
+      out.add((
+        name: shortClaimName(value),
+        tier: tier,
+        processVerified:
+            r.evidenceTypeFor(c) == EvidenceType.usdaProcessVerified,
+      ));
     }
     return out;
   }
@@ -103,24 +130,25 @@ class MeterCardText {
   }
 
   static String tierName(ClaimCredibility tier, {bool seafood = false}) =>
-      seafood ? tier.seafoodDisplayName : tier.displayName;
+      evidenceName(tier, seafood: seafood);
 
-  /// Pill text: names up to two claims, then "+N more", then the tier (or
-  /// "mixed verification" when the claims sit in different tiers).
+  /// Pill text: names up to two claims, then "+N more", then the type of
+  /// evidence (or "mixed evidence types" when the claims differ).
   static String claimPillText(Map<FATCategory, FATCategoryResult> categories) {
     final claims = raisingClaims(categories);
     if (claims.isEmpty) return noRaisingClaimsLine;
     final n = claims.length;
     final names = claims.take(2).map((c) => '"${c.name}"').join(', ');
     final more = n > 2 ? ' +${n - 2} more' : '';
-    final tiers = claims.map((c) => c.tier).toSet();
-    final tierPart =
-        tiers.length == 1 ? tierName(tiers.first) : 'mixed verification';
+    final kinds = claims
+        .map((c) => evidenceName(c.tier, processVerified: c.processVerified))
+        .toSet();
+    final tierPart = kinds.length == 1 ? kinds.first : mixedEvidence;
     return '$n raising claim${n == 1 ? '' : 's'}: $names$more — $tierPart';
   }
 
-  /// Strongest tier among the named claims — drives the pill's existing
-  /// color/icon mapping (verified → green, USDA program → amber, else gray).
+  /// Strongest stored tier among the named claims. Kept for callers and tests;
+  /// the pill itself is now one neutral color (types of evidence, not ranks).
   static ClaimCredibility? strongestClaimTier(
       Map<FATCategory, FATCategoryResult> categories) {
     final tiers = raisingClaims(categories).map((c) => c.tier).toSet();
@@ -255,13 +283,14 @@ class MeterCardText {
     final n = claims.length;
     final names = claims.take(2).map((c) => '"${c.name}"').join(', ');
     final more = n > 2 ? ' +${n - 2} more' : '';
-    final tiers = claims.map((c) => c.tier).toSet();
+    final kinds =
+        claims.map((c) => evidenceName(c.tier, seafood: true)).toSet();
     // Dolphin Safe is NOAA's program (Tuna Tracking and Verification
     // Program), so name it that way when it is the only claim in its tier.
     final onlyDolphin = claims.every((c) => c.name == 'Dolphin Safe');
-    final tierPart = tiers.length == 1
-        ? (onlyDolphin ? 'NOAA program' : tierName(tiers.first, seafood: true))
-        : 'mixed verification';
+    final tierPart = kinds.length == 1
+        ? (onlyDolphin ? 'NOAA program' : kinds.first)
+        : mixedEvidence;
     return '$n sourcing claim${n == 1 ? '' : 's'}: $names$more — $tierPart';
   }
 

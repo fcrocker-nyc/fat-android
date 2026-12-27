@@ -132,18 +132,18 @@ class SeafoodBrandDatabase {
 
     SeafoodBrandResult(
       brandName: "Mrs. Paul's",
-      corporateParent: "Nippon Suisan Kaisha (Nissui)",
-      parentCountry: "\u{1F1EF}\u{1F1F5} Japan",
+      corporateParent: "High Liner Foods",
+      parentCountry: "\u{1F1E8}\u{1F1E6} Canada",
       isForeignOwned: true,
       certifications: ["MSC (select products)"],
       primarySpecies: ["Pollock", "Cod", "Shrimp", "Clams"],
       sourcingNotes:
-          "Fish sticks and fillets primarily use Alaska pollock. Sister brand to Van de Kamp's under the Nissui umbrella.",
+          "Fish sticks and fillets primarily use Alaska pollock. Sister brand to Van de Kamp's.",
       ownershipNotes:
-          "Owned by Nissui through its US subsidiary. Acquired from Unilever as part of the Gorton's deal in 2001.",
-      plantLocations: ["Gloucester, Massachusetts", "Lebanon, Indiana"],
+          "High Liner Foods (TSX: HLF) bought Mrs. Paul's and Van de Kamp's from Conagra Brands in June 2025.",
+      plantLocations: [],
       fleetInfo:
-          "No company-owned fleet. Sources through Nissui's global supply chain.",
+          "High Liner Foods has had no company-owned fleet since 2004 and buys from independent fisheries and aquaculture.",
       sourcingRegions: [
         "Alaska (pollock)",
         "North Atlantic (cod)",
@@ -156,18 +156,18 @@ class SeafoodBrandDatabase {
 
     SeafoodBrandResult(
       brandName: "Van de Kamp's",
-      corporateParent: "Nippon Suisan Kaisha (Nissui)",
-      parentCountry: "\u{1F1EF}\u{1F1F5} Japan",
+      corporateParent: "High Liner Foods",
+      parentCountry: "\u{1F1E8}\u{1F1E6} Canada",
       isForeignOwned: true,
       certifications: ["MSC (select products)"],
       primarySpecies: ["Pollock", "Cod", "Shrimp"],
       sourcingNotes:
           "Fish sticks and fillets primarily use Alaska pollock. Sister brand to Mrs. Paul's.",
       ownershipNotes:
-          "Originally a Southern California brand. Now part of Nissui's frozen seafood portfolio alongside Gorton's.",
-      plantLocations: ["Gloucester, Massachusetts", "Lebanon, Indiana"],
+          "High Liner Foods (TSX: HLF) bought Mrs. Paul's and Van de Kamp's from Conagra Brands in June 2025.",
+      plantLocations: [],
       fleetInfo:
-          "No company-owned fleet. Sources through Nissui's global supply chain.",
+          "High Liner Foods has had no company-owned fleet since 2004 and buys from independent fisheries and aquaculture.",
       sourcingRegions: ["Alaska (pollock)", "North Atlantic (cod)"],
       farmSourcing: null,
       fdaEnforcementURL: null,
@@ -310,7 +310,7 @@ class SeafoodBrandDatabase {
       certifications: ["MSC (select products)"],
       primarySpecies: ["Shrimp", "Pollock", "Cod", "Crab"],
       sourcingNotes:
-          "Primarily serves foodservice/restaurant market. Part of Nissui's US portfolio with Gorton's, Mrs. Paul's, Van de Kamp's.",
+          "Primarily serves foodservice/restaurant market. Part of Nissui's US portfolio with Gorton's.",
       ownershipNotes: "Based in Brunswick, Georgia. Acquired by Nissui in 2005.",
       plantLocations: ["Brunswick, Georgia"],
       fleetInfo:

@@ -136,7 +136,7 @@ PACKED ON 09/12 SELL BY 09/15
       final cats = LabelInterpreter.interpret(
           'PERDUE CHICKEN BREAST NO ANTIBIOTICS EVER USDA PROCESS VERIFIED P-33944');
       expect(MeterCardText.claimPillText(cats),
-          '1 raising claim: "No Antibiotics Ever" — USDA Process Verified Program');
+          '1 raising claim: "No Antibiotics Ever" — USDA AMS Process Verified');
       expect(MeterCardText.strongestClaimTier(cats),
           ClaimCredibility.usdaApproved);
     });
@@ -168,7 +168,7 @@ PACKED ON 09/12 SELL BY 09/15
             credibility: ClaimCredibility.usdaApproved),
       };
       expect(MeterCardText.claimPillText(cats),
-          '3 raising claims: "Grass Fed", "Certified Humane" +1 more — mixed verification');
+          '3 raising claims: "Grass Fed", "Certified Humane" +1 more — mixed evidence types');
       expect(MeterCardText.strongestClaimTier(cats), ClaimCredibility.verified);
     });
 
@@ -184,7 +184,7 @@ PACKED ON 09/12 SELL BY 09/15
             credibility: ClaimCredibility.producerAffidavit),
       };
       expect(MeterCardText.claimPillText(cats),
-          '2 raising claims: "No Antibiotics Ever", "No Hormones Administered" — Producer Affidavit');
+          '2 raising claims: "No Antibiotics Ever", "No Hormones Administered" — Supporting evidence unknown');
     });
   });
 
@@ -287,27 +287,27 @@ PRODUCT OF CHILE
 
     test('one MSC → Third-Party Audited', () {
       final (p, t) = pill(mscSalmon);
-      expect(p, '1 sourcing claim: "MSC Certified" — Third-Party Audited');
+      expect(p, '1 sourcing claim: "MSC Certified" — Independent certification');
       expect(t, ClaimCredibility.verified);
     });
 
     test('one BAP', () {
       final (p, t) = pill(bapShrimp);
-      expect(p, '1 sourcing claim: "BAP Certified" — Third-Party Audited');
+      expect(p, '1 sourcing claim: "BAP Certified" — Independent certification');
       expect(t, ClaimCredibility.verified);
     });
 
     test('multiple, mixed tiers', () {
       final (p, t) = pill(mixedSalmon);
       expect(p,
-          '3 sourcing claims: "Responsibly Sourced", "BAP Certified" +1 more — mixed verification');
+          '3 sourcing claims: "Responsibly Sourced", "BAP Certified" +1 more — mixed evidence types');
       expect(t, ClaimCredibility.verified);
     });
 
     test('single unverified uses the seafood tier name', () {
       final (p, t) =
           pill('FARM RAISED TILAPIA NO ANTIBIOTICS PRODUCT OF ECUADOR');
-      expect(p, '1 sourcing claim: "No Antibiotics" — Unverified Marketing');
+      expect(p, '1 sourcing claim: "No Antibiotics" — Supporting evidence unknown');
       expect(t, ClaimCredibility.labelClaimOnly);
     });
 
@@ -383,7 +383,7 @@ PRODUCT OF THAILAND
     test('Fair Trade Certified → Third-Party Audited', () {
       final (p, t) = pill(fairTradeShrimp);
       expect(
-          p, '1 sourcing claim: "Fair Trade Certified" — Third-Party Audited');
+          p, '1 sourcing claim: "Fair Trade Certified" — Independent certification');
       expect(t, ClaimCredibility.verified);
       for (final s in [
         'Fair Trade USA',
@@ -398,7 +398,7 @@ PRODUCT OF THAILAND
 
     test('bare fair trade → Unverified Marketing', () {
       final (p, t) = pill(bareFairTradeShrimp);
-      expect(p, '1 sourcing claim: "Fair Trade" — Unverified Marketing');
+      expect(p, '1 sourcing claim: "Fair Trade" — Supporting evidence unknown');
       expect(t, ClaimCredibility.labelClaimOnly);
       expect(MeterCardText.fairTradeClaim('UNFAIR TRADES'), isNull);
     });
@@ -406,7 +406,7 @@ PRODUCT OF THAILAND
     test('MSC + dolphin safe → 2 claims, mixed, green', () {
       final (p, t) = pill(mscDolphinTuna);
       expect(p,
-          '2 sourcing claims: "MSC Certified", "Dolphin Safe" — mixed verification');
+          '2 sourcing claims: "MSC Certified", "Dolphin Safe" — mixed evidence types');
       expect(t, ClaimCredibility.verified);
     });
 

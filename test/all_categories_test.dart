@@ -171,6 +171,18 @@ void main() {
   // ─────────────────────────────────────────────────────────────────────────
 
   group('Cat 11 — Animal Welfare', () {
+    // Pasture raised alone is a raising-environment claim, not a diet claim:
+    // it is credited under Animal Welfare and leaves Feed untouched.
+    test('pasture raised is credited under welfare, not feed', () {
+      expect(status('pasture raised chicken', FATCategory.feed),
+          DisclosureStatus.missing);
+      expect(status('pasture raised chicken', FATCategory.animalWelfare),
+          DisclosureStatus.known);
+    });
+    // "humanely raised" with no certifier: recognized, earns no credit.
+    test('humanely raised with no certifier is partial', () => expect(
+        status('humanely raised ground beef', FATCategory.animalWelfare),
+        DisclosureStatus.partial));
     test('certified humane', () => expect(
         status('certified humane raised and handled', FATCategory.animalWelfare),
         DisclosureStatus.known));

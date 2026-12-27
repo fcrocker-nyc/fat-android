@@ -414,15 +414,19 @@ class _LookupScreenState extends State<LookupScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(child: _hero()),
-          SliverToBoxAdapter(child: _topRule()),
-          SliverToBoxAdapter(child: _segmentedControl()),
-          SliverToBoxAdapter(child: _lookupOverviewCard()),
-          SliverToBoxAdapter(child: _tabContent()),
-          const SliverToBoxAdapter(child: SizedBox(height: 40)),
-        ],
+      // Keeps the page from scrolling under the status bar.
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(child: _hero()),
+            SliverToBoxAdapter(child: _topRule()),
+            SliverToBoxAdapter(child: _segmentedControl()),
+            SliverToBoxAdapter(child: _lookupOverviewCard()),
+            SliverToBoxAdapter(child: _tabContent()),
+            const SliverToBoxAdapter(child: SizedBox(height: 40)),
+          ],
+        ),
       ),
     );
   }

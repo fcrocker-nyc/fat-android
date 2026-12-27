@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../services/camera_error.dart';
 import '../models/fat_models.dart';
 import '../models/service_case_schema.dart';
 import '../models/species_visual_classifier.dart';
@@ -100,7 +101,8 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
     } catch (e) {
       setState(() {
         _processing = false;
-        _error = 'Error reading placard: $e';
+        _error = CameraError.message(e,
+            otherwise: 'Error reading placard: $e');
       });
     }
   }

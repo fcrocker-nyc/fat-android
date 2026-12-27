@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/market_concentration.dart';
+import '../data/pork_owner_database.dart';
 
 /// Compact "Market concentration" block near the top of a meat result
 /// (mirrors iOS MarketConcentrationBlock). Informational only.
@@ -14,9 +15,10 @@ class MarketConcentrationBlock extends StatelessWidget {
 
   Color get _classColor {
     final hhi = MarketHHI.estimatedFull(summary.species);
-    if (hhi < 1500) return const Color(0xFF27AE60);
-    if (hhi < 2500) return const Color(0xFFE67E22);
-    return const Color(0xFFE74C3C);
+    if (hhi > HHIScale.high) return const Color(0xFFE74C3C);
+    return hhi >= HHIScale.moderate
+        ? const Color(0xFFE67E22)
+        : const Color(0xFF27AE60);
   }
 
   @override

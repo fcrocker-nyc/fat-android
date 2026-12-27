@@ -1,4 +1,5 @@
 // Label Interpreter — Dart port of LabelInterpreter.swift (v1.1)
+import 'hormone_rules.dart';
 import '../models/fat_models.dart';
 import '../data/brand_resolver.dart';
 import 'est_number_guard.dart';
@@ -34,9 +35,10 @@ class LabelInterpreter {
     final fsisInspected   = isFsisInspected(normalized,
         isMeat: species.status == DisclosureStatus.known);
     var baseFeed          = _detectFeed(normalized);
-    // Uncertified "Grass Fed" on an inspected label: FSIS substantiates it
-    // through documentation reviewed at label approval → Producer Affidavit
-    // (the species gate still downgrades pork/poultry). Mirrors iOS.
+    // Uncertified "Grass Fed" on an inspected label keeps the stored
+    // producerAffidavit tier (saved-scan compatibility; displayed as
+    // "Supporting evidence unknown"). The species gate still downgrades
+    // pork/poultry. Mirrors iOS.
     if (fsisInspected &&
         baseFeed.status == DisclosureStatus.known &&
         baseFeed.value == 'Grass Fed (100% forage)' &&
@@ -49,8 +51,11 @@ class LabelInterpreter {
       );
     }
     var feed              = _applyFeedSpeciesGate(baseFeed, species.value);
-    // Fold pasture / regenerative sub-claims into Feed (mirrors iOS): a
-    // "pasture raised" or "regenerative" label still credits the Feed category.
+    // Fold pasture / regenerative sub-claims into Feed (mirrors iOS) — but a
+    // pasture claim only when it is a DIET claim ("Pasture Fed"). Raising-
+    // environment claims (pasture-raised, free-range, outdoor access, welfare
+    // certifications) are credited once, under Animal Welfare — never here as
+    // well: where the animal lived does not say what it ate.
     // Also fold when feed is `partial`: an unqualified "grass-fed" earns no
     // credit, but a pasture / regenerative claim on the same label can still earn
     // the category on its own. When that happens, keep the reason the grass claim
@@ -60,7 +65,7 @@ class LabelInterpreter {
       final uncreditedWhy =
           feed.status == DisclosureStatus.partial ? feed.credibilityNote : null;
       final pasture = _detectPasture(normalized, species.value,
-          fsisInspected: fsisInspected);
+          fsisInspected: fsisInspected, dietOnly: true);
       final regen = _detectRegenerative(normalized);
       FATCategoryResult? earned;
       if (pasture.status == DisclosureStatus.known ||
@@ -457,10 +462,6 @@ class LabelInterpreter {
 
     // 2. Known packer-owned operators
     const operators = <String, _OperatorInfo>{
-      'five rivers cattle': _OperatorInfo('Five Rivers Cattle Feeding',
-          'Packer-owned captive feedlot. Five Rivers is a wholly owned subsidiary of Cargill Meat Solutions.'),
-      'five rivers': _OperatorInfo('Five Rivers Cattle Feeding (Cargill)',
-          'Packer-owned captive feedlot. Five Rivers is a wholly owned subsidiary of Cargill Meat Solutions.'),
       'cargill cattle': _OperatorInfo('Cargill Cattle Feeding',
           'Packer-owned captive feedyard operated by Cargill.'),
       'excel beef': _OperatorInfo('Excel Beef (Cargill)',
@@ -527,6 +528,18 @@ class LabelInterpreter {
           captivityStatus: CaptivityStatus.independent,
         );
       }
+    }
+
+    // Five Rivers is a named feeder whose current owner is unconfirmed, so no
+    // owner is stated and it is not called packer-owned. Mirrors iOS.
+    if (text.contains('five rivers')) {
+      return FATCategoryResult(
+        status: DisclosureStatus.known,
+        value: 'Five Rivers Cattle Feeding',
+        credibility: npdesPermit != null ? ClaimCredibility.usdaApproved : ClaimCredibility.labelClaimOnly,
+        credibilityNote: 'Named cattle feeding operation. The label does not say who owns it.${npdesNote != null ? ' $npdesNote' : ''}',
+        captivityStatus: CaptivityStatus.undisclosed,
+      );
     }
 
     // 4. Generic feedlot/intermediary disclosure
@@ -648,9 +661,9 @@ class LabelInterpreter {
           credibilityNote:
               'USDA: "Grass Fed, Grassfed, Grass-Fed and 100% Grass-Fed" are synonymous '
               '— cattle fed only forage after weaning, never confined to a feedlot, with '
-              'continuous pasture access until slaughter. Substantiated by documentation '
-              'at label approval, not an on-farm audit, unless a third-party certifier '
-              '(e.g. AGA, AGW) appears on the label.',
+              'continuous pasture access until slaughter. Unless a certifier '
+              '(e.g. AGA, AGW) is named on the label, FAT does not know what evidence was '
+              'submitted for the claim.',
         );
       }
       return const FATCategoryResult(
@@ -666,9 +679,9 @@ class LabelInterpreter {
     }
 
     const patterns = <String, (String, ClaimCredibility, String)>{
-      'grain fed':      ('Grain Fed',      ClaimCredibility.labelClaimOnly,   'No independent verification identified'),
-      'vegetarian fed': ('Vegetarian Fed', ClaimCredibility.labelClaimOnly,   'No independent verification identified'),
-      'corn fed':       ('Corn Fed',       ClaimCredibility.labelClaimOnly,   'No independent verification identified'),
+      'grain fed':      ('Grain Fed',      ClaimCredibility.labelClaimOnly,   'No certifier is named with this claim.'),
+      'vegetarian fed': ('Vegetarian Fed', ClaimCredibility.labelClaimOnly,   'No certifier is named with this claim.'),
+      'corn fed':       ('Corn Fed',       ClaimCredibility.labelClaimOnly,   'No certifier is named with this claim.'),
     };
     for (final entry in patterns.entries) {
       if (text.contains(entry.key)) {
@@ -704,12 +717,23 @@ class LabelInterpreter {
   // ── Animal Welfare ───────────────────────────────────────────────────────
 
   static const outdoorWelfareFsisNote =
-      'The label claims the animal was raised outdoors with pasture (or woodland) access — '
-      'a meaningful welfare positive versus cage or indoor confinement. USDA approved the claim '
-      "after reviewing the producer's documentation, but label approval is not verification — "
-      'USDA does not audit the farm. No third-party welfare certification (e.g. Certified '
-      'Humane, Animal Welfare Approved, Global Animal Partnership) was found, so the claim '
-      "rests on the producer's documentation.";
+      'The label says the animal was raised outdoors with pasture (or woodland) access. '
+      'That describes where the animal lived, not what it ate. '
+      'No certifier is named with the claim, and FAT does not know what evidence was submitted for it.';
+
+  static const humanelyRaisedNote =
+      '“Humanely raised” has no USDA regulatory definition, and the label does not say whose '
+      'standard is meant. No certifier is named with the claim, and FAT does not know what evidence was submitted for it.';
+
+  /// Pasture-detector claims that describe DIET rather than where the animal
+  /// lived. Everything else the pasture detector finds is a raising-environment
+  /// claim and is credited under Animal Welfare only. Mirrors iOS.
+  static bool isDietClaim(String matchedText) {
+    final t = matchedText.toLowerCase();
+    return t.contains('pasture fed') ||
+        t.contains('grassfed') ||
+        t.contains('grass fed');
+  }
 
   static FATCategoryResult _detectAnimalWelfare(String text,
       {bool fsisInspected = false}) {
@@ -734,45 +758,57 @@ class LabelInterpreter {
         status: DisclosureStatus.known,
         value: 'Cage Free',
         credibility: ClaimCredibility.labelClaimOnly,
-        credibilityNote: 'USDA defines cage free as not confined to a cage — birds may still be in crowded indoor barns with no outdoor access.',
+        credibilityNote: "USDA defines 'cage free' as not confined to a cage — but birds may still be housed in crowded indoor barns with no outdoor access. No certifier is named with this claim.",
       );
     }
-    // Outdoor / pasture / woodland RAISING is a welfare disclosure (how the animal
-    // lived), distinct from Feed. Unverified without a cert, but a meaningful
-    // positive versus cage/indoor confinement — earns the category at the
-    // label-claim tier, like "cage free" (and a stronger claim than it).
+    // Outdoor / pasture / woodland RAISING is a welfare disclosure (where the
+    // animal lived), distinct from Feed (what it ate). It is credited here and
+    // only here. "Pasture fed" is a diet claim and is credited under Feed.
     const outdoor = [
       'raised outdoors', 'raised outside', 'pasture raised', 'pasture-raised',
       'raised on pasture', 'pasture access', 'outdoor access',
       'free range', 'free-range', 'free roaming', 'free-roaming',
-      'pasture fed', 'pasture-fed', 'pasture grown', 'pasture-grown',
+      'pasture grown', 'pasture-grown',
       'meadow raised', 'meadow-raised',
       'pasture or forest', 'pasture or woodland', 'pasture and woodland',
       'raised on pasture or', 'woodland raised', 'forest raised',
     ];
     if (outdoor.any(text.contains)) {
-      // FSIS animal-raising claim on an FSIS-inspected label → FSIS approved it
-      // on the producer's documentation (Producer Affidavit). Mirrors iOS.
+      // A USDA Process Verified Program named on the label stands behind the
+      // claim: USDA AMS audits against the company's process points.
+      if (hasUSDAProcessVerified(text)) {
+        return const FATCategoryResult(
+          status: DisclosureStatus.known,
+          value: 'Raised Outdoors / Pasture Access',
+          credibility: ClaimCredibility.usdaApproved,
+          credibilityNote: pvpBackedClaimNote,
+        );
+      }
+      // Raising claim on an FSIS-inspected label with no certifier named: the
+      // stored tier stays producerAffidavit (saved-scan compatibility); it is
+      // DISPLAYED as "Supporting evidence unknown". Mirrors iOS.
       final dehyphenated = text.replaceAll('-', ' ');
       final hasFsisRaisingClaim =
           fsisRaisingClaims.any((c) => dehyphenated.contains(c.$1));
-      if (fsisInspected && hasFsisRaisingClaim) {
-        return const FATCategoryResult(
-          status: DisclosureStatus.known,
-          value: 'Raised Outdoors / Pasture Access',
-          credibility: ClaimCredibility.producerAffidavit,
-          credibilityNote: outdoorWelfareFsisNote,
-        );
-      }
-      {
-        return const FATCategoryResult(
-          status: DisclosureStatus.known,
-          value: 'Raised Outdoors / Pasture Access',
-          credibility: ClaimCredibility.labelClaimOnly,
-          credibilityNote:
-              'The label claims the animal was raised outdoors with pasture (or woodland) access — a meaningful welfare positive versus cage or indoor confinement. No third-party welfare certification (e.g. Certified Humane, Animal Welfare Approved, Global Animal Partnership) or audit was found, so it is an unverified marketing claim.',
-        );
-      }
+      return FATCategoryResult(
+        status: DisclosureStatus.known,
+        value: 'Raised Outdoors / Pasture Access',
+        credibility: fsisInspected && hasFsisRaisingClaim
+            ? ClaimCredibility.producerAffidavit
+            : ClaimCredibility.labelClaimOnly,
+        credibilityNote: outdoorWelfareFsisNote,
+      );
+    }
+
+    // "Humanely raised" with no certifier: recognized, but the label does not
+    // say whose standard is meant — partial, evidence unknown.
+    if (text.contains('humanely raised') || text.contains('humanely-raised')) {
+      return const FATCategoryResult(
+        status: DisclosureStatus.partial,
+        value: 'Humanely Raised',
+        credibility: ClaimCredibility.labelClaimOnly,
+        credibilityNote: humanelyRaisedNote,
+      );
     }
     return FATCategoryResult.missing;
   }
@@ -792,22 +828,17 @@ class LabelInterpreter {
   ];
 
   /// FSIS-inspected label (EST/P number or inspection legend) carrying an
-  /// animal-raising claim with no third-party seal / PVP → Producer Affidavit.
+  /// animal-raising claim with no certifier or PVP named.
   static String pastureAlertFsisLabelApproved(String phrase) =>
-      'This label uses "$phrase." USDA has no regulation defining the term, but it '
-      'approves the claim on an inspected label only after the producer submits '
-      'documentation; its 2024 guideline asks for evidence that the animals spent the '
-      'majority of their lives on pasture, and the label must name who set the standard. '
-      'Label approval is a paperwork review, not verification: USDA does not audit the '
-      "farm or check that the practice continues, so the claim rests on the producer's own "
-      'documentation. No third-party certification mark was found.';
+      'This label uses "$phrase." USDA has no regulation defining the term. '
+      'No certifier is named with the claim, and FAT does not know what evidence was '
+      'submitted for it.';
 
-  /// No EST/P number or inspection legend read → Unverified Marketing.
+  /// No inspection mark on the scanned panels.
   static String pastureAlertNoInspectionMark(String phrase) =>
-      'This label uses "$phrase" without a third-party certification mark. '
-      'There is no USDA regulatory definition of the term, and with no establishment '
-      'number or inspection legend found on the scanned panels, FAT cannot tie the '
-      'claim to a USDA label approval.';
+      'This label uses "$phrase" with no certifier named. '
+      'There is no USDA regulatory definition of the term, and FAT does not know what '
+      'evidence was submitted for it.';
 
   static String pastureSpeciesNote(String? species) {
     switch (species?.toLowerCase()) {
@@ -894,9 +925,13 @@ class LabelInterpreter {
     return true;
   }
 
+  /// [dietOnly]: consider only diet claims ("Pasture Fed") — what Feed may be
+  /// credited for. Welfare certifications and raising-environment claims are
+  /// then skipped; Animal Welfare carries them.
   static FATCategoryResult _detectPasture(String text, String? species,
-      {bool fsisInspected = false}) {
-    if (text.contains('certified humane') || text.contains('animal welfare approved')) {
+      {bool fsisInspected = false, bool dietOnly = false}) {
+    if (!dietOnly &&
+        (text.contains('certified humane') || text.contains('animal welfare approved'))) {
       return FATCategoryResult(
         status: DisclosureStatus.known,
         value: 'Pasture Raised (certified)',
@@ -907,6 +942,7 @@ class LabelInterpreter {
     final t = text.replaceAll('-', ' ');
     for (final c in fsisRaisingClaims) {
       if (!t.contains(c.$1)) continue;
+      if (dietOnly && !isDietClaim(c.$2)) continue;
       final seal = _pastureSealTier(text, species);
       if (seal != null) {
         return FATCategoryResult(
@@ -949,7 +985,7 @@ class LabelInterpreter {
         status: DisclosureStatus.known,
         value: 'Regenerative claim',
         credibility: ClaimCredibility.producerAffidavit,
-        credibilityNote: 'USDA-approved label language backed by producer affidavit only; no on-farm audit.',
+        credibilityNote: 'The label makes a regenerative claim with no certifier named. FAT does not know what evidence was submitted for it.',
       );
     }
     return FATCategoryResult.missing;
@@ -969,7 +1005,7 @@ class LabelInterpreter {
           status: DisclosureStatus.known,
           value: entry.value,
           credibility: ClaimCredibility.usdaApproved,
-          credibilityNote: 'USDA quality grade verified by USDA inspection.',
+          credibilityNote: 'USDA quality grade assigned by USDA graders.',
         );
       }
     }
@@ -989,15 +1025,15 @@ class LabelInterpreter {
     return FATCategoryResult.missing;
   }
 
-  /// Antibiotic / hormone raising claims: FSIS approves the label on the
-  /// producer's documentation — Producer Affidavit, not verification.
+  /// Antibiotic / hormone raising claims with no certifier or PVP named. FAT
+  /// does not infer what the producer submitted to FSIS.
   static const fsisLabelApprovalNote =
-      "USDA-approved claim based on the producer's documentation — label approval is a "
-      'paperwork review, not an on-farm audit or residue test.';
+      'The label makes this claim with no certifier or USDA Process Verified Program named. '
+      'FAT does not know what evidence was submitted for it.';
 
   static const pvpBackedClaimNote =
-      'Backed by a USDA Process Verified Program on the label — USDA audits the producer '
-      'against its documented standard.';
+      'A USDA Process Verified Program is named on the label — USDA AMS audits the company '
+      'against the process points the company specified.';
 
   /// USDA AMS Process Verified Program (incl. the Non-Hormone Treated Cattle
   /// program) named on the label — the only path that keeps an antibiotic /
@@ -1061,6 +1097,21 @@ class LabelInterpreter {
         );
       }
     }
+    // Other common wordings: "No Hormones Added", "Raised without added
+    // hormones", "No antibiotics or hormones". Quoted as printed.
+    final claim = HormoneRules.noHormoneClaim(text);
+    if (claim != null) {
+      final pvp = hasUSDAProcessVerified(text);
+      return FATCategoryResult(
+        status: DisclosureStatus.known,
+        value: claim.replaceAllMapped(
+            RegExp(r'[a-z]+'), (m) => _capitalize(m.group(0)!)),
+        credibility: pvp
+            ? ClaimCredibility.usdaApproved
+            : ClaimCredibility.producerAffidavit,
+        credibilityNote: pvp ? pvpBackedClaimNote : fsisLabelApprovalNote,
+      );
+    }
     for (final k in ['federal regulations prohibit', 'no hormones used in accordance']) {
       if (text.contains(k)) {
         return FATCategoryResult(
@@ -1083,7 +1134,7 @@ class LabelInterpreter {
           status: DisclosureStatus.known,
           value: 'USDA Certified Organic',
           credibility: ClaimCredibility.verified,
-          credibilityNote: 'USDA Organic — independent accredited certifier required; annual on-farm audit.',
+          credibilityNote: 'USDA Organic: certified by accredited certifiers under the National Organic Program.',
         );
       }
     }

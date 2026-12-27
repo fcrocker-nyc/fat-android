@@ -213,7 +213,20 @@ class BrandResolver {
             .add(MapEntry(normalize(a['alias'] as String), a['brand'] as String));
       }
     }
-    _sortedAliases.sort((x, y) => y.key.length.compareTo(x.key.length));
+    // Longest alias first. Ties ("Tyson" is listed for Tyson and for each of
+    // its brands) go to the alias that is its row's own brand name, then to
+    // file order: Dart's sort is not stable. Mirrors iOS sortAliases.
+    final fileOrder = {
+      for (var i = 0; i < _sortedAliases.length; i++) _sortedAliases[i]: i
+    };
+    int ownName(MapEntry<String, String> a) =>
+        a.key == normalize(a.value) ? 0 : 1;
+    _sortedAliases.sort((x, y) {
+      final byLength = y.key.length.compareTo(x.key.length);
+      if (byLength != 0) return byLength;
+      final byName = ownName(x).compareTo(ownName(y));
+      return byName != 0 ? byName : fileOrder[x]!.compareTo(fileOrder[y]!);
+    });
 
     _enforcementByEntity.clear();
     for (final e in (root['enforcement_events'] as List? ?? const [])) {

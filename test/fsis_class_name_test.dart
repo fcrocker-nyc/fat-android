@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fat_app/interpreter/label_interpreter.dart';
+import 'package:fat_app/interpreter/evidence_type.dart';
 import 'package:fat_app/models/fat_models.dart';
 
 /// FSIS poultry class names (9 CFR 381.170 — Broiler, Fryer, Roaster, Capon,
@@ -33,10 +34,14 @@ void main() {
     expect(age.credibilityNote, startsWith(FATCategoryResult.fsisClassNameLine));
     expect(FATCategoryResult.fsisClassNameLine,
         'USDA class name (9 CFR 381.170) — a required naming standard that implies an age range, not a verified claim.');
-    // No category displays "USDA Process Verified Program" on this label.
+    // No category displays a USDA-program evidence type on this label.
     expect(
         c.values.where(
             (v) => v.displayCredibility == ClaimCredibility.usdaApproved),
+        isEmpty);
+    expect(
+        FATCategory.values.where((cat) =>
+            c[cat]?.evidenceTypeFor(cat) == EvidenceType.usdaProcessVerified),
         isEmpty);
   });
 
@@ -67,7 +72,11 @@ void main() {
     expect(med.status, DisclosureStatus.known);
     expect(med.credibility, ClaimCredibility.usdaApproved);
     expect(med.displayCredibility, ClaimCredibility.usdaApproved);
-    expect(med.displayCredibility!.displayName, 'USDA Process Verified Program');
+    // Stored tier name is the plain "USDA program"; the evidence type shown
+    // for the claim is USDA AMS Process Verified.
+    expect(med.displayCredibility!.displayName, 'USDA program');
+    expect(med.evidenceTypeFor(FATCategory.medicine),
+        EvidenceType.usdaProcessVerified);
   });
 
   test('a non-class-name usdaApproved result is unaffected', () {

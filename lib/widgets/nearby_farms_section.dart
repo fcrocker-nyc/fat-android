@@ -14,6 +14,9 @@ class NearbyFarmsCopy {
   static const feedlotExplainer =
       'Large cattle feedlots within 50 miles of the processing plant that handled this beef, and whether EPA or the state has cited them for environmental violations. This describes the area around the processing plant. It does not mean this product’s cattle came from these feedlots, and it does not change the label’s disclosure count.';
 
+  static const notTheSource =
+      'Near this plant, not necessarily the source of this meat';
+
   /// Lookup finished without a usable response (network/HTTP/decode error)
   /// and there are no state permit lines.
   static const unavailable =

@@ -52,9 +52,13 @@ class _CorporateStructureCardState extends State<CorporateStructureCard> {
             children: [
               Icon(Icons.account_balance, size: 18, color: _ink),
               SizedBox(width: 8),
-              Text('Who Owns This Processing Plant',
-                  style: TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w900, color: _ink)),
+              Expanded(
+                child: Text('Who Owns This Processing Plant',
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        color: _ink)),
+              ),
             ],
           ),
           const SizedBox(height: 10),

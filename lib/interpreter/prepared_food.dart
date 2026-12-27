@@ -69,7 +69,7 @@ class PreparedFoodDetector {
 
   // Species keyword groups — whole-word matched so "ham" never fires inside
   // "hamburger" and "lamb" never fires inside "lambert".
-  static const Map<String, List<String>> _speciesKeywords = {
+  static const Map<String, List<String>> speciesKeywords = {
     'Beef': ['beef'],
     'Pork': ['pork', 'bacon', 'ham', 'pepperoni', 'prosciutto', 'chorizo'],
     'Chicken': ['chicken'],
@@ -134,7 +134,7 @@ class PreparedFoodDetector {
 
     // Distinct species named anywhere on the label.
     final species = <String>[];
-    _speciesKeywords.forEach((display, kws) {
+    speciesKeywords.forEach((display, kws) {
       if (kws.any((k) => _wordHit(text, k))) species.add(display);
     });
     // Seafood named alongside the meat (gumbo with sausage and shrimp).
@@ -333,7 +333,7 @@ class SeafoodPreparedDetector {
       if (kws.any((k) => PreparedFoodDetector._wordHit(text, k))) out.add(display);
     });
     if (out.isEmpty && PreparedFoodDetector._wordHit(text, 'fish')) out.add('Fish');
-    PreparedFoodDetector._speciesKeywords.forEach((display, kws) {
+    PreparedFoodDetector.speciesKeywords.forEach((display, kws) {
       if (kws.any((k) => PreparedFoodDetector._wordHit(text, k))) out.add(display);
     });
     return out;

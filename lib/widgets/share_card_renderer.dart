@@ -43,6 +43,10 @@ Future<bool> shareDisclosureCard(
   try {
     final overlay = Overlay.of(context, rootOverlay: true);
     final boundaryKey = GlobalKey();
+    // Load the logo first; the snapshot is taken after only a frame or two.
+    await precacheImage(
+        const AssetImage(DisclosureShareCard.logoAsset), context);
+    if (!context.mounted) return false;
 
     entry = OverlayEntry(
       builder: (_) => Positioned(
@@ -76,15 +80,9 @@ Future<bool> shareDisclosureCard(
       entry.remove();
       return false;
     }
-    // Ensure the boundary has actually painted.
-    var boundary = renderObject;
-    var tries = 0;
-    while (boundary.debugNeedsPaint && tries < 5) {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      tries++;
-    }
-
-    final image = await boundary.toImage(pixelRatio: 3.0);
+    // The frame above has painted the card. Do not check `debugNeedsPaint`
+    // here: it throws in release builds, and the share then loses its picture.
+    final image = await renderObject.toImage(pixelRatio: 3.0);
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
     entry.remove();

@@ -7,6 +7,8 @@ import 'learn_screen.dart';
 import 'service_case_capture_screen.dart';
 import '../menu/menu_screens.dart';
 import 'how_fat_works_screen.dart';
+import 'seller_questions_screen.dart';
+import '../interpreter/seller_questions.dart';
 
 class HomeScreen extends StatefulWidget {
   final VoidCallback onScanTap;
@@ -60,6 +62,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 12),
                     // MENU — restaurant menu claims; its own track (lib/menu/).
                     _menuCTA(context),
+                    const SizedBox(height: 12),
+                    // NO LABEL — questions for butchers, markets, fish counters.
+                    _sellerQuestionsLink(context),
                     const SizedBox(height: 20),
                     // QUICK LOOKUP — compact, directly under the scan CTA so a
                     // lookup can be started from Home without opening the tab.
@@ -428,6 +433,37 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  // ── Seller questions (no label to scan) ─────────────────────────────────
+
+  Widget _sellerQuestionsLink(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: OutlinedButton(
+        key: const Key('home.sellerQuestions'),
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const SellerQuestionsScreen()),
+        ),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: FATTheme.scanGreen,
+          padding: const EdgeInsets.all(14),
+          side: const BorderSide(color: FATTheme.scanGreen, width: 1.5),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+        child: const Row(children: [
+          Icon(Icons.question_answer, size: 22),
+          SizedBox(width: 12),
+          Expanded(
+            child: Text(SellerQuestions.homeLink,
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          ),
+          Icon(Icons.chevron_right, size: 20),
+        ]),
       ),
     );
   }

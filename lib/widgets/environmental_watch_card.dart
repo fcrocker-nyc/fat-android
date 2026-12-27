@@ -84,10 +84,9 @@ class EnvironmentalWatchCard extends StatelessWidget {
           ],
           const SizedBox(height: 10),
           const Text(
-            'Informational only — this never changes the product\'s FAT score. '
+            'Informational only — this never changes the disclosure count. '
             'Matters classified as litigation pending are allegations; no court '
-            'has adjudicated them. Only finalized enforcement records (EPA, '
-            'OSHA) carry scoring penalties.',
+            'has adjudicated them.',
             style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
