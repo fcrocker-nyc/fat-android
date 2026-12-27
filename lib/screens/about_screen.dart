@@ -3,7 +3,7 @@ import '../theme/fat_theme.dart';
 import '../widgets/brand_header.dart';
 import 'how_fat_works_screen.dart';
 
-/// Mirrors iOS AboutView — opened from the info button on the Home hero.
+/// Mirrors iOS AboutView — opened from the info button on Home.
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
@@ -32,38 +32,6 @@ class AboutScreen extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(16, 16, 16, 12),
               child: BrandHeader(),
             ),
-            // Hero (matches Home)
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
-                  child: SizedBox(
-                    height: 200,
-                    width: double.infinity,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Positioned.fill(
-                          child: Image.asset('assets/images/hero.jpg',
-                              fit: BoxFit.cover),
-                        ),
-                        const Text('ABOUT',
-                            style: TextStyle(
-                                fontFamily: FATTheme.headingFont, fontSize: 36,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                                shadows: [
-                                  Shadow(blurRadius: 3, color: Colors.black54)
-                                ])),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
             const Divider(
                 color: FATTheme.accentLine,
                 thickness: 2,

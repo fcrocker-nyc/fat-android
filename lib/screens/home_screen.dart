@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/fat_theme.dart';
 import '../data/lookup_router.dart';
@@ -40,7 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _heroImage(context),
+          _header(context),
           Expanded(
             child: SafeArea(
               top: false,
@@ -58,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     _scanCTA(context),
                     const SizedBox(height: 12),
                     // LOOSE FISH — service-case scan, directly under the main
-                    // scan pill and styled with the same forest-green fill.
+                    // scan pill and styled with the site's blue.
                     _looseFishCTA(context),
                     const SizedBox(height: 12),
                     // MENU — restaurant menu claims; its own track (lib/menu/).
@@ -89,95 +88,54 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ── Hero ────────────────────────────────────────────────────────────────
+  // ── Header ──────────────────────────────────────────────────────────────
 
-  Widget _heroImage(BuildContext context) {
+  Widget _header(BuildContext context) {
     return SafeArea(
       bottom: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
         child: Column(children: [
           const BrandHeader(),
-          const SizedBox(height: 12),
-          _heroPhoto(context),
-        ]),
-      ),
-    );
-  }
-
-  Widget _heroPhoto(BuildContext context) {
-    return ClipRRect(
-          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
-          child: SizedBox(
-            height: 190,
+          const SizedBox(height: 8),
+          Stack(alignment: Alignment.center, children: [
+            const Text('The FAT App',
+                style: TextStyle(
+                    fontFamily: FATTheme.headingFont,
+                    fontSize: 32,
+                    fontWeight: FontWeight.w700,
+                    color: FATTheme.navy)),
+            Align(
+              alignment: Alignment.centerRight,
+              child: IconButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AboutScreen()),
+                ),
+                tooltip: 'About FAT',
+                icon: const Icon(Icons.info,
+                    color: FATTheme.actionBlue, size: 26),
+              ),
+            ),
+          ]),
+          const SizedBox(height: 4),
+          Container(
             width: double.infinity,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: Image.asset('assets/images/hero.jpg',
-                      fit: BoxFit.cover),
-                ),
-                // Title text — bottom center
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 18,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: const [
-                      Text('The FAT App',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              fontFamily: FATTheme.headingFont, fontSize: 32,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                              shadows: [
-                                Shadow(blurRadius: 3, color: Colors.black54)
-                              ])),
-                    ],
-                  ),
-                ),
-                // Info button — top right
-                Positioned(
-                  top: 8,
-                  right: 16,
-                  child: GestureDetector(
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const AboutScreen()),
-                    ),
-                    child: const Padding(
-                      padding: EdgeInsets.all(8),
-                      child: Icon(Icons.info, color: Colors.white, size: 26),
-                    ),
-                  ),
-                ),
-                // Diagonal orange ribbon — top left
-                Positioned(
-                  top: 40,
-                  left: -30,
-                  child: Transform.rotate(
-                    angle: -35 * math.pi / 180,
-                    child: Container(
-                      width: 240,
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 5, horizontal: 24),
-                      color: FATTheme.gold,
-                      child: const Text(
-                        'Reads food where meat is just one of the ingredients',
-                        textAlign: TextAlign.center,
-                        maxLines: 3,
-                        style: TextStyle(
-                            fontSize: 10.5,
-                            height: 1.15,
-                            fontWeight: FontWeight.w800,
-                            color: FATTheme.navy),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 12),
+            decoration: BoxDecoration(
+              color: FATTheme.gold,
+              borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+            ),
+            child: const Text(
+              'Reads food where meat is just one of the ingredients',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: FATTheme.navy),
             ),
           ),
+        ]),
+      ),
     );
   }
 

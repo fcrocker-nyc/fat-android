@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:convert';
 import '../theme/fat_theme.dart';
+import '../widgets/page_title.dart';
 import '../data/brand_resolver.dart';
 import '../data/meat_brand_database.dart';
 import '../data/seafood_brand_database.dart';
@@ -419,7 +420,7 @@ class _LookupScreenState extends State<LookupScreen> {
         bottom: false,
         child: CustomScrollView(
           slivers: [
-            SliverToBoxAdapter(child: _hero()),
+            const SliverToBoxAdapter(child: PageTitle('LOOKUP')),
             SliverToBoxAdapter(child: _topRule()),
             SliverToBoxAdapter(child: _segmentedControl()),
             SliverToBoxAdapter(child: _lookupOverviewCard()),
@@ -431,40 +432,9 @@ class _LookupScreenState extends State<LookupScreen> {
     );
   }
 
-  // ── Hero ──────────────────────────────────────────────────────────────
-  Widget _hero() {
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
-          child: SizedBox(
-            height: 140,
-            width: double.infinity,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Positioned.fill(
-                    child:
-                        Image.asset('assets/images/hero.jpg', fit: BoxFit.cover)),
-                const Text('LOOKUP',
-                    style: TextStyle(
-                        fontFamily: FATTheme.headingFont, fontSize: 36,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                        shadows: [Shadow(blurRadius: 3, color: Colors.black54)])),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _topRule() => Container(
       height: 2,
-      margin: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       color: FATTheme.accentLine);
 
   Widget _segmentedControl() {

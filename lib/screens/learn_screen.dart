@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../interpreter/learn_outline.dart';
 import '../theme/fat_theme.dart';
+import '../widgets/page_title.dart';
 import 'how_fat_works_screen.dart';
 import 'service_case_schema_screen.dart';
 import 'shopkind_screen.dart';
@@ -2014,7 +2015,7 @@ class _LearnScreenState extends State<LearnScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _heroHeader(),
+            const PageTitle('LEARN'),
             Container(
               height: 2,
               margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -2076,47 +2077,6 @@ class _LearnScreenState extends State<LearnScreen> {
             const SizedBox(width: 8),
             const Icon(Icons.arrow_downward,
                 size: 16, color: Color(0x66000000)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _heroHeader() {
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
-              child: Image.asset(
-                'assets/images/hero.jpg',
-                height: 200,
-                width: double.infinity,
-                fit: BoxFit.cover,
-              ),
-            ),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
-              child: Container(
-                height: 200,
-                width: double.infinity,
-                color: Colors.black.withValues(alpha: 0.12),
-              ),
-            ),
-            const Text(
-              'LEARN',
-              style: TextStyle(
-                fontFamily: FATTheme.headingFont, fontSize: 36,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-                letterSpacing: 1,
-                shadows: [Shadow(blurRadius: 3, color: Colors.black54)],
-              ),
-            ),
           ],
         ),
       ),
