@@ -137,17 +137,17 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
     final (IconData icon, Color color, String text) = switch (_epa) {
       EpaOutcome.sharedOnFile => (
           Icons.info,
-          const Color(0xFF2C3E50),
+          FATTheme.navy,
           EpaService.sharedOnFileText
         ),
       EpaOutcome.violation => (
           Icons.warning_amber_rounded,
-          const Color(0xFFEA580C),
+          FATTheme.warning,
           'EPA (ECHO) environmental violations in the last 3 years (12 quarters)'
         ),
       EpaOutcome.clean => (
           Icons.verified_user_outlined,
-          FATTheme.scanGreen,
+          FATTheme.actionBlue,
           'No EPA (ECHO) environmental violations in the last 3 years (12 quarters)'
         ),
     };
@@ -160,14 +160,12 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('USDA Inspection Record',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+            style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 17, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-              color: FATTheme.primaryGreen,
-              borderRadius: BorderRadius.circular(16)),
+          decoration: FATTheme.card,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -205,9 +203,8 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
   }
 
   // ── Palette ────────────────────────────────────────────────────────────
-  static const _disclosureGreen = Color(0xFF34A853);
-  static const _fatGreen = FATTheme.primaryGreen;
-  static const _orange = FATTheme.fatOrange;
+  static const _disclosureGreen = FATTheme.disclosedGreen;
+  static const _orange = FATTheme.warning;
 
   static const _months = [
     'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -376,7 +373,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
     }
     final hh = p.humaneHandling;
     if (hh.isNotEmpty) {
-      rows.add(line(Icons.pets, const Color(0xFFEF8A2B), 'Humane handling', '${hh.length} noncompliance record(s)'));
+      rows.add(line(Icons.pets, FATTheme.warning, 'Humane handling', '${hh.length} noncompliance record(s)'));
     }
     if (p.hasResidues) {
       rows.add(line(Icons.biotech_outlined, const Color(0xFFC0392B), 'Chemical residue', '${p.residueCount} violation(s) on record'));
@@ -385,19 +382,19 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('USDA Inspection Record',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+            style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 17, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: FATTheme.primaryGreen, borderRadius: BorderRadius.circular(16)),
+          decoration: FATTheme.card,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(p.displayName,
                   style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
+                      fontFamily: FATTheme.headingFont, fontSize: 20,
+                      fontWeight: FontWeight.w700,
                       color: p.resolvedName == null ? Colors.grey : Colors.black)),
               if (p.fullAddress.isNotEmpty)
                 Text(p.fullAddress,
@@ -422,7 +419,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
               if (_oshaViolation)
                 _plantStatusRow(
                     Icons.warning_amber_rounded,
-                    const Color(0xFFEA580C),
+                    FATTheme.warning,
                     'OSHA worker-safety violations on record'),
             ],
           ),
@@ -442,7 +439,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
           onTap: () =>
               LabelImageViewer.open(context, _panelPaths, initialIndex: i),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
             child: Image.file(File(_panelPaths[i]),
                 height: 200,
                 fit: BoxFit.cover,
@@ -459,14 +456,14 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.blue.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
+        color: FATTheme.actionBlue.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+        border: Border.all(color: FATTheme.actionBlue.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.set_meal, size: 20, color: Colors.blue),
+          const Icon(Icons.set_meal, size: 20, color: FATTheme.actionBlue),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -506,14 +503,14 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.blue.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.blue.withValues(alpha: 0.45)),
+        color: FATTheme.actionBlue.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+        border: Border.all(color: FATTheme.actionBlue.withValues(alpha: 0.45)),
       ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.ramen_dining_outlined, size: 20, color: Colors.blue),
+          Icon(Icons.ramen_dining_outlined, size: 20, color: FATTheme.actionBlue),
           SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -523,7 +520,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
                     style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.blue)),
+                        color: FATTheme.actionBlue)),
                 SizedBox(height: 6),
                 Text(SeafoodPreparedDetector.bannerText,
                     style: TextStyle(fontSize: 14, height: 1.35)),
@@ -606,8 +603,8 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _fatGreen, width: 1.5),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+        border: Border.all(color: FATTheme.accentLine, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -615,8 +612,8 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
           Text(tally.summaryHeadline(preparedFood: result.isPreparedFood),
               key: const Key('disclosureHeadline'),
               style: const TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.w900,
+                  fontFamily: FATTheme.headingFont, fontSize: 30,
+                  fontWeight: FontWeight.w700,
                   color: Colors.black,
                   height: 1.1)),
           const SizedBox(height: 8),
@@ -743,7 +740,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('What We Checked',
-            style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
+            style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 28, fontWeight: FontWeight.w700)),
         InkWell(
           key: const Key('howFatWorksLink'),
           onTap: () => Navigator.push(
@@ -755,13 +752,13 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.help_outline, size: 16, color: Colors.blue),
+                Icon(Icons.help_outline, size: 16, color: FATTheme.actionBlue),
                 SizedBox(width: 5),
                 Text('How FAT works',
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Colors.blue)),
+                        color: FATTheme.actionBlue)),
               ],
             ),
           ),
@@ -784,7 +781,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
         if (websiteCats.isNotEmpty) ...[
           const SizedBox(height: 8),
           const Text('Website Only',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+              style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 14),
           ..._withSpacing(14, websiteCats.map(_websiteOnlyCard).toList()),
         ],
@@ -796,10 +793,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: _fatGreen,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: FATTheme.card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -909,7 +903,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
 
   Widget _detailLine(SeafoodDetailLine line) {
     final isFlag = line.kind == SeafoodDetailKind.flag;
-    const flagColor = Color(0xFFB45309);
+    const flagColor = FATTheme.warning;
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Row(
@@ -942,7 +936,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
                           style: const TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
-                              color: Colors.blue)),
+                              color: FATTheme.actionBlue)),
                     ),
                   ),
               ],
@@ -1015,10 +1009,7 @@ class _SeafoodResultsScreenState extends State<SeafoodResultsScreen> {
         child: Container(
           height: 52,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: _fatGreen,
-            borderRadius: BorderRadius.circular(12),
-          ),
+          decoration: FATTheme.card,
           child: Text(label,
               style: const TextStyle(
                   fontSize: 20,

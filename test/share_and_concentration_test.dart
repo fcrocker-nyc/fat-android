@@ -119,7 +119,11 @@ void main() {
             child: DisclosureShareCard(result: result))));
     final colors = tester
         .widgetList<Container>(find.byType(Container))
-        .map((c) => (c.decoration as BoxDecoration?)?.color ?? c.color)
+        .map((c) => switch (c.decoration) {
+              BoxDecoration(:final color) => color,
+              ShapeDecoration(:final color) => color,
+              _ => c.color,
+            })
         .whereType<Color>()
         .toSet();
     expect(colors, contains(DisclosureShareCard.disclosedGreen));

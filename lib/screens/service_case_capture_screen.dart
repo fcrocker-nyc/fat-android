@@ -267,8 +267,8 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
   }
 
   Color _chipColor(ConfidenceState s) => switch (s) {
-        ConfidenceState.known => FATTheme.successGreen,
-        ConfidenceState.partial => FATTheme.fatAmber,
+        ConfidenceState.known => FATTheme.disclosedGreen,
+        ConfidenceState.partial => FATTheme.partialAmber,
         ConfidenceState.unverified => FATTheme.fatRed,
         ConfidenceState.missing => FATTheme.textSecondary,
         ConfidenceState.notApplicable => FATTheme.usdaApprovedBlue,
@@ -280,9 +280,6 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text('Service-Case Capture'),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -298,7 +295,7 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
 
               // ── Gate: venue selector ──
               const Text('1. Where are you?',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                  style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 16, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               const Text(
                 'The venue gate runs first: it decides whether a missing origin placard is a compliance finding or a non-event.',
@@ -313,13 +310,13 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
                     .map((e) => ChoiceChip(
                           label: Text(e.display),
                           selected: _venue == e,
-                          selectedColor: FATTheme.scanGreen,
+                          selectedColor: FATTheme.actionBlue,
                           labelStyle: TextStyle(
                             color: _venue == e ? Colors.white : Colors.black,
                             fontWeight: FontWeight.w600,
                             fontSize: 13,
                           ),
-                          backgroundColor: FATTheme.primaryGreen,
+                          backgroundColor: FATTheme.cardFill,
                           onSelected: (_) => setState(() {
                             _venue = e;
                             if (_record != null) {
@@ -349,10 +346,10 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
 
               // ── Capture ──
               const Text('2. Photograph the placard',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                  style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 16, fontWeight: FontWeight.w700)),
               const SizedBox(height: 10),
               if (_processing) ...[
-                const Center(child: CircularProgressIndicator(color: FATTheme.scanGreen)),
+                const Center(child: CircularProgressIndicator(color: FATTheme.actionBlue)),
                 const SizedBox(height: 12),
                 const Center(
                     child: Text('Reading placard…',
@@ -362,13 +359,13 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
                   onPressed: () => _capture(ImageSource.camera),
                   icon: const Icon(Icons.camera_alt_outlined, size: 24),
                   label: const Text('Capture Placard',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+                      style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 20, fontWeight: FontWeight.w700)),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: FATTheme.scanGreen,
+                    backgroundColor: FATTheme.actionBlue,
                     foregroundColor: Colors.white,
                     minimumSize: const Size.fromHeight(58),
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -376,7 +373,7 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
                   onPressed: () => _capture(ImageSource.gallery),
                   icon: const Icon(Icons.photo_library_outlined, size: 18),
                   label: const Text('Choose from library'),
-                  style: TextButton.styleFrom(foregroundColor: FATTheme.scanGreen),
+                  style: TextButton.styleFrom(foregroundColor: FATTheme.actionBlue),
                 ),
               ],
 
@@ -386,7 +383,7 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: FATTheme.errorBGTint,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
                   ),
                   child: Row(children: [
                     const Icon(Icons.error_outline, color: FATTheme.errorRed),
@@ -415,7 +412,7 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('What the sign discloses',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+            style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 18, fontWeight: FontWeight.w700)),
         const SizedBox(height: 12),
         _card([
           _fieldRow('Market name', r.marketNameDisplayed ?? '—', ConfidenceState.known),
@@ -453,13 +450,13 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
           width: double.infinity,
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: FATTheme.scanGreen.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: FATTheme.scanGreen.withValues(alpha: 0.3)),
+            color: FATTheme.actionBlue.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+            border: Border.all(color: FATTheme.actionBlue.withValues(alpha: 0.3)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(tier.display,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: FATTheme.scanGreen)),
+                style: const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 16, fontWeight: FontWeight.w700, color: FATTheme.actionBlue)),
             if (r.enforcementLanes().isNotEmpty) ...[
               const SizedBox(height: 6),
               Text('Who oversees this sign: ${r.enforcementLanes().map(ServiceCaseRecord.laneDisplay).join(" · ")}',
@@ -483,13 +480,13 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: FATTheme.fatAmber.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: FATTheme.fatAmber.withValues(alpha: 0.4)),
+              color: FATTheme.partialAmber.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+              border: Border.all(color: FATTheme.partialAmber.withValues(alpha: 0.4)),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                const Icon(Icons.warning_amber_rounded, color: FATTheme.fatAmber, size: 18),
+                const Icon(Icons.warning_amber_rounded, color: FATTheme.partialAmber, size: 18),
                 const SizedBox(width: 6),
                 Text('Substitution risk: ${r.substitutionRiskBand}',
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
@@ -516,13 +513,13 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
           label: Text(
               _didSave ? 'Saved to History' : (_saving ? 'Saving…' : 'Save to History'),
               style: const TextStyle(
-                  fontSize: 18, fontWeight: FontWeight.w900, color: Colors.black)),
+                  fontFamily: FATTheme.headingFont, fontSize: 18, fontWeight: FontWeight.w700, color: Colors.black)),
           style: ElevatedButton.styleFrom(
-            backgroundColor: FATTheme.scanGreen,
-            disabledBackgroundColor: FATTheme.scanGreen.withValues(alpha: 0.5),
+            backgroundColor: FATTheme.actionBlue,
+            disabledBackgroundColor: FATTheme.actionBlue.withValues(alpha: 0.5),
             minimumSize: const Size.fromHeight(54),
             elevation: 0,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
           ),
         ),
         const SizedBox(height: 10),
@@ -531,8 +528,8 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
           icon: const Icon(Icons.refresh, size: 18),
           label: const Text('Capture another'),
           style: OutlinedButton.styleFrom(
-            foregroundColor: FATTheme.scanGreen,
-            side: const BorderSide(color: FATTheme.scanGreen),
+            foregroundColor: FATTheme.actionBlue,
+            side: const BorderSide(color: FATTheme.actionBlue),
             minimumSize: const Size.fromHeight(48),
           ),
         ),
@@ -543,8 +540,8 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
   Widget _card(List<Widget> rows) => Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: FATTheme.primaryGreen.withValues(alpha: 0.4),
-          borderRadius: BorderRadius.circular(14),
+          color: FATTheme.cardFill,
+          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         ),
         child: Column(
           children: [

@@ -19,7 +19,7 @@ class CutDetailCard extends StatelessWidget {
     Widget section(String title, String body) => Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF1B3A57))),
+            Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: FATTheme.navy)),
             const SizedBox(height: 4),
             Text(body, style: const TextStyle(fontSize: 15, height: 1.35)),
           ]),
@@ -28,7 +28,7 @@ class CutDetailCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: Colors.black12),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -38,9 +38,9 @@ class CutDetailCard extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text('${species?.name ?? cut.species} · ${primal?.name ?? cut.primal}'.toUpperCase(),
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: FATTheme.scanGreen)),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: FATTheme.actionBlue)),
         const SizedBox(height: 4),
-        Text(cut.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+        Text(cut.name, style: const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 24, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         Text(cut.about, style: const TextStyle(fontSize: 16, height: 1.35)),
         if (primal != null) section('Where it comes from', '${primal.name}: ${primal.about}'),
@@ -184,10 +184,10 @@ class _CutLookupTabState extends State<CutLookupTab> {
         ElevatedButton(
           onPressed: q.isEmpty ? null : _search,
           style: ElevatedButton.styleFrom(
-            backgroundColor: FATTheme.primaryGreen,
+            backgroundColor: FATTheme.actionBlue,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
           ),
           child: const Text('Search', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         ),
@@ -199,10 +199,10 @@ class _CutLookupTabState extends State<CutLookupTab> {
               label: Text(s.name),
               selected: _browsing == s.key,
               onSelected: (_) => setState(() => _browsing = _browsing == s.key ? null : s.key),
-              selectedColor: FATTheme.scanGreen,
+              selectedColor: FATTheme.actionBlue,
               labelStyle: TextStyle(
-                  fontWeight: FontWeight.w700, color: _browsing == s.key ? Colors.white : FATTheme.scanGreen),
-              backgroundColor: FATTheme.scanGreen.withValues(alpha: 0.12),
+                  fontWeight: FontWeight.w700, color: _browsing == s.key ? Colors.white : FATTheme.actionBlue),
+              backgroundColor: FATTheme.actionBlue.withValues(alpha: 0.12),
               side: BorderSide.none,
               showCheckmark: false,
             ),
@@ -250,7 +250,7 @@ class _CutLookupTabState extends State<CutLookupTab> {
       Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-            color: FATTheme.primaryGreen.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(14)),
+            color: FATTheme.cardFill, borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
         child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('What a cut name tells you', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
           SizedBox(height: 6),
@@ -268,12 +268,12 @@ class _CutLookupTabState extends State<CutLookupTab> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         onTap: () => Navigator.of(context)
             .push(MaterialPageRoute(builder: (_) => CutDetailScreen(cut: c, guide: g))),
         child: Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: const Color(0xFFF5F5F5), borderRadius: BorderRadius.circular(12)),
+          decoration: FATTheme.card,
           child: Row(children: [
             SizedBox(width: 72, height: 40, child: Image.asset(c.asset, fit: BoxFit.contain)),
             const SizedBox(width: 12),

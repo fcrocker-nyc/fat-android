@@ -16,10 +16,10 @@ import '../interpreter/product_identity.dart';
 import '../models/fat_models.dart';
 import '../theme/fat_theme.dart';
 
-const Color _darkBlue = Color(0xFF1F3A5F);
+const Color _darkBlue = FATTheme.navy;
 const Color _linkBlue = Color(0xFF1D4ED8);
-const Color _cardGray = Color(0xFFF2F2F7);
-const Color _borderGray = Color(0xFFD1D1D6);
+const Color _cardGray = FATTheme.cardFill;
+const Color _borderGray = FATTheme.accentLine;
 const Color _softGreen = Color(0xFFE8F8F0);
 
 Future<void> _open(String url) async {
@@ -29,7 +29,7 @@ Future<void> _open(String url) async {
 
 BoxDecoration _card(Color fill, Color border) => BoxDecoration(
   color: fill,
-  borderRadius: BorderRadius.circular(12),
+  borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
   border: Border.all(color: border),
 );
 
@@ -63,8 +63,8 @@ class LabelEvidenceSection extends StatelessWidget {
         const Text(
           'What the Label Discloses — Explained',
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w900,
+            fontFamily: FATTheme.headingFont, fontSize: 20,
+            fontWeight: FontWeight.w700,
             color: Colors.black,
           ),
         ),
@@ -333,7 +333,7 @@ class ProductIdentityCard extends StatelessWidget {
       key: const Key('productIdentityCard'),
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      decoration: _card(_softGreen, FATTheme.scanGreen.withValues(alpha: 0.4)),
+      decoration: _card(_softGreen, FATTheme.actionBlue.withValues(alpha: 0.4)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -343,15 +343,15 @@ class ProductIdentityCard extends StatelessWidget {
                 id.kind == ProductIdentityKind.cultivated
                     ? Icons.science_outlined
                     : Icons.eco_outlined,
-                color: FATTheme.scanGreen,
+                color: FATTheme.actionBlue,
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   id.kind.title,
                   style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
+                    fontFamily: FATTheme.headingFont, fontSize: 17,
+                    fontWeight: FontWeight.w700,
                     color: Colors.black,
                   ),
                 ),
@@ -408,9 +408,6 @@ class PlantBasedResultScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
         title: const Text('Not Scored as Meat'),
       ),
       body: SingleChildScrollView(
@@ -502,8 +499,8 @@ class _CultivatedStateLookupCardState extends State<CultivatedStateLookupCard> {
                     child: Text(
                       'Cultivated-Meat Rules in Your State',
                       style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
+                        fontFamily: FATTheme.headingFont, fontSize: 16,
+                        fontWeight: FontWeight.w700,
                         color: Colors.black,
                       ),
                     ),
@@ -592,7 +589,7 @@ class CultivatedStateRuleView extends StatelessWidget {
           style: TextStyle(
             fontSize: 14.5,
             fontWeight: FontWeight.w700,
-            color: rule.restricts ? FATTheme.fatOrange : FATTheme.scanGreen,
+            color: rule.restricts ? FATTheme.warning : FATTheme.actionBlue,
           ),
         ),
         const SizedBox(height: 4),
@@ -731,8 +728,8 @@ class CultivatedStatesContent extends StatelessWidget {
                       Text(
                         r.name,
                         style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
+                          fontFamily: FATTheme.headingFont, fontSize: 16,
+                          fontWeight: FontWeight.w700,
                           color: Colors.black,
                         ),
                       ),
@@ -775,9 +772,6 @@ class CultivatedStatesScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
         title: const Text('Cultivated Meat: State-by-State'),
       ),
       body: const SingleChildScrollView(
@@ -827,8 +821,8 @@ class IngredientGlossaryContent extends StatelessWidget {
                   Text(
                     rule.title,
                     style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
+                      fontFamily: FATTheme.headingFont, fontSize: 16,
+                      fontWeight: FontWeight.w700,
                       color: Colors.black,
                     ),
                   ),
@@ -863,9 +857,6 @@ class IngredientGlossaryScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
         title: const Text('Ingredients & Processing Explained'),
       ),
       body: const SingleChildScrollView(

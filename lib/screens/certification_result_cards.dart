@@ -23,6 +23,7 @@
 
 import 'package:flutter/material.dart';
 import '../models/fat_models.dart';
+import '../theme/fat_theme.dart';
 import '../interpreter/label_interpreter.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -35,7 +36,7 @@ class _CertColors {
   _CertColors._();
 
   // Greens
-  static const Color successGreen = Color(0xFF27AE60);
+  static const Color successGreen = FATTheme.disclosedGreen;
   static const Color successGreenSoft = Color(0xFFE7F6EE);
 
   // Ambers / oranges
@@ -49,13 +50,13 @@ class _CertColors {
   static const Color fatRedTint = Color(0xFFFCE7E7);
 
   // Blues
-  static const Color fatBlue = Color(0xFF2563EB);
-  static const Color certBlue = Color(0xFF1D4ED8);
-  static const Color certLightBlue = Color(0xFF3B82F6);
-  static const Color certPaleBlue = Color(0xFFDCE6FB);
+  static const Color fatBlue = FATTheme.actionBlue;
+  static const Color certBlue = FATTheme.actionBlue;
+  static const Color certLightBlue = FATTheme.actionBlue;
+  static const Color certPaleBlue = FATTheme.paleBlue;
 
   // Text / neutrals
-  static const Color fatDarkBlue = Color(0xFF1F2A44);
+  static const Color fatDarkBlue = FATTheme.navy;
   static const Color fatBodyText = Color(0xFF333333);
   static const Color fatGray = Color(0xFF6B7280);
   static const Color fatLightGray = Color(0xFF9CA3AF);
@@ -63,8 +64,8 @@ class _CertColors {
   static const Color secondary = Color(0xFF6B7280);
 
   // systemGray equivalents used as card backgrounds in the iOS views
-  static const Color systemGray6 = Color(0xFFF2F2F7);
-  static const Color systemGray4 = Color(0xFFD1D1D6);
+  static const Color systemGray6 = FATTheme.cardFill;
+  static const Color systemGray4 = FATTheme.accentLine;
   static const Color systemBackground = Color(0xFFFFFFFF);
 
   // Welfare tier colors (WelfareRating.colorHex in the iOS knowledge base)
@@ -75,7 +76,7 @@ class _CertColors {
   static const Color tierMarginal = Color(0xFFF1C40F);
   static const Color tierMisleading = Color(0xFFE74C3C);
 
-  static const Color green = Color(0xFF34A853);
+  static const Color green = FATTheme.disclosedGreen;
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -455,7 +456,7 @@ class GrassFedResultCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _CertColors.systemGray6,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: _CertColors.systemGray4),
       ),
       child: Column(
@@ -1143,7 +1144,7 @@ class _CertificationResultCardState extends State<CertificationResultCard> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _CertColors.certPaleBlue.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1157,8 +1158,8 @@ class _CertificationResultCardState extends State<CertificationResultCard> {
                 Expanded(
                   child: Text('Welfare Claims Detected',
                       style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w900,
+                          fontFamily: FATTheme.headingFont, fontSize: 24,
+                          fontWeight: FontWeight.w700,
                           color: _CertColors.certBlue)),
                 ),
               ],
@@ -1273,14 +1274,14 @@ class _CertificationCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: _CertColors.systemGray6,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Row(
@@ -1308,7 +1309,7 @@ class _CertificationCard extends StatelessWidget {
                           Row(
                             children: const [
                               Icon(Icons.visibility,
-                                  size: 14, color: Colors.orange),
+                                  size: 14, color: FATTheme.warning),
                               SizedBox(width: 4),
                               Expanded(
                                 child: Text(
@@ -1316,7 +1317,7 @@ class _CertificationCard extends StatelessWidget {
                                     style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
-                                        color: Colors.orange)),
+                                        color: FATTheme.warning)),
                               ),
                             ],
                           ),
@@ -1426,7 +1427,7 @@ class _UnverifiedClaimCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: _CertColors.systemGray6,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: _CertColors.danger.withValues(alpha: 0.3)),
       ),
       child: Column(
@@ -1434,7 +1435,7 @@ class _UnverifiedClaimCard extends StatelessWidget {
         children: [
           InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Row(
@@ -1957,7 +1958,7 @@ class PastureResultCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _CertColors.systemGray6,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: _CertColors.systemGray4),
       ),
       child: Column(
@@ -2412,7 +2413,7 @@ class RegenerativeResultCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _CertColors.systemGray6,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: _CertColors.systemGray4),
       ),
       child: Column(
@@ -2760,7 +2761,7 @@ class PoultryChillCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _CertColors.systemGray6,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: _CertColors.systemGray4),
       ),
       child: Column(
@@ -2972,7 +2973,7 @@ class GroundBeefContextCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _CertColors.systemGray6,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: _CertColors.systemGray4),
       ),
       child: Column(
@@ -3126,7 +3127,7 @@ class MechanicalTenderizationCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _CertColors.systemGray6,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: _CertColors.systemGray4),
       ),
       child: Column(

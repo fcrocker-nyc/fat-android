@@ -232,7 +232,7 @@ class _LookupScreenState extends State<LookupScreen> {
     return [
       if (resp.note != null) ...[
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.info, size: 18, color: Color(0xFF2C3E50)),
+          const Icon(Icons.info, size: 18, color: FATTheme.navy),
           const SizedBox(width: 8),
           Expanded(
             child: Text(resp.note!,
@@ -438,7 +438,7 @@ class _LookupScreenState extends State<LookupScreen> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
           child: SizedBox(
             height: 140,
             width: double.infinity,
@@ -450,8 +450,8 @@ class _LookupScreenState extends State<LookupScreen> {
                         Image.asset('assets/images/hero.jpg', fit: BoxFit.cover)),
                 const Text('LOOKUP',
                     style: TextStyle(
-                        fontSize: 36,
-                        fontWeight: FontWeight.w900,
+                        fontFamily: FATTheme.headingFont, fontSize: 36,
+                        fontWeight: FontWeight.w700,
                         color: Colors.white,
                         shadows: [Shadow(blurRadius: 3, color: Colors.black54)])),
               ],
@@ -465,7 +465,7 @@ class _LookupScreenState extends State<LookupScreen> {
   Widget _topRule() => Container(
       height: 2,
       margin: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-      color: FATTheme.primaryGreen);
+      color: FATTheme.accentLine);
 
   Widget _segmentedControl() {
     return Padding(
@@ -473,7 +473,7 @@ class _LookupScreenState extends State<LookupScreen> {
       child: Container(
         height: 44,
         decoration: BoxDecoration(
-          color: const Color(0xFFEFEFEF),
+          color: FATTheme.cardFill,
           borderRadius: BorderRadius.circular(9),
         ),
         child: Row(
@@ -522,10 +522,7 @@ class _LookupScreenState extends State<LookupScreen> {
       child: Container(
         key: const Key('lookupOverviewCard'),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: FATTheme.primaryGreen,
-          borderRadius: BorderRadius.circular(16),
-        ),
+        decoration: FATTheme.card,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -575,7 +572,7 @@ class _LookupScreenState extends State<LookupScreen> {
             color: selected ? Colors.white : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-                color: selected ? FATTheme.scanGreen : Colors.transparent,
+                color: selected ? FATTheme.actionBlue : Colors.transparent,
                 width: 1.5),
           ),
           child: Row(
@@ -585,7 +582,7 @@ class _LookupScreenState extends State<LookupScreen> {
                 width: 22,
                 child: Icon(_tabIcons[i],
                     size: 17,
-                    color: selected ? FATTheme.scanGreen : Colors.black54),
+                    color: selected ? FATTheme.actionBlue : Colors.black54),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -745,7 +742,7 @@ class _LookupScreenState extends State<LookupScreen> {
       key: const Key('seafoodSearchKindToggle'),
       height: 40,
       decoration: BoxDecoration(
-        color: const Color(0xFFEFEFEF),
+        color: FATTheme.cardFill,
         borderRadius: BorderRadius.circular(9),
       ),
       child: Row(
@@ -810,12 +807,12 @@ class _LookupScreenState extends State<LookupScreen> {
         children: [
           Row(children: [
             Icon(r.recognized ? Icons.set_meal : Icons.search,
-                color: r.recognized ? Colors.black : Colors.orange),
+                color: r.recognized ? Colors.black : FATTheme.warning),
             const SizedBox(width: 8),
             Expanded(
               child: Text(r.title,
                   style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.w900)),
+                      fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700)),
             ),
           ]),
           if (r.recognized) ...[
@@ -857,7 +854,7 @@ class _LookupScreenState extends State<LookupScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Icon(isFlag ? Icons.error : Icons.subdirectory_arrow_right,
-                size: 14, color: isFlag ? Colors.orange : Colors.black54),
+                size: 14, color: isFlag ? FATTheme.warning : Colors.black54),
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -876,7 +873,7 @@ class _LookupScreenState extends State<LookupScreen> {
                           style: const TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
-                              color: Colors.blue)),
+                              color: FATTheme.actionBlue)),
                     ),
                   ),
               ],
@@ -937,15 +934,15 @@ class _LookupScreenState extends State<LookupScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFC8C8C8)),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+        border: Border.all(color: FATTheme.accentLine),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(e.entity,
               style:
-                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+                  const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           Row(
             children: [
@@ -961,7 +958,7 @@ class _LookupScreenState extends State<LookupScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                      color: const Color(0xFFC83C3C),
+                      color: FATTheme.fatRed,
                       borderRadius: BorderRadius.circular(20)),
                   child: const Text('IMPORT ALERT',
                       style: TextStyle(
@@ -978,7 +975,7 @@ class _LookupScreenState extends State<LookupScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Icon(Icons.arrow_circle_right,
-                    size: 14, color: FATTheme.primaryGreen),
+                    size: 14, color: FATTheme.actionBlue),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(stage,
@@ -1065,13 +1062,13 @@ class _LookupScreenState extends State<LookupScreen> {
   Widget _sourceLink(String label, String url) => GestureDetector(
         onTap: () => _openUrl(url),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.public, size: 16, color: Colors.blue),
+          const Icon(Icons.public, size: 16, color: FATTheme.actionBlue),
           const SizedBox(width: 6),
           Text(label,
               style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue)),
+                  color: FATTheme.actionBlue)),
         ]),
       );
 
@@ -1090,7 +1087,7 @@ class _LookupScreenState extends State<LookupScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('About the Seafood FDA Lookup',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+            style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700)),
         const SizedBox(height: 12),
         const Text(
             'Roughly 80% of the seafood Americans eat is imported, and the public enforcement record is organized by regulated firm — not by the brand on the package. This registry surfaces FDA-visible seafood enforcement entities from the 2023–2025 public record: warning letters, import alerts, and import refusals, with their lifecycle timing and NOAA trade context.',
@@ -1136,10 +1133,10 @@ class _LookupScreenState extends State<LookupScreen> {
             const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: Color(0xFFC8C8C8))),
+            borderSide: const BorderSide(color: FATTheme.accentLine)),
         enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: Color(0xFFC8C8C8))),
+            borderSide: const BorderSide(color: FATTheme.accentLine)),
       ),
       onSubmitted: (_) => onSubmit?.call(),
     );
@@ -1154,8 +1151,8 @@ class _LookupScreenState extends State<LookupScreen> {
           height: 52,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: FATTheme.scanGreen,
-            borderRadius: BorderRadius.circular(12),
+            color: FATTheme.actionBlue,
+            borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
           ),
           child: _isLoading
               ? const SizedBox(
@@ -1202,7 +1199,7 @@ class _LookupScreenState extends State<LookupScreen> {
             style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFFB45309))),
+                color: FATTheme.warning)),
         Text(label,
             style: const TextStyle(
                 fontSize: 9, fontWeight: FontWeight.w600, color: Colors.grey)),
@@ -1211,7 +1208,7 @@ class _LookupScreenState extends State<LookupScreen> {
   }
 
   Widget _oshaCard(Map<String, dynamic> d) {
-    const amber = Color(0xFFB45309);
+    const amber = FATTheme.warning;
     final s = (d['summary'] as Map?) ?? {};
     int gi(String k) => ((s[k] ?? 0) as num).toInt();
     final penalties = ((s['current_penalties'] ?? 0) as num).toDouble();
@@ -1233,7 +1230,7 @@ class _LookupScreenState extends State<LookupScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: const Color(0xFFFFF8F0),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: amber, width: 1.5),
       ),
       child: Column(
@@ -1329,8 +1326,8 @@ class _LookupScreenState extends State<LookupScreen> {
         children: [
           Text(name,
               style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
+                  fontFamily: FATTheme.headingFont, fontSize: 24,
+                  fontWeight: FontWeight.w700,
                   color: resolved == null ? Colors.grey : null)),
           const SizedBox(height: 8),
           Container(
@@ -1353,13 +1350,13 @@ class _LookupScreenState extends State<LookupScreen> {
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.public, size: 16, color: Colors.blue),
+                Icon(Icons.public, size: 16, color: FATTheme.actionBlue),
                 SizedBox(width: 6),
                 Text('View Full Profile',
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Colors.blue)),
+                        color: FATTheme.actionBlue)),
               ],
             ),
           ),
@@ -1382,7 +1379,7 @@ class _LookupScreenState extends State<LookupScreen> {
           const SizedBox(height: 4),
           Text('${o.flag} ${o.name}',
               style:
-                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+                  const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           Text('${o.country} · ${o.marketSharePct.toStringAsFixed(0)}% market share'
               '${o.isTop3 ? ' · Top 3' : ''}',
@@ -1401,7 +1398,7 @@ class _LookupScreenState extends State<LookupScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: const [
-            Icon(Icons.error_outline, color: Colors.orange),
+            Icon(Icons.error_outline, color: FATTheme.warning),
             SizedBox(width: 8),
             Text('Establishment Not Found',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
@@ -1415,13 +1412,13 @@ class _LookupScreenState extends State<LookupScreen> {
             onTap: () => _openUrl(
                 'https://farmanimaltransparency.com/processor/$est'),
             child: const Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.public, size: 16, color: Colors.blue),
+              Icon(Icons.public, size: 16, color: FATTheme.actionBlue),
               SizedBox(width: 6),
               Text('Search on FAT Website',
                   style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Colors.blue)),
+                      color: FATTheme.actionBlue)),
             ]),
           ),
         ],
@@ -1439,7 +1436,7 @@ class _LookupScreenState extends State<LookupScreen> {
         children: [
           Text(b.brandName,
               style:
-                  const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                  const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           Text.rich(TextSpan(children: [
             TextSpan(
@@ -1466,7 +1463,7 @@ class _LookupScreenState extends State<LookupScreen> {
                   const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),
           Row(children: [
-            const Icon(Icons.apartment, size: 14, color: FATTheme.scanGreen),
+            const Icon(Icons.apartment, size: 14, color: FATTheme.actionBlue),
             const SizedBox(width: 6),
             Expanded(
               child: Text('Facilities: ${b.plantCount}',
@@ -1496,7 +1493,7 @@ class _LookupScreenState extends State<LookupScreen> {
           if (b.relatedBrands.isNotEmpty) ...[
             const SizedBox(height: 10),
             Row(children: [
-              const Icon(Icons.sell, size: 14, color: FATTheme.scanGreen),
+              const Icon(Icons.sell, size: 14, color: FATTheme.actionBlue),
               const SizedBox(width: 6),
               Text('Related Brands',
                   style: TextStyle(
@@ -1532,7 +1529,7 @@ class _LookupScreenState extends State<LookupScreen> {
         children: [
           Text(b.brandName,
               style:
-                  const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                  const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           Text.rich(TextSpan(children: [
             TextSpan(
@@ -1635,13 +1632,13 @@ class _LookupScreenState extends State<LookupScreen> {
             GestureDetector(
               onTap: () => _openUrl(b.fdaEnforcementURL!),
               child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.public, size: 16, color: Colors.blue),
+                Icon(Icons.public, size: 16, color: FATTheme.actionBlue),
                 SizedBox(width: 6),
                 Text('View FDA Enforcement History',
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Colors.blue)),
+                        color: FATTheme.actionBlue)),
               ]),
             ),
           ],
@@ -1656,7 +1653,7 @@ class _LookupScreenState extends State<LookupScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('About the EST Lookup',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+            style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
         const Text('USDA Establishment Numbers',
             style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
@@ -1685,7 +1682,7 @@ class _LookupScreenState extends State<LookupScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('About the Meat Brand Lookup',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+            style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700)),
         const SizedBox(height: 12),
         const Text(
             'Search by brand name or parent company to see corporate ownership, market position, processing plant locations, related brands, and regulatory history for major US meat companies.',
@@ -1716,7 +1713,7 @@ class _LookupScreenState extends State<LookupScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('About the Seafood Lookup',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+            style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700)),
         const SizedBox(height: 12),
         const Text(
             'Unlike meat and poultry, most retail seafood packaging does not include a federal establishment number. FDA facility registration numbers are internal administrative records and do not appear on consumer labels.',
@@ -1752,9 +1749,7 @@ class _LookupScreenState extends State<LookupScreen> {
   Widget _greenCard(Widget child) => Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-            color: FATTheme.primaryGreen,
-            borderRadius: BorderRadius.circular(16)),
+        decoration: FATTheme.card,
         child: child,
       );
 
@@ -1770,7 +1765,7 @@ class _LookupScreenState extends State<LookupScreen> {
           color: Colors.black.withValues(alpha: 0.65)));
 
   Widget _iconLabel(IconData icon, String t) => Row(children: [
-        Icon(icon, size: 13, color: FATTheme.scanGreen),
+        Icon(icon, size: 13, color: FATTheme.actionBlue),
         const SizedBox(width: 6),
         Text(t,
             style: TextStyle(
@@ -1782,7 +1777,7 @@ class _LookupScreenState extends State<LookupScreen> {
   Widget _iconLine(IconData icon, String t) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: FATTheme.scanGreen),
+          Icon(icon, size: 18, color: FATTheme.actionBlue),
           const SizedBox(width: 8),
           Expanded(
             child: Text(t,
@@ -1795,7 +1790,7 @@ class _LookupScreenState extends State<LookupScreen> {
   Widget _speciesTag(String s) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-            color: FATTheme.scanGreen, borderRadius: BorderRadius.circular(20)),
+            color: FATTheme.actionBlue, borderRadius: BorderRadius.circular(20)),
         child: Text(s,
             style: const TextStyle(
                 fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
@@ -1804,7 +1799,7 @@ class _LookupScreenState extends State<LookupScreen> {
   Widget _certTag(String s) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-            color: Colors.blue, borderRadius: BorderRadius.circular(20)),
+            color: FATTheme.actionBlue, borderRadius: BorderRadius.circular(20)),
         child: Text(s,
             style: const TextStyle(
                 fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white)),
@@ -1813,7 +1808,7 @@ class _LookupScreenState extends State<LookupScreen> {
   Widget _foreignWarning(String country) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.warning_amber, size: 16, color: Colors.orange),
+          const Icon(Icons.warning_amber, size: 16, color: FATTheme.warning),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
@@ -1829,12 +1824,12 @@ class _LookupScreenState extends State<LookupScreen> {
   Widget _regulatoryBox(String text) => Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-            color: Colors.orange.withValues(alpha: 0.12),
+            color: FATTheme.gold.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(10)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.error_outline, size: 14, color: Colors.orange),
+            const Icon(Icons.error_outline, size: 14, color: FATTheme.warning),
             const SizedBox(width: 6),
             Expanded(
               child: Text(text,
@@ -1852,7 +1847,7 @@ class _LookupScreenState extends State<LookupScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              const Icon(Icons.search, color: Colors.orange),
+              const Icon(Icons.search, color: FATTheme.warning),
               const SizedBox(width: 8),
               Text(title,
                   style: const TextStyle(
@@ -1867,15 +1862,13 @@ class _LookupScreenState extends State<LookupScreen> {
   Widget _infoBox(String title, List<String> items) => Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-            color: FATTheme.primaryGreen,
-            borderRadius: BorderRadius.circular(16)),
+        decoration: FATTheme.card,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(title,
                 style: const TextStyle(
-                    fontSize: 18, fontWeight: FontWeight.w900)),
+                    fontFamily: FATTheme.headingFont, fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
             for (final it in items)
               Padding(
@@ -1892,9 +1885,7 @@ class _LookupScreenState extends State<LookupScreen> {
       Container(
         width: double.infinity,
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-            color: FATTheme.primaryGreen,
-            borderRadius: BorderRadius.circular(16)),
+        decoration: FATTheme.card,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -170,7 +170,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       body: SafeArea(
         child: _loading
             ? const Center(
-                child: CircularProgressIndicator(color: FATTheme.scanGreen))
+                child: CircularProgressIndicator(color: FATTheme.actionBlue))
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -194,7 +194,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       child: Row(
         children: [
           const Text('History',
-              style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900)),
+              style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 34, fontWeight: FontWeight.w700)),
           const Spacer(),
           if (!_showMenus && !_showLookups && _results.isNotEmpty) ...[
             _filterButton(),
@@ -267,7 +267,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       child: Container(
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: const Color(0xFFE9E9EB),
+          color: FATTheme.cardFill,
           borderRadius: BorderRadius.circular(11),
         ),
         child: Row(
@@ -307,7 +307,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           Icon(
             count > 0 ? Icons.filter_list : Icons.filter_list_outlined,
             size: 28,
-            color: count > 0 ? FATTheme.scanGreen : Colors.black87,
+            color: count > 0 ? FATTheme.actionBlue : Colors.black87,
           ),
           if (count > 0)
             Positioned(
@@ -317,7 +317,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 padding: const EdgeInsets.all(4),
                 constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
                 decoration: const BoxDecoration(
-                  color: FATTheme.scanGreen,
+                  color: FATTheme.actionBlue,
                   shape: BoxShape.circle,
                 ),
                 child: Text('$count',
@@ -355,10 +355,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF2F2F2),
-          borderRadius: BorderRadius.circular(10),
-        ),
+        decoration: FATTheme.card,
         child: Row(
           children: [
             const Icon(Icons.search, color: Colors.black54, size: 20),
@@ -410,10 +407,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF2F2F2),
-          borderRadius: BorderRadius.circular(10),
-        ),
+        decoration: FATTheme.card,
         child: Row(
           children: [
             const Icon(Icons.search, color: Colors.black54, size: 20),
@@ -457,8 +451,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
             color: selected
-                ? FATTheme.scanGreen
-                : FATTheme.primaryGreen.withValues(alpha: 0.4),
+                ? FATTheme.actionBlue
+                : FATTheme.cardFill,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Row(
@@ -532,7 +526,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
           color: FATTheme.errorRed,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         ),
         child: const Icon(Icons.delete, color: Colors.white),
       ),
@@ -544,18 +538,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: FATTheme.primaryGreen.withValues(alpha: 0.25),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: FATTheme.primaryGreen),
+          color: FATTheme.cardFill,
+          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+          border: Border.all(color: FATTheme.accentLine),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CircleAvatar(
               radius: 23,
-              backgroundColor: FATTheme.scanGreen.withValues(alpha: 0.15),
+              backgroundColor: FATTheme.actionBlue.withValues(alpha: 0.15),
               child: Icon(r.category.icon,
-                  size: 22, color: FATTheme.scanGreen),
+                  size: 22, color: FATTheme.actionBlue),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -568,7 +562,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: FATTheme.scanGreen,
+                          color: FATTheme.actionBlue,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(r.category.shortName,
@@ -657,10 +651,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
         final thumb = rec.imagePaths.isNotEmpty && File(rec.imagePaths.first).existsSync()
             ? Image.file(File(rec.imagePaths.first), width: 56, height: 72, fit: BoxFit.cover)
             : const SizedBox(
-                width: 56, height: 72, child: Icon(Icons.restaurant_menu, color: FATTheme.scanGreen));
+                width: 56, height: 72, child: Icon(Icons.restaurant_menu, color: FATTheme.actionBlue));
         final d = rec.savedAt;
         return InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
           onTap: () => Navigator.of(context)
               .push(MaterialPageRoute(
                 builder: (_) => MenuDishesScreen(
@@ -670,7 +664,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           onLongPress: () => _confirmDeleteMenu(rec),
           child: Container(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: const Color(0xFFF5F5F5), borderRadius: BorderRadius.circular(14)),
+            decoration: FATTheme.card,
             child: Row(children: [
               ClipRRect(borderRadius: BorderRadius.circular(8), child: thumb),
               const SizedBox(width: 14),
@@ -679,7 +673,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   Row(children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(color: FATTheme.scanGreen, borderRadius: BorderRadius.circular(20)),
+                      decoration: BoxDecoration(color: FATTheme.actionBlue, borderRadius: BorderRadius.circular(20)),
                       child: const Text('MENU',
                           style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.white)),
                     ),
@@ -849,7 +843,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   ),
                   const Text('Filter History',
                       style: TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.w900)),
+                          fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 18),
 
                   // Product type
@@ -867,10 +861,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               horizontal: 14, vertical: 8),
                           decoration: BoxDecoration(
                             color: selected
-                                ? FATTheme.primaryGreen
-                                : FATTheme.primaryGreen.withValues(alpha: 0.18),
+                                ? FATTheme.accentLine
+                                : FATTheme.cardFill,
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: FATTheme.primaryGreen),
+                            border: Border.all(color: FATTheme.accentLine),
                           ),
                           child: Text(t.displayName,
                               style: TextStyle(
@@ -907,7 +901,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   const SizedBox(height: 4),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    activeThumbColor: FATTheme.scanGreen,
+                    activeThumbColor: FATTheme.actionBlue,
                     title: const Text('Show only flagged scans',
                         style: TextStyle(
                             fontSize: 15, fontWeight: FontWeight.w600)),
@@ -937,7 +931,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             padding:
                                 const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14)),
+                                borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
                           ),
                           child: const Text('Clear all',
                               style: TextStyle(fontWeight: FontWeight.bold)),
@@ -948,12 +942,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         child: ElevatedButton(
                           onPressed: () => Navigator.pop(ctx),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: FATTheme.scanGreen,
+                            backgroundColor: FATTheme.actionBlue,
                             foregroundColor: Colors.white,
                             padding:
                                 const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14)),
+                                borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
                           ),
                           child: const Text('Apply',
                               style: TextStyle(fontWeight: FontWeight.bold)),
@@ -991,10 +985,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF2F2F2),
-          borderRadius: BorderRadius.circular(10),
-        ),
+        decoration: FATTheme.card,
         child: Row(
           children: [
             Expanded(
@@ -1047,7 +1038,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             children: [
               Text(value,
                   style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.w900)),
+                      fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700)),
               const SizedBox(height: 2),
               Text(label,
                   textAlign: TextAlign.center,
@@ -1063,9 +1054,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: FATTheme.primaryGreen.withValues(alpha: 0.18),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: FATTheme.primaryGreen),
+          color: FATTheme.cardFill,
+          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+          border: Border.all(color: FATTheme.accentLine),
         ),
         child: Row(
           children: [
@@ -1142,23 +1133,23 @@ class _HistoryScreenState extends State<HistoryScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: FATTheme.primaryGreen.withValues(alpha: 0.25),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: FATTheme.primaryGreen),
+          color: FATTheme.cardFill,
+          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+          border: Border.all(color: FATTheme.accentLine),
         ),
         child: Row(
           children: [
             // Disclosure-count badge (count model — not a letter grade).
             CircleAvatar(
               radius: 24,
-              backgroundColor: const Color(0xFF34A853), // disclosure green
+              backgroundColor: FATTheme.disclosedGreen, // disclosure green
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text('${r.knownCount}',
                       style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
+                          fontFamily: FATTheme.headingFont, fontSize: 20,
+                          fontWeight: FontWeight.w700,
                           color: Colors.white,
                           height: 1.0)),
                   const Text('of 16',
@@ -1196,7 +1187,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: Colors.orange.withValues(alpha: 0.35),
+                            color: FATTheme.gold.withValues(alpha: 0.35),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: const Text('REVISED',
@@ -1219,7 +1210,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color: regMet
-                            ? FATTheme.primaryGreen
+                            ? FATTheme.accentLine
                             : FATTheme.errorBGTint,
                         borderRadius: BorderRadius.circular(20),
                       ),

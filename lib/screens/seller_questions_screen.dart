@@ -23,7 +23,7 @@ class _SellerQuestionsScreenState extends State<SellerQuestionsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: const Key('screen.sellerQuestions'),
-      backgroundColor: FATTheme.primaryGreen,
+      backgroundColor: FATTheme.pageBG,
       appBar: AppBar(title: const Text(SellerQuestions.title)),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -43,7 +43,7 @@ class _SellerQuestionsScreenState extends State<SellerQuestionsScreen> {
                   showSelectedIcon: false,
                   style: SegmentedButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: 0.4),
-                    selectedBackgroundColor: FATTheme.scanGreen,
+                    selectedBackgroundColor: FATTheme.actionBlue,
                     selectedForegroundColor: Colors.white,
                     foregroundColor: Colors.black,
                     padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -66,7 +66,7 @@ class _SellerQuestionsScreenState extends State<SellerQuestionsScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                 decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(14)),
+                    borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
                 child: Column(children: [
                   for (final (i, q) in _place.questions.indexed)
                     MergeSemantics(
@@ -79,9 +79,9 @@ class _SellerQuestionsScreenState extends State<SellerQuestionsScreen> {
                               width: 28,
                               child: Text('${i + 1}',
                                   style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w900,
-                                      color: FATTheme.scanGreen)),
+                                      fontFamily: FATTheme.headingFont, fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      color: FATTheme.actionBlue)),
                             ),
                             Expanded(
                               child: Text(q,
@@ -106,11 +106,11 @@ class _SellerQuestionsScreenState extends State<SellerQuestionsScreen> {
                 key: const Key('sellerQuestions.share'),
                 onPressed: () => Share.share(_place.shareText),
                 style: FilledButton.styleFrom(
-                  backgroundColor: FATTheme.scanGreen,
+                  backgroundColor: FATTheme.actionBlue,
                   foregroundColor: Colors.white,
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
                 ),
                 icon: const Icon(Icons.share_outlined),
                 label: const Text('Share these questions',

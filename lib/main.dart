@@ -189,7 +189,7 @@ class _FloatingFATTabBar extends StatelessWidget {
             final selected = selectedIndex == index;
             final item = _items[index];
             final color =
-                selected ? FATTheme.scanGreen : const Color(0xFF8E8E93);
+                selected ? FATTheme.actionBlue : const Color(0xFF8E8E93);
             return Expanded(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,

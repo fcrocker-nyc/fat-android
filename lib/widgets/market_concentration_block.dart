@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/market_concentration.dart';
 import '../data/pork_owner_database.dart';
+import '../theme/fat_theme.dart';
 
 /// Compact "Market concentration" block near the top of a meat result
 /// (mirrors iOS MarketConcentrationBlock). Informational only.
@@ -10,8 +11,8 @@ class MarketConcentrationBlock extends StatelessWidget {
   const MarketConcentrationBlock(
       {super.key, required this.summary, this.onSeeDetails});
 
-  static const _ink = Color(0xFF1B2938);
-  static const _alertInk = Color(0xFFB45309);
+  static const _ink = FATTheme.navy;
+  static const _alertInk = FATTheme.warning;
 
   Color get _classColor {
     final hhi = MarketHHI.estimatedFull(summary.species);
@@ -27,7 +28,7 @@ class MarketConcentrationBlock extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8F9F6),
+        color: FATTheme.cardFill,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: _ink.withValues(alpha: 0.18)),
       ),
@@ -81,9 +82,9 @@ class MarketConcentrationBlock extends StatelessWidget {
                     style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: Colors.blue)),
+                        color: FATTheme.actionBlue)),
                 SizedBox(width: 4),
-                Icon(Icons.arrow_downward, size: 14, color: Colors.blue),
+                Icon(Icons.arrow_downward, size: 14, color: FATTheme.actionBlue),
               ]),
             ),
           ],

@@ -43,8 +43,8 @@ class AskTheBrandCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: FATTheme.scanGreen, width: 1.5),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+        border: Border.all(color: FATTheme.actionBlue, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,8 +55,8 @@ class AskTheBrandCard extends StatelessWidget {
             Expanded(
               child: Text(AskTheBrand.cardTitle,
                   style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
+                      fontFamily: FATTheme.headingFont, fontSize: 20,
+                      fontWeight: FontWeight.w700,
                       color: Colors.black)),
             ),
           ]),
@@ -85,17 +85,17 @@ class AskTheBrandCard extends StatelessWidget {
 
 const _buttonText = TextStyle(fontSize: 17, fontWeight: FontWeight.bold);
 final _shape =
-    RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+    RoundedRectangleBorder(borderRadius: BorderRadius.circular(FATTheme.cornerRadius));
 final _filled = FilledButton.styleFrom(
-  backgroundColor: FATTheme.scanGreen,
+  backgroundColor: FATTheme.actionBlue,
   foregroundColor: Colors.white,
   minimumSize: const Size.fromHeight(48),
   shape: _shape,
 );
 final _outlined = OutlinedButton.styleFrom(
-  foregroundColor: FATTheme.scanGreen,
+  foregroundColor: FATTheme.actionBlue,
   minimumSize: const Size.fromHeight(48),
-  side: const BorderSide(color: FATTheme.scanGreen, width: 1.5),
+  side: const BorderSide(color: FATTheme.actionBlue, width: 1.5),
   shape: _shape,
 );
 
@@ -161,8 +161,8 @@ class _AskTheBrandScreenState extends State<AskTheBrandScreen> {
         header: true,
         child: Text(text,
             style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
+                fontFamily: FATTheme.headingFont, fontSize: 18,
+                fontWeight: FontWeight.w700,
                 color: Colors.black)),
       );
 
@@ -171,7 +171,7 @@ class _AskTheBrandScreenState extends State<AskTheBrandScreen> {
       key: Key('askTheBrand.q.${q.id}'),
       value: _selected.contains(q.id),
       onChanged: (_) => _toggle(q.id),
-      activeColor: FATTheme.scanGreen,
+      activeColor: FATTheme.actionBlue,
       controlAffinity: ListTileControlAffinity.leading,
       contentPadding: const EdgeInsets.symmetric(horizontal: 6),
       title: Text(q.topic,
@@ -196,9 +196,6 @@ class _AskTheBrandScreenState extends State<AskTheBrandScreen> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text(AskTheBrand.cardTitle),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -209,8 +206,8 @@ class _AskTheBrandScreenState extends State<AskTheBrandScreen> {
               _heading('Choose what to ask'),
               const SizedBox(height: 10),
               Material(
-                color: const Color(0xFFF1F2EF),
-                borderRadius: BorderRadius.circular(14),
+                color: FATTheme.cardFill,
+                borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
                 clipBehavior: Clip.antiAlias,
                 child: Column(children: [
                   for (final q in widget.questions) ...[
@@ -226,8 +223,8 @@ class _AskTheBrandScreenState extends State<AskTheBrandScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFBBBBBB)),
+                  borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+                  border: Border.all(color: FATTheme.accentLine),
                 ),
                 child: SelectableText(
                   ready ? message : 'Choose at least one question.',

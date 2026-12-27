@@ -52,7 +52,7 @@ class _Head extends _Block {
   @override
   Widget build() => Text(
         text,
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+        style: const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 18, fontWeight: FontWeight.w700),
       );
 }
 
@@ -126,7 +126,7 @@ class _Box extends _Block {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.75),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,7 +134,8 @@ class _Box extends _Block {
             if (heading != null) ...[
               Text(heading!,
                   style: TextStyle(
-                      fontSize: headingSize, fontWeight: FontWeight.w900)),
+                      fontFamily: FATTheme.headingFont,
+                      fontSize: headingSize, fontWeight: FontWeight.w700)),
               const SizedBox(height: 10),
             ],
             for (int i = 0; i < children.length; i++) ...[
@@ -258,7 +259,7 @@ class _CertifierCard extends _Block {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(
-              color: FATTheme.primaryGreen,
+              color: FATTheme.cardFill,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(verdict,
@@ -270,8 +271,8 @@ class _CertifierCard extends _Block {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: FATTheme.primaryGreen.withValues(alpha: 0.35),
-              borderRadius: BorderRadius.circular(12),
+              color: FATTheme.cardFill,
+              borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
             ),
             child: Text(detail,
                 style: const TextStyle(fontSize: 15, height: 1.4)),
@@ -293,7 +294,7 @@ class _OwnershipTable extends _Block {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+              style: const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           Text(hhi,
               style: const TextStyle(
@@ -352,7 +353,7 @@ class _OwnerCard extends _Block {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.75),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -368,7 +369,7 @@ class _OwnerCard extends _Block {
                     children: [
                       Text(owner,
                           style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w900)),
+                              fontFamily: FATTheme.headingFont, fontSize: 16, fontWeight: FontWeight.w700)),
                       Text(country,
                           style: const TextStyle(
                               fontSize: 13,
@@ -1432,14 +1433,14 @@ final List<_LearnTopic> _articles = <_LearnTopic>[
           _HhiThresholdRow(
             range: '< 1,000',
             label: 'Unconcentrated',
-            color: FATTheme.successGreen,
+            color: FATTheme.disclosedGreen,
             description:
                 'Many competitors, with no firm holding a very large share.',
           ),
           _HhiThresholdRow(
             range: '1,000–1,800',
             label: 'Moderately Concentrated',
-            color: FATTheme.fatOrange,
+            color: FATTheme.warning,
             description:
                 'A smaller number of firms hold much of the market.',
           ),
@@ -1459,7 +1460,7 @@ final List<_LearnTopic> _articles = <_LearnTopic>[
               industry: 'Pork',
               score: '~1,620',
               status: 'Moderate',
-              color: FATTheme.fatOrange),
+              color: FATTheme.warning),
           _HhiIndustryRow(
               industry: 'Beef',
               score: '~2,000',
@@ -1469,7 +1470,7 @@ final List<_LearnTopic> _articles = <_LearnTopic>[
               industry: 'Chicken',
               score: '~1,300',
               status: 'Moderate',
-              color: FATTheme.fatOrange),
+              color: FATTheme.warning),
         ],
       ),
       const _Para(
@@ -1790,13 +1791,13 @@ final List<_LearnTopic> _articles = <_LearnTopic>[
         children: const [
           _TierRow(
               icon: Icons.check_circle,
-              color: FATTheme.successGreen,
+              color: FATTheme.disclosedGreen,
               title: 'known',
               description:
                   'A legally mandated fact captured legibly from the placard, or a hard key resolved to a record. Applies to origin, method, shellfish cert.'),
           _TierRow(
               icon: Icons.adjust,
-              color: FATTheme.fatAmber,
+              color: FATTheme.partialAmber,
               title: 'partial',
               description:
                   'Captured but ambiguous, or a named value that cannot be verified beyond the sign. Applies to the Seafood List name match.'),
@@ -2017,7 +2018,7 @@ class _LearnScreenState extends State<LearnScreen> {
             Container(
               height: 2,
               margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              color: FATTheme.primaryGreen,
+              color: FATTheme.accentLine,
             ),
             _organizedHeader(),
             _tocHeader(),
@@ -2039,7 +2040,7 @@ class _LearnScreenState extends State<LearnScreen> {
         children: [
           Text(
             LearnOutline.introHeading,
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+            style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700),
           ),
           SizedBox(height: 8),
           Text(
@@ -2090,7 +2091,7 @@ class _LearnScreenState extends State<LearnScreen> {
           alignment: Alignment.center,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
               child: Image.asset(
                 'assets/images/hero.jpg',
                 height: 200,
@@ -2099,7 +2100,7 @@ class _LearnScreenState extends State<LearnScreen> {
               ),
             ),
             ClipRRect(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
               child: Container(
                 height: 200,
                 width: double.infinity,
@@ -2109,8 +2110,8 @@ class _LearnScreenState extends State<LearnScreen> {
             const Text(
               'LEARN',
               style: TextStyle(
-                fontSize: 36,
-                fontWeight: FontWeight.w900,
+                fontFamily: FATTheme.headingFont, fontSize: 36,
+                fontWeight: FontWeight.w700,
                 color: Colors.white,
                 letterSpacing: 1,
                 shadows: [Shadow(blurRadius: 3, color: Colors.black54)],
@@ -2130,7 +2131,7 @@ class _LearnScreenState extends State<LearnScreen> {
         children: [
           Text(
             'Table of Contents',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+            style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700),
           ),
           SizedBox(height: 4),
           Text(
@@ -2163,8 +2164,8 @@ class _LearnSectionContent extends StatelessWidget {
               child: Text(
                 section.heading,
                 style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
+                    fontFamily: FATTheme.headingFont, fontSize: 18,
+                    fontWeight: FontWeight.w700,
                     color: Colors.black),
               ),
             ),
@@ -2208,8 +2209,8 @@ class _LearnSectionContent extends StatelessWidget {
 
   Widget _rows(List<_LearnTopic> topics, BuildContext context) {
     return Material(
-      color: FATTheme.primaryGreen,
-      borderRadius: BorderRadius.circular(14),
+      color: FATTheme.cardFill,
+      borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
@@ -2219,7 +2220,7 @@ class _LearnSectionContent extends StatelessWidget {
                 height: 1,
                 thickness: 1,
                 indent: 48,
-                color: Color(0x40FFFFFF),
+                color: FATTheme.hairline,
               ),
             _row(topics[i], context),
           ],
@@ -2277,11 +2278,7 @@ class _LearnSectionScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: FATTheme.primaryGreen,
-        foregroundColor: Colors.black,
-        elevation: 0,
-        title: const Text('Learn',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+        title: const Text('Learn'),
       ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 40),
@@ -2300,19 +2297,10 @@ class _LearnDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: FATTheme.primaryGreen,
+      backgroundColor: FATTheme.pageBG,
       appBar: AppBar(
-        backgroundColor: FATTheme.primaryGreen,
-        foregroundColor: Colors.black,
-        elevation: 0,
         title: Text(
-          topic.title,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: Colors.black,
-          ),
-        ),
+          topic.title),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -2339,7 +2327,7 @@ class _LearnDetailScreen extends StatelessWidget {
                 'farmanimaltransparency.com',
                 style: TextStyle(
                   fontSize: 13,
-                  color: FATTheme.scanGreen,
+                  color: FATTheme.actionBlue,
                   fontWeight: FontWeight.w600,
                 ),
               ),

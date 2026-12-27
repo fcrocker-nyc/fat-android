@@ -8,8 +8,8 @@ import '../theme/fat_theme.dart';
 // UI for fat/v1/establishments results. Mirrors the SwiftUI views in
 // iOS FATAppMVP2/EstablishmentsService.swift.
 
-const _disclosureGreen = Color(0xFF34A853);
-const _darkBlue = Color(0xFF2C3E50);
+const _disclosureGreen = FATTheme.disclosedGreen;
+const _darkBlue = FATTheme.navy;
 
 Future<void> _open(String? url) async {
   final uri = url == null ? null : Uri.tryParse(url);
@@ -42,7 +42,7 @@ class EstablishmentRecordRows extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = plant;
-    const warn = Color(0xFFEA580C);
+    const warn = FATTheme.warning;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -90,15 +90,13 @@ class EstablishmentPlantCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-          color: FATTheme.primaryGreen,
-          borderRadius: BorderRadius.circular(16)),
+      decoration: FATTheme.card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(p.name.isEmpty ? FsisPlantNames.notOnFileText : p.name,
               style:
-                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+                  const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -131,13 +129,13 @@ class EstablishmentPlantCard extends StatelessWidget {
             GestureDetector(
               onTap: () => _open(p.recordUrl),
               child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.public, size: 16, color: Colors.blue),
+                Icon(Icons.public, size: 16, color: FATTheme.actionBlue),
                 SizedBox(width: 6),
                 Text('Full USDA inspection record',
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Colors.blue)),
+                        color: FATTheme.actionBlue)),
               ]),
             ),
           ],

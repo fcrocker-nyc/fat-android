@@ -11,6 +11,7 @@
 
 import 'package:flutter/material.dart';
 import 'montana_data.dart';
+import '../theme/fat_theme.dart';
 
 class MontanaOriginResult {
   bool processedInMontana;
@@ -130,7 +131,7 @@ class MontanaOriginCard extends StatelessWidget {
         SizedBox(width: 8),
         Text('Montana Connection',
             style: TextStyle(
-                fontSize: 18, fontWeight: FontWeight.w900, color: _mtBlue)),
+                fontFamily: FATTheme.headingFont, fontSize: 18, fontWeight: FontWeight.w700, color: _mtBlue)),
       ]),
       const SizedBox(height: 10),
     ];
@@ -202,7 +203,7 @@ class MontanaOriginCard extends StatelessWidget {
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
         color: _mtBlueBg,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: _mtBlue.withValues(alpha: 0.35), width: 1.5),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),

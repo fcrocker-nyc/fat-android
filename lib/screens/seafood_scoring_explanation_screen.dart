@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../interpreter/disclosure_status.dart';
 import '../widgets/disclosure_share_card.dart';
+import '../theme/fat_theme.dart';
 
 /// Single source of truth for the in-app explanation of the FAT Score (seafood).
 /// Verbatim port of iOS FATSeafoodScoringExplanationView.
@@ -9,29 +10,22 @@ import '../widgets/disclosure_share_card.dart';
 class SeafoodScoringExplanationScreen extends StatelessWidget {
   const SeafoodScoringExplanationScreen({super.key});
 
-  static const Color _green = Color.fromRGBO(36, 138, 90, 1);
-  static const Color _amber = Color.fromRGBO(220, 154, 30, 1);
-  static const Color _red = Color.fromRGBO(200, 60, 60, 1);
-  static const Color _blue = Color.fromRGBO(46, 110, 175, 1);
+  static const Color _green = FATTheme.disclosedGreen;
+  static const Color _amber = FATTheme.partialAmber;
+  static const Color _red = FATTheme.fatRed;
+  static const Color _blue = FATTheme.notApplicableBlue;
   static const Color _ink = Colors.black;
-  static const Color _muted = Color.fromRGBO(80, 80, 80, 1);
-  static const Color _pageBG = Color.fromRGBO(246, 244, 232, 1);
+  static const Color _muted = FATTheme.textSecondary;
+  static const Color _pageBG = FATTheme.pageBG;
 
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: ThemeData(brightness: Brightness.light),
+      data: FATTheme.themeData,
       child: Scaffold(
         backgroundColor: _pageBG,
         appBar: AppBar(
-          backgroundColor: _pageBG,
-          foregroundColor: _ink,
-          elevation: 0,
-          title: const Text('How FAT Scores Seafood Labels',
-              style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: _ink)),
+          title: const Text('How FAT Scores Seafood Labels'),
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -76,7 +70,7 @@ class SeafoodScoringExplanationScreen extends StatelessWidget {
       children: const [
         Text('The FAT Score — Seafood',
             style: TextStyle(
-                fontSize: 26, fontWeight: FontWeight.w900, color: _ink)),
+                fontFamily: FATTheme.headingFont, fontSize: 26, fontWeight: FontWeight.w700, color: _ink)),
         SizedBox(height: 8),
         Text(
           'FAT evaluates seafood labels using the same three-step model that drives every meat score: what information is disclosed, how credible the claim is, and what the public record says about the entities behind the product. The 16-category framework is structurally identical — what changes are the categories themselves, adapted to the regulatory, supply-chain, and species-identification realities of seafood.',
@@ -366,7 +360,7 @@ class SeafoodScoringExplanationScreen extends StatelessWidget {
         _gradeRow('A',
             range: '80–100',
             desc: 'Comprehensive disclosure, strongly backed claims',
-            color: const Color.fromRGBO(52, 168, 83, 1)),
+            color: FATTheme.disclosedGreen),
         const SizedBox(height: 10),
         _gradeRow('B',
             range: '65–79',
@@ -431,7 +425,7 @@ class SeafoodScoringExplanationScreen extends StatelessWidget {
               style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: Color.fromRGBO(36, 138, 90, 1))),
+                  color: FATTheme.disclosedGreen)),
         ],
       ),
     );
@@ -441,7 +435,7 @@ class SeafoodScoringExplanationScreen extends StatelessWidget {
 
   Widget _sectionHeader(String text) {
     return Text(text,
-        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900));
+        style: const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 20, fontWeight: FontWeight.w700));
   }
 
   Widget _statusRow({
@@ -592,7 +586,7 @@ class SeafoodScoringExplanationScreen extends StatelessWidget {
           alignment: Alignment.center,
           child: Text(grade,
               style: TextStyle(
-                  fontSize: 22, fontWeight: FontWeight.w900, color: color)),
+                  fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700, color: color)),
         ),
         const SizedBox(width: 12),
         Expanded(

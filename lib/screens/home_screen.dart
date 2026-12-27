@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/fat_theme.dart';
 import '../data/lookup_router.dart';
+import '../widgets/brand_header.dart';
 import 'about_screen.dart';
 import 'learn_screen.dart';
 import 'service_case_capture_screen.dart';
@@ -71,7 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     _quickLookupCard(),
                     const SizedBox(height: 20),
                     const Divider(
-                      color: FATTheme.primaryGreen,
+                      color: FATTheme.accentLine,
                       thickness: 2,
                       indent: 16,
                       endIndent: 16,
@@ -94,11 +95,21 @@ class _HomeScreenState extends State<HomeScreen> {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: Column(children: [
+          const BrandHeader(),
+          const SizedBox(height: 12),
+          _heroPhoto(context),
+        ]),
+      ),
+    );
+  }
+
+  Widget _heroPhoto(BuildContext context) {
+    return ClipRRect(
+          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
           child: SizedBox(
-            height: 240,
+            height: 190,
             width: double.infinity,
             child: Stack(
               children: [
@@ -110,25 +121,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 Positioned(
                   left: 0,
                   right: 0,
-                  bottom: 24,
+                  bottom: 18,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: const [
                       Text('The FAT App',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                              fontSize: 32,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                              shadows: [
-                                Shadow(blurRadius: 3, color: Colors.black54)
-                              ])),
-                      SizedBox(height: 4),
-                      Text('Farm Animal Transparency',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              fontSize: 23,
-                              fontWeight: FontWeight.w900,
+                              fontFamily: FATTheme.headingFont, fontSize: 32,
+                              fontWeight: FontWeight.w700,
                               color: Colors.white,
                               shadows: [
                                 Shadow(blurRadius: 3, color: Colors.black54)
@@ -160,7 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       width: 240,
                       padding: const EdgeInsets.symmetric(
                           vertical: 5, horizontal: 24),
-                      color: Colors.orange,
+                      color: FATTheme.gold,
                       child: const Text(
                         'Reads food where meat is just one of the ingredients',
                         textAlign: TextAlign.center,
@@ -169,7 +170,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontSize: 10.5,
                             height: 1.15,
                             fontWeight: FontWeight.w800,
-                            color: Colors.white),
+                            color: FATTheme.navy),
                       ),
                     ),
                   ),
@@ -177,8 +178,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-        ),
-      ),
     );
   }
 
@@ -189,9 +188,9 @@ class _HomeScreenState extends State<HomeScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
-        color: FATTheme.scanGreen.withValues(alpha: 0.06),
-        border: Border.all(color: FATTheme.scanGreen.withValues(alpha: 0.35)),
-        borderRadius: BorderRadius.circular(12),
+        color: FATTheme.actionBlue.withValues(alpha: 0.06),
+        border: Border.all(color: FATTheme.actionBlue.withValues(alpha: 0.35)),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
       ),
       child: Column(
         children: [
@@ -214,7 +213,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: FATTheme.scanGreen),
+                  color: FATTheme.actionBlue),
             ),
           ),
         ],
@@ -226,19 +225,19 @@ class _HomeScreenState extends State<HomeScreen> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 15, color: FATTheme.scanGreen),
+        Icon(icon, size: 15, color: FATTheme.actionBlue),
         const SizedBox(width: 6),
         Text(label,
             style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
-                color: FATTheme.scanGreen)),
+                color: FATTheme.actionBlue)),
       ],
     );
   }
 
   Widget _divider() => Container(
-      height: 28, width: 1, color: FATTheme.scanGreen.withValues(alpha: 0.3));
+      height: 28, width: 1, color: FATTheme.actionBlue.withValues(alpha: 0.3));
 
   // ── Scan CTA ────────────────────────────────────────────────────────────
 
@@ -249,8 +248,8 @@ class _HomeScreenState extends State<HomeScreen> {
         width: double.infinity,
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
         decoration: BoxDecoration(
-          color: FATTheme.scanGreen,
-          borderRadius: BorderRadius.circular(16),
+          color: FATTheme.gold,
+          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         ),
         child: Column(
           children: [
@@ -264,13 +263,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.center_focus_weak,
-                          color: Colors.white, size: 26),
+                          color: FATTheme.navy, size: 26),
                       SizedBox(width: 14),
                       Text(HomeScanText.title,
                           style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white)),
+                              fontFamily: FATTheme.headingFont, fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: FATTheme.navy)),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -281,7 +280,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         fontSize: 14,
                         height: 1.3,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white.withValues(alpha: 0.95)),
+                        color: FATTheme.navy),
                   ),
                 ],
               ),
@@ -295,16 +294,16 @@ class _HomeScreenState extends State<HomeScreen> {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.menu_book, color: Colors.white, size: 16),
+                  Icon(Icons.menu_book, color: FATTheme.navy, size: 16),
                   SizedBox(width: 6),
                   Flexible(
                     child: Text(HomeScanText.learnMore,
                         style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: FATTheme.navy,
                             decoration: TextDecoration.underline,
-                            decorationColor: Colors.white)),
+                            decorationColor: FATTheme.navy)),
                   ),
                 ],
               ),
@@ -329,8 +328,8 @@ class _HomeScreenState extends State<HomeScreen> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           decoration: BoxDecoration(
-            color: FATTheme.scanGreen,
-            borderRadius: BorderRadius.circular(16),
+            color: FATTheme.actionBlue,
+            borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -342,8 +341,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   Expanded(
                     child: Text('Scan Loose Fish at a Counter',
                         style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900,
+                            fontFamily: FATTheme.headingFont, fontSize: 20,
+                            fontWeight: FontWeight.w700,
                             color: Colors.white)),
                   ),
                 ],
@@ -402,8 +401,8 @@ class _HomeScreenState extends State<HomeScreen> {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF2C3E50),
-            borderRadius: BorderRadius.circular(16),
+            color: FATTheme.navy,
+            borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -415,8 +414,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   Expanded(
                     child: Text('Scan a Restaurant Menu',
                         style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900,
+                            fontFamily: FATTheme.headingFont, fontSize: 20,
+                            fontWeight: FontWeight.w700,
                             color: Colors.white)),
                   ),
                 ],
@@ -449,11 +448,11 @@ class _HomeScreenState extends State<HomeScreen> {
           MaterialPageRoute(builder: (_) => const SellerQuestionsScreen()),
         ),
         style: OutlinedButton.styleFrom(
-          foregroundColor: FATTheme.scanGreen,
+          foregroundColor: FATTheme.actionBlue,
           padding: const EdgeInsets.all(14),
-          side: const BorderSide(color: FATTheme.scanGreen, width: 1.5),
+          side: const BorderSide(color: FATTheme.actionBlue, width: 1.5),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
         ),
         child: const Row(children: [
           Icon(Icons.question_answer, size: 22),
@@ -487,8 +486,8 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: FATTheme.scanGreen,
-          borderRadius: BorderRadius.circular(16),
+          color: FATTheme.navy,
+          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -499,8 +498,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 SizedBox(width: 8),
                 Text('Quick Lookup',
                     style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
+                        fontFamily: FATTheme.headingFont, fontSize: 16,
+                        fontWeight: FontWeight.w700,
                         color: Colors.white)),
               ],
             ),
@@ -528,11 +527,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           horizontal: 12, vertical: 12),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFFCCCCCC)),
+                        borderSide: const BorderSide(color: FATTheme.accentLine),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFFCCCCCC)),
+                        borderSide: const BorderSide(color: FATTheme.accentLine),
                       ),
                     ),
                   ),
@@ -551,7 +550,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: FATTheme.scanGreen)),
+                            color: FATTheme.actionBlue)),
                   ),
                 ),
               ],
@@ -574,24 +573,21 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: FATTheme.primaryGreen,
-            borderRadius: BorderRadius.circular(14),
-          ),
+          decoration: FATTheme.card,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: const [
               Row(
                 children: [
-                  Icon(Icons.list_alt, size: 22, color: FATTheme.scanGreen),
+                  Icon(Icons.list_alt, size: 22, color: FATTheme.actionBlue),
                   SizedBox(width: 12),
                   Expanded(
                     child: Text('How FAT Works',
                         style: TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.w900)),
+                            fontFamily: FATTheme.headingFont, fontSize: 20, fontWeight: FontWeight.w700)),
                   ),
                   Icon(Icons.chevron_right,
-                      size: 20, color: FATTheme.scanGreen),
+                      size: 20, color: FATTheme.actionBlue),
                 ],
               ),
               SizedBox(height: 8),
