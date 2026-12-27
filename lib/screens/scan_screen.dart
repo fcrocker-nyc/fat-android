@@ -640,6 +640,7 @@ class _ScanScreenState extends State<ScanScreen> {
                 style: TextStyle(
                   fontFamily: FATTheme.headingFont, fontSize: 44,
                   fontWeight: FontWeight.w700,
+                  color: FATTheme.navy,
                 ),
               ),
               const SizedBox(height: 18),

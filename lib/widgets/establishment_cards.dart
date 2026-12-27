@@ -8,7 +8,6 @@ import '../theme/fat_theme.dart';
 // UI for fat/v1/establishments results. Mirrors the SwiftUI views in
 // iOS FATAppMVP2/EstablishmentsService.swift.
 
-const _disclosureGreen = FATTheme.disclosedGreen;
 const _darkBlue = FATTheme.navy;
 
 Future<void> _open(String? url) async {
@@ -46,18 +45,18 @@ class EstablishmentRecordRows extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _row(Icons.warning_amber_rounded, p.recalls > 0 ? warn : _disclosureGreen,
+        _row(Icons.warning_amber_rounded, p.recalls > 0 ? warn : FATTheme.actionBlue,
             'Recalls: ${p.recalls}'),
         _row(Icons.campaign_outlined,
-            p.publicHealthAlerts > 0 ? warn : _disclosureGreen,
+            p.publicHealthAlerts > 0 ? warn : FATTheme.actionBlue,
             'Public health alerts: ${p.publicHealthAlerts}'),
-        _row(Icons.checklist, _disclosureGreen,
+        _row(Icons.checklist, FATTheme.actionBlue,
             'Inspection tasks: ${p.inspectionTasks} (noncompliance records: ${p.noncomplianceRecords}, memoranda of interview: ${p.memorandaOfInterview})'),
         _row(Icons.biotech_outlined,
-            p.residueViolations > 0 ? warn : _disclosureGreen,
+            p.residueViolations > 0 ? warn : FATTheme.actionBlue,
             'Residue violations: ${p.residueViolations}'),
         if (p.salmonellaLine != null)
-          _row(Icons.science_outlined, _disclosureGreen,
+          _row(Icons.science_outlined, FATTheme.actionBlue,
               'Salmonella category — ${p.salmonellaLine}'),
         if (p.latestRecallLine != null)
           _row(Icons.history, warn, 'Latest recall: ${p.latestRecallLine}'),
@@ -74,7 +73,7 @@ class EstablishmentPlantCard extends StatelessWidget {
   Widget _line(IconData icon, String text) => Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, size: 18, color: _disclosureGreen),
+          Icon(icon, size: 18, color: FATTheme.actionBlue),
           const SizedBox(width: 8),
           Expanded(
             child: Text(text,
@@ -101,7 +100,7 @@ class EstablishmentPlantCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-                color: _disclosureGreen,
+                color: FATTheme.actionBlue,
                 borderRadius: BorderRadius.circular(20)),
             child: Text('USDA EST. ${p.establishmentNumber}',
                 style: const TextStyle(

@@ -194,7 +194,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       child: Row(
         children: [
           const Text('History',
-              style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 34, fontWeight: FontWeight.w700)),
+              style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 34, fontWeight: FontWeight.w700, color: FATTheme.navy)),
           const Spacer(),
           if (!_showMenus && !_showLookups && _results.isNotEmpty) ...[
             _filterButton(),
