@@ -42,6 +42,7 @@ void main() {
     expect(_contrast(Colors.white, FATTheme.navy), greaterThan(4.5));
     expect(_contrast(Colors.white, FATTheme.actionBlue), greaterThan(4.5));
     expect(_contrast(FATTheme.navy, FATTheme.gold), greaterThan(4.5));
+    expect(_contrast(FATTheme.actionBlue, FATTheme.lightBlue), greaterThan(4.5));
   });
 
   test('no two statuses share a color, and none is the button color', () {

@@ -57,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     _scanCTA(context),
                     const SizedBox(height: 12),
                     // LOOSE FISH — service-case scan, directly under the main
-                    // scan pill and styled with the site's blue.
+                    // scan pill, in the same light blue as the header.
                     _looseFishCTA(context),
                     const SizedBox(height: 12),
                     // MENU — restaurant menu claims; its own track (lib/menu/).
@@ -100,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
         margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
         padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
         decoration: BoxDecoration(
-          color: FATTheme.headerBlue,
+          color: FATTheme.lightBlue,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(children: [
@@ -283,7 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           decoration: BoxDecoration(
-            color: FATTheme.actionBlue,
+            color: FATTheme.lightBlue,
             borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
           ),
           child: Column(
@@ -291,14 +291,14 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.storefront, color: Colors.white, size: 24),
+                  Icon(Icons.storefront, color: FATTheme.navy, size: 24),
                   SizedBox(width: 12),
                   Expanded(
                     child: Text('Scan Loose Fish at a Counter',
                         style: TextStyle(
                             fontFamily: FATTheme.headingFont, fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white)),
+                            color: FATTheme.navy)),
                   ),
                 ],
               ),
@@ -310,7 +310,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(
                     fontSize: 14,
                     height: 1.3,
-                    color: Colors.white.withValues(alpha: 0.92)),
+                    color: FATTheme.ink),
               ),
               const SizedBox(height: 12),
               // Learn link — own hit target so it doesn't trigger the scan.
@@ -320,16 +320,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.menu_book, color: Colors.white, size: 16),
+                    Icon(Icons.menu_book, color: FATTheme.actionBlue, size: 16),
                     SizedBox(width: 6),
                     Flexible(
                       child: Text('How FAT reads a counter placard — Learn more',
                           style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                              color: FATTheme.actionBlue,
                               decoration: TextDecoration.underline,
-                              decorationColor: Colors.white)),
+                              decorationColor: FATTheme.actionBlue)),
                     ),
                   ],
                 ),
@@ -356,7 +356,7 @@ class _HomeScreenState extends State<HomeScreen> {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: FATTheme.navy,
+            color: FATTheme.lightBlue,
             borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
           ),
           child: Column(
@@ -364,14 +364,14 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.restaurant_menu, color: Colors.white, size: 24),
+                  Icon(Icons.restaurant_menu, color: FATTheme.navy, size: 24),
                   SizedBox(width: 12),
                   Expanded(
                     child: Text('Scan a Restaurant Menu',
                         style: TextStyle(
                             fontFamily: FATTheme.headingFont, fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white)),
+                            color: FATTheme.navy)),
                   ),
                 ],
               ),
@@ -382,7 +382,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(
                     fontSize: 14,
                     height: 1.3,
-                    color: Colors.white.withValues(alpha: 0.92)),
+                    color: FATTheme.ink),
               ),
             ],
           ),
