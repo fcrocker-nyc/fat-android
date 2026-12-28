@@ -178,7 +178,7 @@ class HowFATWorksScreen extends StatelessWidget {
   Widget _independenceCard() {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: FATTheme.card,
+      decoration: FATTheme.box,
       child: const Text(
         'Independent · No ads · No sponsors. FAT reports disclosure, not the product — so there is nothing for a brand to buy its way out of.',
         style: TextStyle(
@@ -194,7 +194,7 @@ class HowFATWorksScreen extends StatelessWidget {
   Widget _disclosureCard() {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: FATTheme.card,
+      decoration: FATTheme.box,
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -235,7 +235,7 @@ class HowFATWorksScreen extends StatelessWidget {
   Widget _stepCard(int number, String title, String body) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: FATTheme.card,
+      decoration: FATTheme.box,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -318,7 +318,7 @@ class HowFATWorksScreen extends StatelessWidget {
   Widget _paragraphView(int number, String title, String body) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: FATTheme.card,
+      decoration: FATTheme.box,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

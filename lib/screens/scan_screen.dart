@@ -21,6 +21,7 @@ import 'results_screen.dart';
 import 'seafood_results_screen.dart';
 import 'service_case_capture_screen.dart';
 import '../widgets/label_evidence_cards.dart';
+import '../widgets/page_title.dart';
 
 /// Every camera-based scan the app offers. The Scan tab lists all of them;
 /// keep in step with the iOS `ScanOption` in ScanView.swift.
@@ -521,8 +522,8 @@ class _ScanScreenState extends State<ScanScreen> {
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: FATTheme.actionBlue,
-              foregroundColor: Colors.white,
+              backgroundColor: FATTheme.gold,
+              foregroundColor: FATTheme.navy,
               minimumSize: const Size.fromHeight(56),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
@@ -538,7 +539,7 @@ class _ScanScreenState extends State<ScanScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: FATTheme.cardFill,
+        color: FATTheme.lightBlue,
         borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         child: InkWell(
           key: Key('scanOption.${option.name}'),
@@ -560,7 +561,7 @@ class _ScanScreenState extends State<ScanScreen> {
                         style: const TextStyle(
                           fontFamily: FATTheme.headingFont, fontSize: 17,
                           fontWeight: FontWeight.w700,
-                          color: Colors.black,
+                          color: FATTheme.navy,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -629,31 +630,15 @@ class _ScanScreenState extends State<ScanScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 40),
-              const Text(
+              const PageTitle(
                 'Scan',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: FATTheme.headingFont, fontSize: 44,
-                  fontWeight: FontWeight.w700,
-                  color: FATTheme.navy,
-                ),
+                subtitle: 'Choose what you are pointing the camera at.',
+                margin: EdgeInsets.only(top: 8, bottom: 18),
               ),
-              const SizedBox(height: 18),
-              const Text(
-                'Choose what you are pointing the camera at.',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                  height: 1.18,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
               if (_isProcessing) ...[
                 const Center(
                   child: CircularProgressIndicator(color: FATTheme.actionBlue),
@@ -678,8 +663,11 @@ class _ScanScreenState extends State<ScanScreen> {
                         fontFamily: FATTheme.headingFont, fontSize: 23, fontWeight: FontWeight.w700),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: FATTheme.actionBlue,
-                    foregroundColor: Colors.white,
+                    // Amber marks the next step: scan, then evaluate.
+                    backgroundColor:
+                        _staged.isEmpty ? FATTheme.gold : FATTheme.actionBlue,
+                    foregroundColor:
+                        _staged.isEmpty ? FATTheme.navy : Colors.white,
                     minimumSize: const Size.fromHeight(66),
                     elevation: 0,
                     shape: RoundedRectangleBorder(

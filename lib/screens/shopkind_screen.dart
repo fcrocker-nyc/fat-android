@@ -103,7 +103,7 @@ class ShopKindContent extends StatelessWidget {
           key: const Key('shopKindCriteria'),
           width: double.infinity,
           padding: const EdgeInsets.all(16),
-          decoration: FATTheme.card,
+          decoration: FATTheme.box,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

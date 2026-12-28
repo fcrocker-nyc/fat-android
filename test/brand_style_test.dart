@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fat_app/theme/fat_theme.dart';
 import 'package:fat_app/widgets/brand_header.dart';
+import 'package:fat_app/widgets/page_title.dart';
 
 double _contrast(Color a, Color b) {
   final x = a.computeLuminance(), y = b.computeLuminance();
@@ -42,7 +43,18 @@ void main() {
     expect(_contrast(Colors.white, FATTheme.navy), greaterThan(4.5));
     expect(_contrast(Colors.white, FATTheme.actionBlue), greaterThan(4.5));
     expect(_contrast(FATTheme.navy, FATTheme.gold), greaterThan(4.5));
-    expect(_contrast(FATTheme.actionBlue, FATTheme.lightBlue), greaterThan(4.5));
+  });
+
+  test('text reads clearly on the light blue boxes', () {
+    for (final c in [
+      FATTheme.navy,
+      FATTheme.ink,
+      FATTheme.actionBlue,
+      FATTheme.textSecondary,
+      FATTheme.errorRed,
+    ]) {
+      expect(_contrast(c, FATTheme.lightBlue), greaterThan(4.5), reason: '$c');
+    }
   });
 
   test('no two statuses share a color, and none is the button color', () {
@@ -54,6 +66,17 @@ void main() {
     await tester.pumpWidget(const MaterialApp(
         home: Center(child: SizedBox(width: 288, child: BrandHeader()))));
     expect(find.text(BrandHeader.name), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a page title with buttons fits a narrow phone', (tester) async {
+    tester.view.physicalSize = const Size(320, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(
+        home: Scaffold(
+            body: PageTitle('History', actions: [Text('Clear All')]))));
+    expect(find.text('Clear All'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -137,7 +137,7 @@ class _MenuScanScreenState extends State<MenuScanScreen> {
           _bigButton(
             icon: Icons.photo_camera,
             label: _pages.isEmpty ? 'Photograph Menu' : 'Add Another Page',
-            color: FATTheme.actionBlue,
+            isNextStep: _pages.isEmpty,
             onTap: () => _add(ImageSource.camera),
           ),
           const SizedBox(height: 12),
@@ -208,7 +208,7 @@ class _MenuScanScreenState extends State<MenuScanScreen> {
             _bigButton(
               icon: null,
               label: _reading ? 'Reading menu…' : 'Read Menu',
-              color: _menuBlue,
+              isNextStep: true,
               onTap: _reading ? null : _read,
               busy: _reading,
             ),
@@ -216,7 +216,7 @@ class _MenuScanScreenState extends State<MenuScanScreen> {
           const SizedBox(height: 18),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: FATTheme.card,
+            decoration: FATTheme.box,
             child: Row(children: [
               const Text('Dining in',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
@@ -256,27 +256,30 @@ class _MenuScanScreenState extends State<MenuScanScreen> {
   Widget _bigButton({
     required IconData? icon,
     required String label,
-    required Color color,
+    required bool isNextStep,
     required VoidCallback? onTap,
     bool busy = false,
   }) {
+    // Amber marks the next step: photograph, then read.
+    final fill = isNextStep ? FATTheme.gold : FATTheme.actionBlue;
+    final ink = isNextStep ? FATTheme.navy : Colors.white;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
+        decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           if (busy)
-            const SizedBox(
+            SizedBox(
                 width: 18,
                 height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                child: CircularProgressIndicator(strokeWidth: 2, color: ink))
           else if (icon != null)
-            Icon(icon, color: Colors.white),
+            Icon(icon, color: ink),
           const SizedBox(width: 10),
           Text(label,
-              style: const TextStyle(
-                  color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+              style: TextStyle(
+                  color: ink, fontSize: 20, fontWeight: FontWeight.w800)),
         ]),
       ),
     );
@@ -672,12 +675,12 @@ class MenuDishScreen extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                  color: FATTheme.actionBlue, borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
+                  color: FATTheme.gold, borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
               child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(Icons.forum, color: Colors.white),
+                Icon(Icons.forum, color: FATTheme.navy),
                 SizedBox(width: 10),
                 Text('Questions for the table',
-                    style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+                    style: TextStyle(color: FATTheme.navy, fontSize: 18, fontWeight: FontWeight.w800)),
               ]),
             ),
           ),
@@ -1174,7 +1177,7 @@ class MenuReadTipsPill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: FATTheme.actionBlue.withValues(alpha: 0.12),
+          color: FATTheme.lightBlue,
           borderRadius: BorderRadius.circular(20),
         ),
         child: const Row(mainAxisSize: MainAxisSize.min, children: [

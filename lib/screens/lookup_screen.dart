@@ -421,7 +421,6 @@ class _LookupScreenState extends State<LookupScreen> {
         child: CustomScrollView(
           slivers: [
             const SliverToBoxAdapter(child: PageTitle('LOOKUP')),
-            SliverToBoxAdapter(child: _topRule()),
             SliverToBoxAdapter(child: _segmentedControl()),
             SliverToBoxAdapter(child: _lookupOverviewCard()),
             SliverToBoxAdapter(child: _tabContent()),
@@ -431,11 +430,6 @@ class _LookupScreenState extends State<LookupScreen> {
       ),
     );
   }
-
-  Widget _topRule() => Container(
-      height: 2,
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      color: FATTheme.accentLine);
 
   Widget _segmentedControl() {
     return Padding(
@@ -492,7 +486,7 @@ class _LookupScreenState extends State<LookupScreen> {
       child: Container(
         key: const Key('lookupOverviewCard'),
         padding: const EdgeInsets.all(12),
-        decoration: FATTheme.card,
+        decoration: FATTheme.box,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1121,7 +1115,7 @@ class _LookupScreenState extends State<LookupScreen> {
           height: 52,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: FATTheme.actionBlue,
+            color: FATTheme.gold,
             borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
           ),
           child: _isLoading
@@ -1129,12 +1123,12 @@ class _LookupScreenState extends State<LookupScreen> {
                   width: 22,
                   height: 22,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white))
+                      strokeWidth: 2, color: FATTheme.navy))
               : Text(label,
                   style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white)),
+                      color: FATTheme.navy)),
         ),
       ),
     );
@@ -1832,7 +1826,7 @@ class _LookupScreenState extends State<LookupScreen> {
   Widget _infoBox(String title, List<String> items) => Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
-        decoration: FATTheme.card,
+        decoration: FATTheme.box,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1855,7 +1849,7 @@ class _LookupScreenState extends State<LookupScreen> {
       Container(
         width: double.infinity,
         padding: const EdgeInsets.all(14),
-        decoration: FATTheme.card,
+        decoration: FATTheme.box,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

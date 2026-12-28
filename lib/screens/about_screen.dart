@@ -20,7 +20,7 @@ class AboutScreen extends StatelessWidget {
                 style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white)),
+                    color: FATTheme.navy)),
           ),
         ],
       ),
@@ -28,15 +28,15 @@ class AboutScreen extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 24),
         child: Column(
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 12),
-              child: BrandHeader(),
+            Container(
+              margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: FATTheme.lightBlue,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const BrandHeader(),
             ),
-            const Divider(
-                color: FATTheme.accentLine,
-                thickness: 2,
-                indent: 16,
-                endIndent: 16),
             const SizedBox(height: 18),
             _sectionCard('Farm Animal Transparency',
                 'Farm Animal Transparency (FAT) exists to improve consumer understanding of meat and seafood labels.\n\nRather than focusing on marketing language, FAT focuses on what labels actually disclose — and what they omit.'),
@@ -61,7 +61,7 @@ class AboutScreen extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(16),
-      decoration: FATTheme.card,
+      decoration: FATTheme.box,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -79,7 +79,7 @@ class AboutScreen extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(16),
-      decoration: FATTheme.card,
+      decoration: FATTheme.box,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -33,54 +33,62 @@ class ResultNameHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _nameBlock(
-          'Brand',
-          brand,
-          missing: ResultName.brandMissing,
-          note: brand == null
-              ? ResultName.brandMissingNote
-              : ResultName.brandNote,
-          size: 32,
-          valueKey: const Key('resultBrand'),
-        ),
-        const SizedBox(height: 14),
-        _nameBlock(
-          'Product',
-          product,
-          missing: ResultName.productMissing,
-          note: product == null
-              ? ResultName.productMissingNote
-              : ResultName.productNote,
-          size: 24,
-          valueKey: const Key('resultProduct'),
-        ),
-        const SizedBox(height: 14),
-        Row(children: [
-          Text(date,
-              style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black)),
-          if (isRevised) ...[
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: FATTheme.gold.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(20),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: FATTheme.lightBlue,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _nameBlock(
+            'Brand',
+            brand,
+            missing: ResultName.brandMissing,
+            note: brand == null
+                ? ResultName.brandMissingNote
+                : ResultName.brandNote,
+            size: 32,
+            valueKey: const Key('resultBrand'),
+          ),
+          const SizedBox(height: 14),
+          _nameBlock(
+            'Product',
+            product,
+            missing: ResultName.productMissing,
+            note: product == null
+                ? ResultName.productMissingNote
+                : ResultName.productNote,
+            size: 24,
+            valueKey: const Key('resultProduct'),
+          ),
+          const SizedBox(height: 14),
+          Row(children: [
+            Text(date,
+                style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: FATTheme.ink)),
+            if (isRevised) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: FATTheme.gold,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text('REVISED',
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.black)),
               ),
-              child: const Text('REVISED',
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.black)),
-            ),
-          ],
-        ]),
-      ],
+            ],
+          ]),
+        ],
+      ),
     );
   }
 
@@ -100,7 +108,7 @@ class ResultNameHeader extends StatelessWidget {
               style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black.withValues(alpha: 0.6))),
+                  color: FATTheme.textSecondary)),
           const SizedBox(height: 2),
           Text(value ?? missing,
               key: valueKey,
@@ -110,13 +118,13 @@ class ResultNameHeader extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                   height: 1.15,
                   color:
-                      Colors.black.withValues(alpha: value == null ? 0.6 : 1))),
+                      value == null ? FATTheme.textSecondary : FATTheme.navy)),
           const SizedBox(height: 2),
           Text(note,
               style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: Colors.black.withValues(alpha: 0.7))),
+                  color: FATTheme.textSecondary)),
         ],
       ),
     );
@@ -207,7 +215,7 @@ class AnimalCareShortcut extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       key: const Key('animalCareShortcut'),
-      color: FATTheme.actionBlue.withValues(alpha: 0.25),
+      color: FATTheme.lightBlue,
       borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
       child: InkWell(
         borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
@@ -215,14 +223,14 @@ class AnimalCareShortcut extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(children: [
-            const Icon(Icons.arrow_circle_down, size: 20, color: Colors.black),
+            const Icon(Icons.arrow_circle_down, size: 20, color: FATTheme.navy),
             const SizedBox(width: 8),
             Expanded(
               child: Text(title,
                   style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black)),
+                      color: FATTheme.navy)),
             ),
           ]),
         ),

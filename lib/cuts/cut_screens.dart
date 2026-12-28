@@ -184,8 +184,8 @@ class _CutLookupTabState extends State<CutLookupTab> {
         ElevatedButton(
           onPressed: q.isEmpty ? null : _search,
           style: ElevatedButton.styleFrom(
-            backgroundColor: FATTheme.actionBlue,
-            foregroundColor: Colors.white,
+            backgroundColor: FATTheme.gold,
+            foregroundColor: FATTheme.navy,
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
           ),
@@ -250,7 +250,7 @@ class _CutLookupTabState extends State<CutLookupTab> {
       Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-            color: FATTheme.cardFill, borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
+            color: FATTheme.lightBlue, borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
         child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('What a cut name tells you', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
           SizedBox(height: 6),
@@ -273,7 +273,7 @@ class _CutLookupTabState extends State<CutLookupTab> {
             .push(MaterialPageRoute(builder: (_) => CutDetailScreen(cut: c, guide: g))),
         child: Container(
           padding: const EdgeInsets.all(12),
-          decoration: FATTheme.card,
+          decoration: FATTheme.box,
           child: Row(children: [
             SizedBox(width: 72, height: 40, child: Image.asset(c.asset, fit: BoxFit.contain)),
             const SizedBox(width: 12),

@@ -361,8 +361,11 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
                   label: const Text('Capture Placard',
                       style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 20, fontWeight: FontWeight.w700)),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: FATTheme.actionBlue,
-                    foregroundColor: Colors.white,
+                    // Amber marks the next step: photograph, then save.
+                    backgroundColor:
+                        _record == null ? FATTheme.gold : FATTheme.actionBlue,
+                    foregroundColor:
+                        _record == null ? FATTheme.navy : Colors.white,
                     minimumSize: const Size.fromHeight(58),
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
@@ -507,16 +510,16 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
                   width: 18,
                   height: 18,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2.4, color: Colors.black))
+                      strokeWidth: 2.4, color: FATTheme.navy))
               : Icon(_didSave ? Icons.check_circle : Icons.archive_outlined,
-                  size: 20, color: Colors.black),
+                  size: 20, color: FATTheme.navy),
           label: Text(
               _didSave ? 'Saved to History' : (_saving ? 'Saving…' : 'Save to History'),
               style: const TextStyle(
-                  fontFamily: FATTheme.headingFont, fontSize: 18, fontWeight: FontWeight.w700, color: Colors.black)),
+                  fontFamily: FATTheme.headingFont, fontSize: 18, fontWeight: FontWeight.w700, color: FATTheme.navy)),
           style: ElevatedButton.styleFrom(
-            backgroundColor: FATTheme.actionBlue,
-            disabledBackgroundColor: FATTheme.actionBlue.withValues(alpha: 0.5),
+            backgroundColor: FATTheme.gold,
+            disabledBackgroundColor: FATTheme.gold.withValues(alpha: 0.5),
             minimumSize: const Size.fromHeight(54),
             elevation: 0,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),

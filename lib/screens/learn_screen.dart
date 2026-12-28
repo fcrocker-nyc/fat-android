@@ -272,7 +272,7 @@ class _CertifierCard extends _Block {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: FATTheme.cardFill,
+              color: FATTheme.lightBlue,
               borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
             ),
             child: Text(detail,
@@ -2016,11 +2016,7 @@ class _LearnScreenState extends State<LearnScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const PageTitle('LEARN'),
-            Container(
-              height: 2,
-              margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              color: FATTheme.accentLine,
-            ),
+            const SizedBox(height: 12),
             _organizedHeader(),
             _tocHeader(),
             for (var i = 0; i < _sections.length; i++) _contentsRow(i),
@@ -2169,7 +2165,7 @@ class _LearnSectionContent extends StatelessWidget {
 
   Widget _rows(List<_LearnTopic> topics, BuildContext context) {
     return Material(
-      color: FATTheme.cardFill,
+      color: FATTheme.lightBlue,
       borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -2180,7 +2176,7 @@ class _LearnSectionContent extends StatelessWidget {
                 height: 1,
                 thickness: 1,
                 indent: 48,
-                color: FATTheme.hairline,
+                color: FATTheme.accentLine,
               ),
             _row(topics[i], context),
           ],

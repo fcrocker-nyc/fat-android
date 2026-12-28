@@ -12,7 +12,7 @@ class FATTheme {
   static const Color navy           = Color(0xFF142F4B); // site nav bar, dark sections
   static const Color actionBlue     = Color(0xFF214D73); // site buttons and links
   static const Color gold           = Color(0xFFFFC633); // the owner's choice, lighter than the site's #F6AA24
-  static const Color accentLine     = Color(0xFFB6C2CF); // card top edge, input borders
+  static const Color accentLine     = Color(0xFFB6C2CF); // card outline, input borders
   static const Color lightBlue      = Color(0xFFE2E8F0); // light blue boxes on the site's FAT App page
   static const Color hairline       = Color(0xFFE2E8F0); // card outline
   static const Color cardFill       = Color(0xFFF1F5F9); // pale sections and cards
@@ -53,9 +53,16 @@ class FATTheme {
   static const String headingFont = 'Lato';
   static const double cornerRadius = 8;
 
-  /// The site's card: pale fill, thin outline, blue-gray top edge.
-  static const Decoration card =
-      ShapeDecoration(color: cardFill, shape: FATCardBorder());
+  /// The light blue box used for things to read or tap. Status colors are too
+  /// faint on it; facts that carry them go on [card].
+  static final Decoration box = BoxDecoration(
+      color: lightBlue, borderRadius: BorderRadius.circular(cornerRadius));
+
+  /// Pale box with a thin outline, for facts and results.
+  static final Decoration card = BoxDecoration(
+      color: cardFill,
+      borderRadius: BorderRadius.circular(cornerRadius),
+      border: Border.all(color: accentLine));
 
   // MARK: - ThemeData
   static ThemeData get themeData => ThemeData(
@@ -67,15 +74,15 @@ class FATTheme {
     ),
     scaffoldBackgroundColor: pageBG,
     appBarTheme: const AppBarTheme(
-      backgroundColor: navy,
-      foregroundColor: Colors.white,
+      backgroundColor: lightBlue,
+      foregroundColor: navy,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
         fontFamily: headingFont,
-        color: Colors.white,
+        color: navy,
         fontSize: 20,
         fontWeight: FontWeight.w700,
       ),
@@ -91,42 +98,4 @@ class FATTheme {
     ),
     useMaterial3: true,
   );
-}
-
-/// Rounded outline with a thicker top edge, as on the website's cards.
-class FATCardBorder extends ShapeBorder {
-  const FATCardBorder();
-
-  static const double _topEdge = 4;
-
-  RRect _rrect(Rect rect) => RRect.fromRectAndRadius(
-      rect, const Radius.circular(FATTheme.cornerRadius));
-
-  @override
-  EdgeInsetsGeometry get dimensions => const EdgeInsets.only(top: 2);
-
-  @override
-  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
-      getOuterPath(rect, textDirection: textDirection);
-
-  @override
-  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
-      Path()..addRRect(_rrect(rect));
-
-  @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
-    canvas.save();
-    canvas.clipRRect(_rrect(rect));
-    canvas.drawRect(Rect.fromLTWH(rect.left, rect.top, rect.width, _topEdge),
-        Paint()..color = FATTheme.accentLine);
-    canvas.restore();
-    canvas.drawRRect(
-        _rrect(rect).deflate(0.5),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..color = FATTheme.hairline);
-  }
-
-  @override
-  ShapeBorder scale(double t) => this;
 }

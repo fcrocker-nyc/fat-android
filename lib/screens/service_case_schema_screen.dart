@@ -77,7 +77,7 @@ class ServiceCaseSchemaScreen extends StatelessWidget {
         Text(
           'Spec v$serviceCaseSchemaVersion · Companion to Seafood Paper No. 5',
           style: const TextStyle(
-              fontSize: 13, fontWeight: FontWeight.bold, color: _green),
+              fontSize: 13, fontWeight: FontWeight.bold, color: _blue),
         ),
         const SizedBox(height: 8),
         const Text(
@@ -423,7 +423,7 @@ class ServiceCaseSchemaScreen extends StatelessWidget {
               width: 24,
               height: 24,
               decoration: const BoxDecoration(
-                  color: _green, shape: BoxShape.circle),
+                  color: _blue, shape: BoxShape.circle),
               alignment: Alignment.center,
               child: Text(number,
                   style: const TextStyle(
@@ -479,7 +479,7 @@ class ServiceCaseSchemaScreen extends StatelessWidget {
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
                 fontFamily: 'monospace',
-                color: _green)),
+                color: _blue)),
         const SizedBox(height: 2),
         Text(desc,
             style: const TextStyle(fontSize: 13, height: 1.35, color: _ink)),
@@ -499,7 +499,7 @@ class ServiceCaseSchemaScreen extends StatelessWidget {
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                       fontFamily: 'monospace',
-                      color: _green)),
+                      color: _blue)),
             ),
             const SizedBox(width: 8),
             _chip(state),
@@ -520,7 +520,7 @@ class ServiceCaseSchemaScreen extends StatelessWidget {
           width: 132,
           child: Text(name,
               style: const TextStyle(
-                  fontSize: 13, fontWeight: FontWeight.w900, color: _green)),
+                  fontSize: 13, fontWeight: FontWeight.w900, color: _blue)),
         ),
         const SizedBox(width: 8),
         Expanded(

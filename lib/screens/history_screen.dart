@@ -9,6 +9,7 @@ import '../models/fat_models.dart';
 import '../models/lookup_record.dart';
 import '../services/scan_store.dart';
 import '../theme/fat_theme.dart';
+import '../widgets/page_title.dart';
 import 'results_screen.dart';
 import 'seafood_results_screen.dart';
 
@@ -189,45 +190,41 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _headerRow() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: Row(
-        children: [
-          const Text('History',
-              style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 34, fontWeight: FontWeight.w700, color: FATTheme.navy)),
-          const Spacer(),
-          if (!_showMenus && !_showLookups && _results.isNotEmpty) ...[
-            _filterButton(),
-            const SizedBox(width: 14),
-            GestureDetector(
-              onTap: _confirmClear,
-              child: const Text('Clear All',
-                  style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.red)),
-            ),
-          ],
-          if (_showMenus && _menus.isNotEmpty)
-            GestureDetector(
-              onTap: _confirmClearMenus,
-              child: const Text('Clear All',
-                  style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.red)),
-            ),
-          if (!_showMenus && _showLookups && _lookups.isNotEmpty)
-            GestureDetector(
-              onTap: _confirmClearLookups,
-              child: const Text('Clear All',
-                  style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.red)),
-            ),
+    return PageTitle(
+      'History',
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+      actions: [
+        if (!_showMenus && !_showLookups && _results.isNotEmpty) ...[
+          _filterButton(),
+          const SizedBox(width: 14),
+          GestureDetector(
+            onTap: _confirmClear,
+            child: const Text('Clear All',
+                style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: FATTheme.errorRed)),
+          ),
         ],
-      ),
+        if (_showMenus && _menus.isNotEmpty)
+          GestureDetector(
+            onTap: _confirmClearMenus,
+            child: const Text('Clear All',
+                style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: FATTheme.errorRed)),
+          ),
+        if (!_showMenus && _showLookups && _lookups.isNotEmpty)
+          GestureDetector(
+            onTap: _confirmClearLookups,
+            child: const Text('Clear All',
+                style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: FATTheme.errorRed)),
+          ),
+      ],
     );
   }
 

@@ -106,8 +106,8 @@ class _SellerQuestionsScreenState extends State<SellerQuestionsScreen> {
                 key: const Key('sellerQuestions.share'),
                 onPressed: () => Share.share(_place.shareText),
                 style: FilledButton.styleFrom(
-                  backgroundColor: FATTheme.actionBlue,
-                  foregroundColor: Colors.white,
+                  backgroundColor: FATTheme.gold,
+                  foregroundColor: FATTheme.navy,
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
