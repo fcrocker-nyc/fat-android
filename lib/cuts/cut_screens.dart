@@ -155,7 +155,6 @@ class _CutLookupTabState extends State<CutLookupTab> {
     if (g == null) {
       return const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()));
     }
-    final q = widget.controller.text.trim();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -182,7 +181,7 @@ class _CutLookupTabState extends State<CutLookupTab> {
         ]),
         const SizedBox(height: 10),
         ElevatedButton(
-          onPressed: q.isEmpty ? null : _search,
+          onPressed: _search,
           style: ElevatedButton.styleFrom(
             backgroundColor: FATTheme.gold,
             foregroundColor: FATTheme.navy,

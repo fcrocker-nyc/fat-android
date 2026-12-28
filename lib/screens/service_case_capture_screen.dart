@@ -311,6 +311,7 @@ class _ServiceCaseCaptureScreenState extends State<ServiceCaseCaptureScreen> {
                           label: Text(e.display),
                           selected: _venue == e,
                           selectedColor: FATTheme.actionBlue,
+                          checkmarkColor: Colors.white,
                           labelStyle: TextStyle(
                             color: _venue == e ? Colors.white : Colors.black,
                             fontWeight: FontWeight.w600,

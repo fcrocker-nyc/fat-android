@@ -148,6 +148,7 @@ class _MenuScanScreenState extends State<MenuScanScreen> {
                 style: TextStyle(color: FATTheme.actionBlue, fontWeight: FontWeight.w700)),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               side: const BorderSide(color: FATTheme.actionBlue, width: 2),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
             ),

@@ -2009,21 +2009,25 @@ class _LearnScreenState extends State<LearnScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      // Not a lazy list: every section must exist for the contents to jump
-      // to it.
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const PageTitle('LEARN'),
-            const SizedBox(height: 12),
-            _organizedHeader(),
-            _tocHeader(),
-            for (var i = 0; i < _sections.length; i++) _contentsRow(i),
-            for (var i = 0; i < _sections.length; i++)
-              _LearnSectionContent(key: _sectionKeys[i], section: _sections[i]),
-            const SizedBox(height: 120),
-          ],
+      // Keeps the page from scrolling under the status bar.
+      body: SafeArea(
+        bottom: false,
+        // Not a lazy list: every section must exist for the contents to jump
+        // to it.
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const PageTitle('LEARN'),
+              const SizedBox(height: 12),
+              _organizedHeader(),
+              _tocHeader(),
+              for (var i = 0; i < _sections.length; i++) _contentsRow(i),
+              for (var i = 0; i < _sections.length; i++)
+                _LearnSectionContent(key: _sectionKeys[i], section: _sections[i]),
+              const SizedBox(height: 120),
+            ],
+          ),
         ),
       ),
     );
