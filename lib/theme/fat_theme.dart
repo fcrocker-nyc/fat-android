@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 /// Single source of truth for FAT App colors — mirrors FATTheme.swift.
 ///
 /// The palette is the one used across farmanimaltransparency.com since its
-/// December 2026 redesign: navy and blue, pale blue-gray cards, one yellow
+/// December 2026 redesign: navy and blue, pale blue-gray cards, one gold
 /// button. The site's own names for these are in the comments.
 class FATTheme {
   FATTheme._();
@@ -11,7 +11,7 @@ class FATTheme {
   // MARK: - Brand Colors
   static const Color navy           = Color(0xFF142F4B); // site nav bar, dark sections
   static const Color actionBlue     = Color(0xFF214D73); // site buttons and links
-  static const Color gold           = Color(0xFFFFEB00); // true yellow, the owner's choice; the site's button is amber
+  static const Color gold           = Color(0xFFFFC633); // the owner's choice, lighter than the site's #F6AA24
   static const Color accentLine     = Color(0xFFB6C2CF); // card top edge, input borders
   static const Color hairline       = Color(0xFFE2E8F0); // card outline
   static const Color cardFill       = Color(0xFFF1F5F9); // pale sections and cards
