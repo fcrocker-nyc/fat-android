@@ -136,20 +136,16 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       const LearnScreen(),
     ];
 
-    return Stack(children: [
-      Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: screens),
-        bottomNavigationBar: _FloatingFATTabBar(
-          selectedIndex: _selectedIndex,
-          onTap: (i) {
-            if (i != 1) _clearAutoLaunch();
-            setState(() => _selectedIndex = i);
-          },
-        ),
+    return Scaffold(
+      body: IndexedStack(index: _selectedIndex, children: screens),
+      bottomNavigationBar: _FloatingFATTabBar(
+        selectedIndex: _selectedIndex,
+        onTap: (i) {
+          if (i != 1) _clearAutoLaunch();
+          setState(() => _selectedIndex = i);
+        },
       ),
-      // Over the tab bar too, so the border reaches the bottom of the screen.
-      if (_selectedIndex == 0) const Positioned.fill(child: HomeBorder()),
-    ]);
+    );
   }
 }
 

@@ -5,11 +5,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:fat_app/main.dart';
-import 'package:fat_app/screens/home_screen.dart';
 import 'package:fat_app/theme/fat_theme.dart';
 import 'package:fat_app/widgets/brand_header.dart';
 
@@ -59,26 +54,5 @@ void main() {
         home: Center(child: SizedBox(width: 288, child: BrandHeader()))));
     expect(find.text(BrandHeader.name), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('the navy border is on Home only and reaches the bottom',
-      (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    await http.runWithClient(() async {
-      tester.view.physicalSize = const Size(600, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(const FATApp());
-      await tester.pump(const Duration(seconds: 1));
-      expect(tester.getRect(find.byType(HomeBorder)),
-          const Rect.fromLTWH(0, 0, 600, 900));
-
-      // The border must not swallow taps on the tab bar under it.
-      await tester.tap(find.text('History').last);
-      await tester.pump(const Duration(seconds: 1));
-      expect(find.byType(HomeBorder), findsNothing);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(seconds: 30));
-    }, () => MockClient((_) async => http.Response('', 404)));
   });
 }
