@@ -90,19 +90,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ── Header ──────────────────────────────────────────────────────────────
 
-  /// The website header and the app name inside a heavy navy border that runs
-  /// up both sides and across the top. The bottom is open.
+  /// The website header and the app name, at the top of the [HomeBorder].
   Widget _header(BuildContext context) {
-    const edge = BorderSide(color: FATTheme.navy, width: 10);
     return SafeArea(
       bottom: false,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-        padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
-        decoration: const BoxDecoration(
-          border: Border(left: edge, top: edge, right: edge),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
-        ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, HomeBorder.width + 16, 20, 0),
         child: Column(children: [
           const BrandHeader(),
           const SizedBox(height: 12),
@@ -114,7 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Text('The FAT App',
                     style: TextStyle(
                         fontFamily: FATTheme.headingFont,
-                        fontSize: 38,
+                        fontSize: 42,
                         fontWeight: FontWeight.w900,
                         color: FATTheme.navy)),
               ),
@@ -568,4 +561,30 @@ class HomeScanText {
   static const String subtitle =
       'Meat, poultry or seafood — or food made with them: stew, pizza, soup, fish sticks.';
   static const String learnMore = 'How FAT reads prepared foods — Learn more';
+}
+
+/// The heavy navy border around Home: across the top, under the clock, and
+/// down both sides to the bottom of the screen. The bottom is open. It stays
+/// in place while Home scrolls and lets taps through.
+class HomeBorder extends StatelessWidget {
+  const HomeBorder({super.key});
+
+  static const double width = 10;
+
+  @override
+  Widget build(BuildContext context) {
+    const edge = BorderSide(color: FATTheme.navy, width: width);
+    return const IgnorePointer(
+      child: SafeArea(
+        bottom: false,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(left: edge, top: edge, right: edge),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+          ),
+          child: SizedBox.expand(),
+        ),
+      ),
+    );
+  }
 }
