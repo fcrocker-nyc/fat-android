@@ -90,13 +90,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ── Header ──────────────────────────────────────────────────────────────
 
-  /// The website header and the app name. The large lettering carries the top of
+  /// The website header and the app name, in a light blue box like those on
+  /// the website's FAT App page. The large lettering carries the top of
   /// the page by itself.
   Widget _header(BuildContext context) {
     return SafeArea(
       bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
+        decoration: BoxDecoration(
+          color: FATTheme.headerBlue,
+          borderRadius: BorderRadius.circular(16),
+        ),
         child: Column(children: [
           const BrandHeader(),
           const SizedBox(height: 12),
@@ -108,7 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Text('The FAT App',
                     style: TextStyle(
                         fontFamily: FATTheme.headingFont,
-                        fontSize: 45,
+                        fontSize: 42,
                         fontWeight: FontWeight.w900,
                         color: FATTheme.navy)),
               ),
