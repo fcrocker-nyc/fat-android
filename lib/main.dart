@@ -137,11 +137,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     ];
 
     return Scaffold(
-      // Dark clock and battery on the white tabs; Home's navy band sets its own.
-      body: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: FATTheme.darkStatusBar,
-        child: IndexedStack(index: _selectedIndex, children: screens),
-      ),
+      body: IndexedStack(index: _selectedIndex, children: screens),
       bottomNavigationBar: _FloatingFATTabBar(
         selectedIndex: _selectedIndex,
         onTap: (i) {

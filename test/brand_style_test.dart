@@ -4,12 +4,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:fat_app/main.dart';
 import 'package:fat_app/theme/fat_theme.dart';
 import 'package:fat_app/widgets/brand_header.dart';
 
@@ -59,33 +54,5 @@ void main() {
         home: Center(child: SizedBox(width: 288, child: BrandHeader()))));
     expect(find.text(BrandHeader.name), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('Home has a navy top with a white clock; other tabs a dark one',
-      (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    await http.runWithClient(() async {
-      tester.view.physicalSize = const Size(600, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(const FATApp());
-      await tester.pump(const Duration(seconds: 1));
-      expect(tester.takeException(), isNull);
-      expect(SystemChrome.latestStyle?.statusBarIconBrightness,
-          Brightness.light);
-      final band = tester.getRect(find
-          .ancestor(
-              of: find.text('The FAT App'), matching: find.byType(ColoredBox))
-          .first);
-      expect(band.topLeft, Offset.zero);
-      expect(band.width, 600);
-
-      await tester.tap(find.text('History').last);
-      await tester.pump(const Duration(seconds: 1));
-      expect(
-          SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.dark);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(seconds: 30));
-    }, () => MockClient((_) async => http.Response('', 404)));
   });
 }

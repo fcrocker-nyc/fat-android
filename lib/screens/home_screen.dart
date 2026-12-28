@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../theme/fat_theme.dart';
 import '../data/lookup_router.dart';
 import '../widgets/brand_header.dart';
@@ -91,62 +90,47 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ── Header ──────────────────────────────────────────────────────────────
 
-  /// A solid navy band, like the title bar of the Menu page, with the gold
-  /// strip as its base. It runs edge to edge and up behind the clock.
+  /// The website header and the app name inside a heavy navy border that runs
+  /// up both sides and across the top. The bottom is open.
   Widget _header(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: FATTheme.lightStatusBar,
-      child: ColoredBox(
-        color: FATTheme.navy,
+    const edge = BorderSide(color: FATTheme.navy, width: 10);
+    return SafeArea(
+      bottom: false,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
+        decoration: const BoxDecoration(
+          border: Border(left: edge, top: edge, right: edge),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+        ),
         child: Column(children: [
-          SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-              child: Column(children: [
-                const BrandHeader(onNavy: true),
-                const SizedBox(height: 14),
-                Stack(alignment: Alignment.center, children: [
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 48),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text('The FAT App',
-                          style: TextStyle(
-                              fontFamily: FATTheme.headingFont,
-                              fontSize: 44,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white)),
-                    ),
-                  ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: IconButton(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const AboutScreen()),
-                      ),
-                      tooltip: 'About FAT',
-                      icon:
-                          const Icon(Icons.info, color: Colors.white, size: 26),
-                    ),
-                  ),
-                ]),
-              ]),
+          const BrandHeader(),
+          const SizedBox(height: 12),
+          Stack(alignment: Alignment.center, children: [
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 44),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text('The FAT App',
+                    style: TextStyle(
+                        fontFamily: FATTheme.headingFont,
+                        fontSize: 38,
+                        fontWeight: FontWeight.w900,
+                        color: FATTheme.navy)),
+              ),
             ),
-          ),
-          Container(
-            width: double.infinity,
-            color: FATTheme.gold,
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
-            child: const Text(
-              'Reads food where meat is just one of the ingredients',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: FATTheme.navy),
+            Align(
+              alignment: Alignment.centerRight,
+              child: IconButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AboutScreen()),
+                ),
+                tooltip: 'About FAT',
+                icon: const Icon(Icons.info,
+                    color: FATTheme.actionBlue, size: 26),
+              ),
             ),
-          ),
+          ]),
         ]),
       ),
     );

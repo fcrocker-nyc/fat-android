@@ -35,7 +35,7 @@ void main() {
     final src = File('lib/screens/home_screen.dart').readAsStringSync();
     expect(src, isNot(contains('Meat/Seafood Label')));
     expect(src, isNot(contains('Also reads prepared foods')));
-    expect(src, contains('Reads food where meat is just one of the ingredients'));
+    expect(src, isNot(contains('Reads food where meat is just one of the ingredients')));
   });
 
   test('Learn TOC: Prepared Foods section right after the 16 categories', () {

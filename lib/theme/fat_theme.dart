@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 /// Single source of truth for FAT App colors — mirrors FATTheme.swift.
 ///
@@ -58,21 +57,6 @@ class FATTheme {
       ShapeDecoration(color: cardFill, shape: FATCardBorder());
 
   // MARK: - ThemeData
-  // MARK: - Clock and battery colors
-  /// White, for Home's navy band.
-  static const SystemUiOverlayStyle lightStatusBar = SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
-  );
-
-  /// Dark, for the tabs with a white top.
-  static const SystemUiOverlayStyle darkStatusBar = SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.dark,
-    statusBarBrightness: Brightness.light,
-  );
-
   static ThemeData get themeData => ThemeData(
     colorScheme: ColorScheme.fromSeed(
       seedColor: actionBlue,
