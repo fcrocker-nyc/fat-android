@@ -116,7 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         fontFamily: FATTheme.headingFont,
                         fontSize: 42,
                         fontWeight: FontWeight.w900,
-                        color: FATTheme.navy)),
+                        color: FATTheme.gold)),
               ),
             ),
             Align(
