@@ -116,7 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         fontFamily: FATTheme.headingFont,
                         fontSize: 42,
                         fontWeight: FontWeight.w900,
-                        color: FATTheme.gold)),
+                        color: FATTheme.deepAmber)),
               ),
             ),
             Align(
@@ -203,7 +203,7 @@ class _HomeScreenState extends State<HomeScreen> {
         width: double.infinity,
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
         decoration: BoxDecoration(
-          color: FATTheme.gold,
+          color: FATTheme.lightBlue,
           borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         ),
         child: Column(
@@ -224,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           style: TextStyle(
                               fontFamily: FATTheme.headingFont, fontSize: 22,
                               fontWeight: FontWeight.w700,
-                              color: FATTheme.navy)),
+                              color: FATTheme.deepAmber)),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -298,7 +298,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: TextStyle(
                             fontFamily: FATTheme.headingFont, fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            color: FATTheme.navy)),
+                            color: FATTheme.deepAmber)),
                   ),
                 ],
               ),
@@ -371,7 +371,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: TextStyle(
                             fontFamily: FATTheme.headingFont, fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            color: FATTheme.navy)),
+                            color: FATTheme.deepAmber)),
                   ),
                 ],
               ),

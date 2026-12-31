@@ -43,6 +43,8 @@ void main() {
     expect(_contrast(Colors.white, FATTheme.navy), greaterThan(4.5));
     expect(_contrast(Colors.white, FATTheme.actionBlue), greaterThan(4.5));
     expect(_contrast(FATTheme.navy, FATTheme.gold), greaterThan(4.5));
+    // Large bold titles only, where 3:1 is enough.
+    expect(_contrast(FATTheme.deepAmber, FATTheme.lightBlue), greaterThan(3));
   });
 
   test('text reads clearly on the light blue boxes', () {

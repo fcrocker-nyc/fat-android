@@ -12,6 +12,7 @@ class FATTheme {
   static const Color navy           = Color(0xFF142F4B); // site nav bar, dark sections
   static const Color actionBlue     = Color(0xFF214D73); // site buttons and links
   static const Color gold           = Color(0xFFFFC633); // the owner's choice, lighter than the site's #F6AA24
+  static const Color deepAmber      = Color(0xFFC07000); // Home titles on light blue; large bold text only
   static const Color accentLine     = Color(0xFFB6C2CF); // card outline, input borders
   static const Color lightBlue      = Color(0xFFE2E8F0); // light blue boxes on the site's FAT App page
   static const Color hairline       = Color(0xFFE2E8F0); // card outline
