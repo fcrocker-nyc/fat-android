@@ -56,6 +56,10 @@ class _LookupScreenState extends State<LookupScreen> {
   bool _estSearched = false;
   bool _lookupFailed = false;
 
+  /// The lookup got no answer (offline or website unreachable), so "not
+  /// found" would be wrong.
+  bool _lookupOffline = false;
+
   // Brand searches
   List<MeatBrandResult>? _meatResults;
   List<SeafoodBrandResult>? _seafoodResults;
@@ -124,6 +128,7 @@ class _LookupScreenState extends State<LookupScreen> {
       _estResponse = null;
       _estSearched = true;
       _lookupFailed = false;
+      _lookupOffline = false;
     });
     // Collision-safe endpoint first: returns every plant behind a shared
     // number, or a plant-name search. Offline / error → old per-digits path.
@@ -174,6 +179,11 @@ class _LookupScreenState extends State<LookupScreen> {
         };
       } else {
         _lookupFailed = true;
+        // A name search has no digits to fall back on, so the endpoint's
+        // failure is the only answer there is.
+        _lookupOffline = ProcessorService.wasUnreachable(est) ||
+            !est.contains(RegExp(r'[0-9]'));
+        if (_lookupOffline) return;
       }
       // OSHA worker-safety (separate REST endpoint, keyed by the same EST digits)
       try {
@@ -194,7 +204,8 @@ class _LookupScreenState extends State<LookupScreen> {
       _porkOwner =
           PorkOwnerDatabase.detectOwnerAnySpeciesForEstablishment(est);
       if (mounted) setState(() => _isLoading = false);
-      _recordEstLookup(est);
+      // A lookup that never got an answer is not a result to keep in History.
+      if (!_lookupOffline) _recordEstLookup(est);
     }
   }
 
@@ -619,7 +630,10 @@ class _LookupScreenState extends State<LookupScreen> {
             _porkOwnerCard(_porkOwner!),
           ],
           if (_estSearched && _lookupFailed && _processorData == null)
-            _estFailureCard(),
+            _lookupOffline
+                ? _notFoundCard('No Connection',
+                    "FAT couldn't reach its processing plant records, so this lookup was not done. Check your internet connection and try again.")
+                : _estFailureCard(),
           if (!_estSearched) _estInfoSection(),
         ],
       ),
