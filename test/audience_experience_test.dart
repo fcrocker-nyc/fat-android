@@ -178,6 +178,9 @@ void main() {
     await tester.pumpWidget(MaterialApp(
         home: HomeScreen(onScanTap: () {}, onQuickLookup: (_, _) {})));
     expect(find.textContaining('ask the seller'), findsNothing);
+    expect(find.textContaining('buy its way out'), findsNothing);
+    expect(tester.getTopLeft(find.text('No Sponsors')).dy,
+        lessThan(tester.getTopLeft(find.text('Scan a Label')).dy));
     expect(
         tester.getTopLeft(find.text('Quick Lookup')).dy,
         greaterThan(

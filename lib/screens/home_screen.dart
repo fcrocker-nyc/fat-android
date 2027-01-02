@@ -46,9 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 20),
-                    _independenceBadge(),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
                     // SCAN — one scanner for meat, poultry, seafood and the
                     // prepared foods made with them; its Learn link opens the
                     // Prepared Foods Learn section.
@@ -86,8 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // ── Header ──────────────────────────────────────────────────────────────
 
   /// The website header and the app name, in a light blue box like those on
-  /// the website's FAT App page. The large lettering carries the top of
-  /// the page by itself.
+  /// the website's FAT App page, with the independence line under the name.
   Widget _header(BuildContext context) {
     return SafeArea(
       bottom: false,
@@ -126,46 +123,27 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ]),
+          const SizedBox(height: 8),
+          _independenceLine(),
         ]),
       ),
     );
   }
 
-  // ── Independence badge ──────────────────────────────────────────────────
+  // ── Independence line ───────────────────────────────────────────────────
 
-  Widget _independenceBadge() {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(
-        color: FATTheme.actionBlue.withValues(alpha: 0.06),
-        border: Border.all(color: FATTheme.actionBlue.withValues(alpha: 0.35)),
-        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
-      ),
-      child: Column(
+  /// One line on every phone: it shrinks rather than wraps.
+  Widget _independenceLine() {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _pill(Icons.verified, 'Independent'),
-              _divider(),
-              _pill(Icons.block, 'No Ads'),
-              _divider(),
-              _pill(Icons.money_off, 'No Sponsors'),
-            ],
-          ),
-          const SizedBox(height: 6),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
-              'We report disclosure, not the product — nothing for a brand to buy its way out of.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: FATTheme.actionBlue),
-            ),
-          ),
+          _pill(Icons.verified, 'Independent'),
+          _divider(),
+          _pill(Icons.block, 'No Ads'),
+          _divider(),
+          _pill(Icons.money_off, 'No Sponsors'),
         ],
       ),
     );
@@ -187,7 +165,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _divider() => Container(
-      height: 28, width: 1, color: FATTheme.actionBlue.withValues(alpha: 0.3));
+      margin: const EdgeInsets.symmetric(horizontal: 12),
+      height: 20,
+      width: 1,
+      color: FATTheme.actionBlue.withValues(alpha: 0.3));
 
   // ── Scan CTA ────────────────────────────────────────────────────────────
 
