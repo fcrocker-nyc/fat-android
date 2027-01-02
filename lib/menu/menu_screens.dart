@@ -1127,7 +1127,7 @@ class MenuLearnScreen extends StatelessWidget {
     ('Why FAT explains menu words',
         'Menu words are rarely explained. Country-of-origin rules don’t apply to restaurants. The USDA’s rules for claims like “grass-fed” or “raised without antibiotics” cover packaged meat in stores, not menu copy. And words like “local,” “Wagyu” and “heritage” have no federal definition at all. Nobody explains them at the table, so FAT does.'),
     ('So the question is the tool',
-        'If you know that “grass-fed” doesn’t say whether the animal was finished on grain, or that “Gulf shrimp” names a body of water rather than a country, you can ask a better question. The kitchen’s answer is the disclosure. FAT supplies the words and the questions; the restaurant supplies the facts.'),
+        'If you know that no rule applies to the words “grass-fed” on a menu, or that “Gulf shrimp” names a body of water rather than a country, you can ask a better question. The kitchen’s answer is the disclosure. FAT supplies the words and the questions; the restaurant supplies the facts.'),
     ('What a menu usually leaves out',
         'Species (which snapper?), origin (which country?), method (wild or farmed, and how caught?), the supplier, and whether a certification belongs to the supplier or the restaurant. A 2026 FAT review of 67 Michelin-starred restaurants found that none of their published menus named a boat, cited a seafood certification, or said whether their caviar was wild or farmed.'),
     ('Where the law does reach menus',

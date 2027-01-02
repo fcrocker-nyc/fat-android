@@ -97,7 +97,7 @@ void main() {
 
   test('production claim leads and Q2 names the item', () {
     expect(ask('Grass-Fed Ribeye 58'),
-        ['Why did you choose grass-fed for this dish?', 'Was the beef grass-finished, or finished on grain?']);
+        ['Why did you choose grass-fed for this dish?', 'Was the beef grass-fed its whole life, with no grain?']);
     expect(ask('Wild-Caught Gulf Shrimp 18'),
         ['Why did you choose wild-caught for this dish?', 'Where was the shrimp caught, and how — line, net or trap?']);
   });
