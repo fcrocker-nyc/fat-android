@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../interpreter/learn_outline.dart';
 import '../theme/fat_theme.dart';
+import '../widgets/page_title.dart';
 import 'how_fat_works_screen.dart';
 import 'service_case_schema_screen.dart';
 import 'shopkind_screen.dart';
@@ -52,7 +53,7 @@ class _Head extends _Block {
   @override
   Widget build() => Text(
         text,
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+        style: const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 18, fontWeight: FontWeight.w700),
       );
 }
 
@@ -126,7 +127,7 @@ class _Box extends _Block {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.75),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,7 +135,8 @@ class _Box extends _Block {
             if (heading != null) ...[
               Text(heading!,
                   style: TextStyle(
-                      fontSize: headingSize, fontWeight: FontWeight.w900)),
+                      fontFamily: FATTheme.headingFont,
+                      fontSize: headingSize, fontWeight: FontWeight.w700)),
               const SizedBox(height: 10),
             ],
             for (int i = 0; i < children.length; i++) ...[
@@ -258,7 +260,7 @@ class _CertifierCard extends _Block {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(
-              color: FATTheme.primaryGreen,
+              color: FATTheme.cardFill,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(verdict,
@@ -270,8 +272,8 @@ class _CertifierCard extends _Block {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: FATTheme.primaryGreen.withValues(alpha: 0.35),
-              borderRadius: BorderRadius.circular(12),
+              color: FATTheme.lightBlue,
+              borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
             ),
             child: Text(detail,
                 style: const TextStyle(fontSize: 15, height: 1.4)),
@@ -293,7 +295,7 @@ class _OwnershipTable extends _Block {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+              style: const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           Text(hhi,
               style: const TextStyle(
@@ -352,7 +354,7 @@ class _OwnerCard extends _Block {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.75),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -368,7 +370,7 @@ class _OwnerCard extends _Block {
                     children: [
                       Text(owner,
                           style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w900)),
+                              fontFamily: FATTheme.headingFont, fontSize: 16, fontWeight: FontWeight.w700)),
                       Text(country,
                           style: const TextStyle(
                               fontSize: 13,
@@ -1432,14 +1434,14 @@ final List<_LearnTopic> _articles = <_LearnTopic>[
           _HhiThresholdRow(
             range: '< 1,000',
             label: 'Unconcentrated',
-            color: FATTheme.successGreen,
+            color: FATTheme.disclosedGreen,
             description:
                 'Many competitors, with no firm holding a very large share.',
           ),
           _HhiThresholdRow(
             range: '1,000–1,800',
             label: 'Moderately Concentrated',
-            color: FATTheme.fatOrange,
+            color: FATTheme.warning,
             description:
                 'A smaller number of firms hold much of the market.',
           ),
@@ -1459,7 +1461,7 @@ final List<_LearnTopic> _articles = <_LearnTopic>[
               industry: 'Pork',
               score: '~1,620',
               status: 'Moderate',
-              color: FATTheme.fatOrange),
+              color: FATTheme.warning),
           _HhiIndustryRow(
               industry: 'Beef',
               score: '~2,000',
@@ -1469,7 +1471,7 @@ final List<_LearnTopic> _articles = <_LearnTopic>[
               industry: 'Chicken',
               score: '~1,300',
               status: 'Moderate',
-              color: FATTheme.fatOrange),
+              color: FATTheme.warning),
         ],
       ),
       const _Para(
@@ -1790,13 +1792,13 @@ final List<_LearnTopic> _articles = <_LearnTopic>[
         children: const [
           _TierRow(
               icon: Icons.check_circle,
-              color: FATTheme.successGreen,
+              color: FATTheme.disclosedGreen,
               title: 'known',
               description:
                   'A legally mandated fact captured legibly from the placard, or a hard key resolved to a record. Applies to origin, method, shellfish cert.'),
           _TierRow(
               icon: Icons.adjust,
-              color: FATTheme.fatAmber,
+              color: FATTheme.partialAmber,
               title: 'partial',
               description:
                   'Captured but ambiguous, or a named value that cannot be verified beyond the sign. Applies to the Seafood List name match.'),
@@ -1860,7 +1862,7 @@ final List<_LearnTopic> _articles = <_LearnTopic>[
     subtitle: 'Why FAT explains menu words',
     body: _text(
         'Menu words are rarely explained.\nCountry-of-origin rules don’t apply to restaurants. The USDA’s rules for claims like “grass-fed” or “raised without antibiotics” cover packaged meat in stores, not menu copy. And words like “local,” “Wagyu,” and “heritage” have no federal definition at all. Nobody explains them at the table, so FAT does.\n\n'
-        'So the question is the tool.\nIf you know that “grass-fed” doesn’t say whether the animal was finished on grain, or that “Gulf shrimp” names a body of water rather than a country, you can ask a better question. FAT supplies the words and the questions; the restaurant supplies the facts.\n\n'
+        'So the question is the tool.\nIf you know that no rule applies to the words “grass-fed” on a menu, or that “Gulf shrimp” names a body of water rather than a country, you can ask a better question. FAT supplies the words and the questions; the restaurant supplies the facts.\n\n'
         'What a menu usually leaves out.\nSpecies (which snapper?), origin (which country?), method (wild or farmed, and how caught?), the supplier, and whether a certification belongs to the supplier or the restaurant. A 2026 FAT review of 67 Michelin-starred restaurants found that none of their published menus named a boat, cited a seafood certification, or said whether their caviar was wild or farmed.'),
   ),
   _LearnTopic(
@@ -1868,7 +1870,7 @@ final List<_LearnTopic> _articles = <_LearnTopic>[
     subtitle: 'Grass-fed, Wagyu, Kobe, Prime, heritage, local, natural',
     body: _text(
         'On packaged meat in stores, USDA reviews most of these claims. On a menu, nobody explains them. Here is what the common words say — and what they don’t.\n\n'
-        '• Grass-fed — the animal ate grass. It doesn’t say whether the animal was finished on grain, or how much of its life was on pasture.\n• Grass-finished / 100% grass-fed — grass and forage through to slaughter, with no grain finishing. It doesn’t say where the animal was raised; much grass-finished beef sold in the U.S. is imported.\n• USDA Prime, Choice, Select — quality grades for marbling and maturity. Grade says nothing about breed, feed, origin, or how the animal was raised. “Prime rib” is a cut and need not be Prime grade.\n• Wagyu — Japanese cattle breeds. Japanese Wagyu is graded A1–A5 by the Japan Meat Grading Association. “American Wagyu” is usually a Wagyu-Angus cross, and the share of Wagyu genetics isn’t stated.\n• Kobe — a Japanese regional designation for Tajima-strain cattle from Hyōgo Prefecture. Very little genuine Kobe beef reaches the U.S.; “Kobe-style” is not Kobe beef.\n• Angus / Certified Angus Beef — Angus usually means mostly black-hided cattle, not a DNA test. Certified Angus Beef is a brand program with marbling and size specifications.\n• Heritage, Berkshire, Kurobuta, Ibérico — breed names. They don’t say how the animal was raised, fed, or housed.\n• Local — no legal definition. It can mean one dish or the whole menu, and the distance is up to the kitchen.\n• Natural — on packaged meat, minimally processed with no artificial ingredients. It says nothing about feed, antibiotics, outdoor access, or origin.\n• Humanely raised — no definition on a menu; it doesn’t say whose standard is used. Third-party certifications (Certified Humane, Animal Welfare Approved, Global Animal Partnership) are more specific.\n• A named farm or ranch — someone the kitchen can tell you more about. A name may cover one cut or one dish, and it may be a distributor’s brand rather than a farm.\n• Foie gras — shown as a note, not a sourcing claim. In conventional production the bird is fattened by force-feeding.'),
+        '• Grass-fed — on a menu, no rule applies to the words. On packaged meat, they mean only grass and forage from weaning to slaughter, with no grain (USDA guideline, 2024). The menu doesn’t say whether the kitchen means that, or where the animal was raised.\n• Grass-finished / 100% grass-fed — grass and forage through to slaughter, with no grain finishing. It doesn’t say where the animal was raised; much grass-finished beef sold in the U.S. is imported.\n• USDA Prime, Choice, Select — quality grades for marbling and maturity. Grade says nothing about breed, feed, origin, or how the animal was raised. “Prime rib” is a cut and need not be Prime grade.\n• Wagyu — Japanese cattle breeds. Japanese Wagyu is graded A1–A5 by the Japan Meat Grading Association. “American Wagyu” is usually a Wagyu-Angus cross, and the share of Wagyu genetics isn’t stated.\n• Kobe — a Japanese regional designation for Tajima-strain cattle from Hyōgo Prefecture. Very little genuine Kobe beef reaches the U.S.; “Kobe-style” is not Kobe beef.\n• Angus / Certified Angus Beef — Angus usually means mostly black-hided cattle, not a DNA test. Certified Angus Beef is a brand program with marbling and size specifications.\n• Heritage, Berkshire, Kurobuta, Ibérico — breed names. They don’t say how the animal was raised, fed, or housed.\n• Local — no legal definition. It can mean one dish or the whole menu, and the distance is up to the kitchen.\n• Natural — on packaged meat, minimally processed with no artificial ingredients. It says nothing about feed, antibiotics, outdoor access, or origin.\n• Humanely raised — no definition on a menu; it doesn’t say whose standard is used. Third-party certifications (Certified Humane, Animal Welfare Approved, Global Animal Partnership) are more specific.\n• A named farm or ranch — someone the kitchen can tell you more about. A name may cover one cut or one dish, and it may be a distributor’s brand rather than a farm.\n• Foie gras — shown as a note, not a sourcing claim. In conventional production the bird is fattened by force-feeding.'),
   ),
   _LearnTopic(
     title: 'Seafood Words on Menus',
@@ -2007,25 +2009,25 @@ class _LearnScreenState extends State<LearnScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      // Not a lazy list: every section must exist for the contents to jump
-      // to it.
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _heroHeader(),
-            Container(
-              height: 2,
-              margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              color: FATTheme.primaryGreen,
-            ),
-            _organizedHeader(),
-            _tocHeader(),
-            for (var i = 0; i < _sections.length; i++) _contentsRow(i),
-            for (var i = 0; i < _sections.length; i++)
-              _LearnSectionContent(key: _sectionKeys[i], section: _sections[i]),
-            const SizedBox(height: 120),
-          ],
+      // Keeps the page from scrolling under the status bar.
+      body: SafeArea(
+        bottom: false,
+        // Not a lazy list: every section must exist for the contents to jump
+        // to it.
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const PageTitle('LEARN'),
+              const SizedBox(height: 12),
+              _organizedHeader(),
+              _tocHeader(),
+              for (var i = 0; i < _sections.length; i++) _contentsRow(i),
+              for (var i = 0; i < _sections.length; i++)
+                _LearnSectionContent(key: _sectionKeys[i], section: _sections[i]),
+              const SizedBox(height: 120),
+            ],
+          ),
         ),
       ),
     );
@@ -2039,7 +2041,7 @@ class _LearnScreenState extends State<LearnScreen> {
         children: [
           Text(
             LearnOutline.introHeading,
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+            style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700),
           ),
           SizedBox(height: 8),
           Text(
@@ -2081,47 +2083,6 @@ class _LearnScreenState extends State<LearnScreen> {
     );
   }
 
-  Widget _heroHeader() {
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: Image.asset(
-                'assets/images/hero.jpg',
-                height: 200,
-                width: double.infinity,
-                fit: BoxFit.cover,
-              ),
-            ),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: Container(
-                height: 200,
-                width: double.infinity,
-                color: Colors.black.withValues(alpha: 0.12),
-              ),
-            ),
-            const Text(
-              'LEARN',
-              style: TextStyle(
-                fontSize: 36,
-                fontWeight: FontWeight.w900,
-                color: Colors.white,
-                letterSpacing: 1,
-                shadows: [Shadow(blurRadius: 3, color: Colors.black54)],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _tocHeader() {
     return const Padding(
       padding: EdgeInsets.fromLTRB(20, 8, 20, 4),
@@ -2130,7 +2091,7 @@ class _LearnScreenState extends State<LearnScreen> {
         children: [
           Text(
             'Table of Contents',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+            style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700),
           ),
           SizedBox(height: 4),
           Text(
@@ -2163,8 +2124,8 @@ class _LearnSectionContent extends StatelessWidget {
               child: Text(
                 section.heading,
                 style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
+                    fontFamily: FATTheme.headingFont, fontSize: 18,
+                    fontWeight: FontWeight.w700,
                     color: Colors.black),
               ),
             ),
@@ -2208,8 +2169,8 @@ class _LearnSectionContent extends StatelessWidget {
 
   Widget _rows(List<_LearnTopic> topics, BuildContext context) {
     return Material(
-      color: FATTheme.primaryGreen,
-      borderRadius: BorderRadius.circular(14),
+      color: FATTheme.lightBlue,
+      borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
@@ -2219,7 +2180,7 @@ class _LearnSectionContent extends StatelessWidget {
                 height: 1,
                 thickness: 1,
                 indent: 48,
-                color: Color(0x40FFFFFF),
+                color: FATTheme.accentLine,
               ),
             _row(topics[i], context),
           ],
@@ -2277,11 +2238,7 @@ class _LearnSectionScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: FATTheme.primaryGreen,
-        foregroundColor: Colors.black,
-        elevation: 0,
-        title: const Text('Learn',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+        title: const Text('Learn'),
       ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 40),
@@ -2300,19 +2257,10 @@ class _LearnDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: FATTheme.primaryGreen,
+      backgroundColor: FATTheme.pageBG,
       appBar: AppBar(
-        backgroundColor: FATTheme.primaryGreen,
-        foregroundColor: Colors.black,
-        elevation: 0,
         title: Text(
-          topic.title,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: Colors.black,
-          ),
-        ),
+          topic.title),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -2339,7 +2287,7 @@ class _LearnDetailScreen extends StatelessWidget {
                 'farmanimaltransparency.com',
                 style: TextStyle(
                   fontSize: 13,
-                  color: FATTheme.scanGreen,
+                  color: FATTheme.actionBlue,
                   fontWeight: FontWeight.w600,
                 ),
               ),

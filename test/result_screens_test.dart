@@ -57,6 +57,13 @@ void main() {
           file.readAsBytes().then((b) => ByteData.sublistView(b)));
     }
     await loader.load();
+    final headings = FontLoader('Lato');
+    for (final weight in ['Bold', 'Black']) {
+      headings.addFont(File('assets/fonts/Lato-$weight.ttf')
+          .readAsBytes()
+          .then((b) => ByteData.sublistView(b)));
+    }
+    await headings.load();
   });
 
   testWidgets('meat: names, summary, then categories 1 to 16', (tester) async {

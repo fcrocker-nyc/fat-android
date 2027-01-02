@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/environmental_watch_service.dart';
+import '../theme/fat_theme.dart';
 
 /// Environmental Watch card — active environmental litigation/settlement
 /// matters involving the product's owner or processor. INFORMATIONAL ONLY:
@@ -11,18 +12,14 @@ class EnvironmentalWatchCard extends StatelessWidget {
   final List<EnvWatchMatter> matters;
   const EnvironmentalWatchCard({super.key, required this.matters});
 
-  static const _darkBlue = Color(0xFF2C3E50);
-  static const _cardBG = Color(0xFFDEE1D7);
+  static const _darkBlue = FATTheme.navy;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: _cardBG,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: FATTheme.card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -31,8 +28,8 @@ class EnvironmentalWatchCard extends StatelessWidget {
             SizedBox(width: 6),
             Text('Environmental Watch',
                 style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
+                    fontFamily: FATTheme.headingFont, fontSize: 16,
+                    fontWeight: FontWeight.w700,
                     color: _darkBlue)),
           ]),
           const SizedBox(height: 8),
@@ -79,7 +76,7 @@ class EnvironmentalWatchCard extends StatelessWidget {
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: Colors.blue)),
+                      color: FATTheme.actionBlue)),
             ),
           ],
           const SizedBox(height: 10),
@@ -90,7 +87,7 @@ class EnvironmentalWatchCard extends StatelessWidget {
             style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF555555)),
+                color: FATTheme.textSecondary),
           ),
         ],
       ),

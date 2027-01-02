@@ -25,9 +25,9 @@ const _usStates = [
   'OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY',
 ];
 
-const _menuBlue = Color(0xFF2C3E50);
-const _certBlue = Color(0xFF1B4F72);
-const _certPaleBlue = Color(0xFFEBF5FB);
+const _menuBlue = FATTheme.navy;
+const _certBlue = FATTheme.navy;
+const _certPaleBlue = FATTheme.paleBlue;
 
 // ── Capture ─────────────────────────────────────────────────────────────────
 
@@ -137,26 +137,27 @@ class _MenuScanScreenState extends State<MenuScanScreen> {
           _bigButton(
             icon: Icons.photo_camera,
             label: _pages.isEmpty ? 'Photograph Menu' : 'Add Another Page',
-            color: FATTheme.scanGreen,
+            isNextStep: _pages.isEmpty,
             onTap: () => _add(ImageSource.camera),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () => _add(ImageSource.gallery),
-            icon: const Icon(Icons.photo_library, color: FATTheme.scanGreen),
+            icon: const Icon(Icons.photo_library, color: FATTheme.actionBlue),
             label: const Text('Import a Screenshot (QR-code menus)',
-                style: TextStyle(color: FATTheme.scanGreen, fontWeight: FontWeight.w700)),
+                style: TextStyle(color: FATTheme.actionBlue, fontWeight: FontWeight.w700)),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
-              side: const BorderSide(color: FATTheme.scanGreen, width: 2),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              side: const BorderSide(color: FATTheme.actionBlue, width: 2),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
             ),
           ),
           if (_pages.isNotEmpty) ...[
             const SizedBox(height: 18),
             Row(children: [
               Text(_pages.length == 1 ? '1 page' : '${_pages.length} pages',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                  style: const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 18, fontWeight: FontWeight.w700)),
               const Spacer(),
               TextButton(
                 onPressed: () => setState(() {
@@ -208,7 +209,7 @@ class _MenuScanScreenState extends State<MenuScanScreen> {
             _bigButton(
               icon: null,
               label: _reading ? 'Reading menu…' : 'Read Menu',
-              color: _menuBlue,
+              isNextStep: true,
               onTap: _reading ? null : _read,
               busy: _reading,
             ),
@@ -216,8 +217,7 @@ class _MenuScanScreenState extends State<MenuScanScreen> {
           const SizedBox(height: 18),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-                color: const Color(0xFFF2F2F0), borderRadius: BorderRadius.circular(10)),
+            decoration: FATTheme.box,
             child: Row(children: [
               const Text('Dining in',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
@@ -225,7 +225,7 @@ class _MenuScanScreenState extends State<MenuScanScreen> {
               DropdownButton<String>(
                 value: _state,
                 underline: const SizedBox.shrink(),
-                style: const TextStyle(color: FATTheme.scanGreen, fontSize: 16),
+                style: const TextStyle(color: FATTheme.actionBlue, fontSize: 16),
                 items: [
                   const DropdownMenuItem(value: '', child: Text('Not set')),
                   for (final s in _usStates) DropdownMenuItem(value: s, child: Text(s)),
@@ -239,13 +239,13 @@ class _MenuScanScreenState extends State<MenuScanScreen> {
             onTap: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => const MenuLearnScreen())),
             child: const Row(children: [
-              Icon(Icons.menu_book, color: FATTheme.scanGreen, size: 16),
+              Icon(Icons.menu_book, color: FATTheme.actionBlue, size: 16),
               SizedBox(width: 6),
               Text('What a menu can and can’t tell you',
                   style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: FATTheme.scanGreen,
+                      color: FATTheme.actionBlue,
                       decoration: TextDecoration.underline)),
             ]),
           ),
@@ -257,27 +257,30 @@ class _MenuScanScreenState extends State<MenuScanScreen> {
   Widget _bigButton({
     required IconData? icon,
     required String label,
-    required Color color,
+    required bool isNextStep,
     required VoidCallback? onTap,
     bool busy = false,
   }) {
+    // Amber marks the next step: photograph, then read.
+    final fill = isNextStep ? FATTheme.gold : FATTheme.actionBlue;
+    final ink = isNextStep ? FATTheme.navy : Colors.white;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           if (busy)
-            const SizedBox(
+            SizedBox(
                 width: 18,
                 height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                child: CircularProgressIndicator(strokeWidth: 2, color: ink))
           else if (icon != null)
-            Icon(icon, color: Colors.white),
+            Icon(icon, color: ink),
           const SizedBox(width: 10),
           Text(label,
-              style: const TextStyle(
-                  color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+              style: TextStyle(
+                  color: ink, fontSize: 20, fontWeight: FontWeight.w800)),
         ]),
       ),
     );
@@ -361,7 +364,7 @@ class _MenuDishesScreenState extends State<MenuDishesScreen> {
               child: Container(
                 height: 52,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: FATTheme.scanGreen, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: FATTheme.actionBlue, borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
                 child: Text(label,
                     style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
               ),
@@ -382,7 +385,7 @@ class _MenuDishesScreenState extends State<MenuDishesScreen> {
           width: double.infinity,
           height: 52,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: FATTheme.fatOrange, borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: FATTheme.warning, borderRadius: BorderRadius.circular(10)),
           child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(Icons.help_outline, color: Colors.white),
             SizedBox(width: 8),
@@ -439,12 +442,12 @@ class _MenuDishesScreenState extends State<MenuDishesScreen> {
           if (r.layoutUncertain) ...[
             const SizedBox(height: 10),
             const Row(children: [
-              Icon(Icons.warning_amber, color: FATTheme.fatOrange, size: 18),
+              Icon(Icons.warning_amber, color: FATTheme.warning, size: 18),
               SizedBox(width: 6),
               Expanded(
                   child: Text('Layout uncertain — columns may have run together. Check dish names below.',
                       style: TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w700, color: FATTheme.fatOrange))),
+                          fontSize: 13, fontWeight: FontWeight.w700, color: FATTheme.warning))),
             ]),
           ],
           if (r.headerStatements.isNotEmpty) ...[
@@ -506,7 +509,7 @@ class _DishRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: const BoxDecoration(
-          color: Colors.white, border: Border(bottom: BorderSide(color: Color(0xFFE6E6E4)))),
+          color: Colors.white, border: Border(bottom: BorderSide(color: FATTheme.hairline))),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -543,16 +546,16 @@ class _DishRow extends StatelessWidget {
             OutlinedButton.icon(
               key: ValueKey('menu-ask-${item.id}'),
               onPressed: onAsk,
-              icon: const Icon(Icons.chat_bubble_outline, size: 16, color: FATTheme.scanGreen),
+              icon: const Icon(Icons.chat_bubble_outline, size: 16, color: FATTheme.actionBlue),
               label: const Text(MenuAskCopy.rowButton,
                   style: TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w700, color: FATTheme.scanGreen)),
+                      fontSize: 13, fontWeight: FontWeight.w700, color: FATTheme.actionBlue)),
               style: OutlinedButton.styleFrom(
                 visualDensity: VisualDensity.compact,
                 minimumSize: const Size(0, 36),
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                side: const BorderSide(color: FATTheme.scanGreen),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                side: const BorderSide(color: FATTheme.actionBlue),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
               ),
             ),
           ]),
@@ -573,11 +576,11 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (fg, bg) = switch (style) {
-      _ChipStyle.protein => (Colors.white, FATTheme.scanGreen),
-      _ChipStyle.addOn => (FATTheme.scanGreen, Colors.transparent),
+      _ChipStyle.protein => (Colors.white, FATTheme.actionBlue),
+      _ChipStyle.addOn => (FATTheme.actionBlue, Colors.transparent),
       _ChipStyle.claim => (_certBlue, _certPaleBlue),
       _ChipStyle.inherited => (_certBlue, _certPaleBlue.withValues(alpha: 0.5)),
-      _ChipStyle.muted => (FATTheme.textSecondary, const Color(0xFFE6E6E4)),
+      _ChipStyle.muted => (FATTheme.textSecondary, FATTheme.hairline),
       _ChipStyle.note => (FATTheme.textSecondary, Colors.transparent),
     };
     return Container(
@@ -586,9 +589,9 @@ class _Chip extends StatelessWidget {
           color: bg,
           borderRadius: BorderRadius.circular(20),
           border: style == _ChipStyle.addOn
-              ? Border.all(color: FATTheme.scanGreen, width: 1.5)
+              ? Border.all(color: FATTheme.actionBlue, width: 1.5)
               : style == _ChipStyle.note
-                  ? Border.all(color: const Color(0xFFC8C8C8))
+                  ? Border.all(color: FATTheme.accentLine)
                   : null),
       child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg)),
     );
@@ -619,13 +622,13 @@ class _ProteinEditorState extends State<_ProteinEditor> {
           for (final p in ProteinFamily.values)
             SwitchListTile(
               dense: true,
-              activeThumbColor: FATTheme.scanGreen,
+              activeThumbColor: FATTheme.actionBlue,
               title: Text(p.displayName),
               value: _sel.contains(p),
               onChanged: (on) => setState(() => on ? _sel.add(p) : _sel.remove(p)),
             ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: FATTheme.scanGreen),
+            style: FilledButton.styleFrom(backgroundColor: FATTheme.actionBlue),
             onPressed: () => Navigator.pop(
                 context, ProteinFamily.values.where(_sel.contains).toList()),
             child: const Text('Save'),
@@ -652,7 +655,7 @@ class MenuDishScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(item.dishName, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+          Text(item.dishName, style: const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 26, fontWeight: FontWeight.w700)),
           if (item.description.isNotEmpty)
             Text(item.description,
                 style: const TextStyle(fontSize: 15, color: FATTheme.textSecondary)),
@@ -673,12 +676,12 @@ class MenuDishScreen extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                  color: FATTheme.scanGreen, borderRadius: BorderRadius.circular(12)),
+                  color: FATTheme.gold, borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
               child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(Icons.forum, color: Colors.white),
+                Icon(Icons.forum, color: FATTheme.navy),
                 SizedBox(width: 10),
                 Text('Questions for the table',
-                    style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+                    style: TextStyle(color: FATTheme.navy, fontSize: 18, fontWeight: FontWeight.w800)),
               ]),
             ),
           ),
@@ -725,14 +728,14 @@ class _DishCutLink extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.only(top: 6),
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
             onTap: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => CutDetailScreen(cut: cut, guide: g))),
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
                   border: Border.all(color: Colors.black12)),
               child: Row(children: [
                 SizedBox(width: 84, height: 48, child: Image.asset(cut.asset, fit: BoxFit.contain)),
@@ -740,7 +743,7 @@ class _DishCutLink extends StatelessWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     const Text('ABOUT THE CUT',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: FATTheme.scanGreen)),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: FATTheme.actionBlue)),
                     Text(cut.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
                     const Text('Where it comes from on the animal',
                         style: TextStyle(fontSize: 13, color: FATTheme.textSecondary)),
@@ -765,10 +768,10 @@ class _ClaimCardView extends StatelessWidget {
         children: [
           Text(heading,
               style: const TextStyle(
-                  fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF505050))),
+                  fontSize: 13, fontWeight: FontWeight.w900, color: FATTheme.textSecondary)),
           const SizedBox(height: 4),
           Text(body,
-              style: const TextStyle(fontSize: 15, height: 1.3, color: Color(0xFF555555))),
+              style: const TextStyle(fontSize: 15, height: 1.3, color: FATTheme.textSecondary)),
         ],
       );
 
@@ -779,15 +782,15 @@ class _ClaimCardView extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFC8C8C8)),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+        border: Border.all(color: FATTheme.accentLine),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
               child: Text(card.title,
                   style: const TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.w900, color: _certBlue))),
+                      fontFamily: FATTheme.headingFont, fontSize: 20, fontWeight: FontWeight.w700, color: _certBlue))),
           if (card.entry != null)
             Text(card.entry!.family.displayName,
                 style: const TextStyle(
@@ -796,7 +799,7 @@ class _ClaimCardView extends StatelessWidget {
         if (card.inheritedFromHeader) ...[
           const SizedBox(height: 4),
           const Text('From the menu’s header',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF2E86C1))),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: FATTheme.actionBlue)),
         ],
         const SizedBox(height: 12),
         _part('What it means', card.meaning),
@@ -828,12 +831,12 @@ class _ClaimCardView extends StatelessWidget {
         ],
         const SizedBox(height: 12),
         const Text('Ask',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: FATTheme.scanGreen)),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: FATTheme.actionBlue)),
         for (final q in card.questions)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.help, size: 18, color: FATTheme.scanGreen),
+              const Icon(Icons.help, size: 18, color: FATTheme.actionBlue),
               const SizedBox(width: 8),
               Expanded(
                   child: Text(q,
@@ -848,7 +851,7 @@ class _ClaimCardView extends StatelessWidget {
               style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: FATTheme.scanGreen,
+                  color: FATTheme.actionBlue,
                   decoration: TextDecoration.underline)),
         ),
       ]),
@@ -927,8 +930,8 @@ class _MenuAskSheetState extends State<MenuAskSheet> {
         tilePadding: EdgeInsets.zero,
         childrenPadding: const EdgeInsets.only(bottom: 4),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
-        iconColor: FATTheme.scanGreen,
-        collapsedIconColor: FATTheme.scanGreen,
+        iconColor: FATTheme.actionBlue,
+        collapsedIconColor: FATTheme.actionBlue,
         onExpansionChanged: (open) => setState(() => _showMore = open),
         title: const Text(MenuAskCopy.moreTitle,
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
@@ -943,7 +946,7 @@ class _MenuAskSheetState extends State<MenuAskSheet> {
                   width: 24,
                   child: Text('•',
                       style: TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w900, color: FATTheme.scanGreen)),
+                          fontFamily: FATTheme.headingFont, fontSize: 16, fontWeight: FontWeight.w700, color: FATTheme.actionBlue)),
                 ),
                 Expanded(
                     child: Text(q,
@@ -957,9 +960,9 @@ class _MenuAskSheetState extends State<MenuAskSheet> {
             style: TextButton.styleFrom(padding: EdgeInsets.zero),
             onPressed: () => launchUrl(Uri.parse(MenuAskCopy.shopKindURL),
                 mode: LaunchMode.externalApplication),
-            icon: const Icon(Icons.open_in_new, size: 16, color: FATTheme.scanGreen),
+            icon: const Icon(Icons.open_in_new, size: 16, color: FATTheme.actionBlue),
             label: const Text(MenuAskCopy.shopKindLink,
-                style: TextStyle(fontWeight: FontWeight.w700, color: FATTheme.scanGreen)),
+                style: TextStyle(fontWeight: FontWeight.w700, color: FATTheme.actionBlue)),
           ),
         ],
       ),
@@ -986,7 +989,7 @@ class _MenuAskSheetState extends State<MenuAskSheet> {
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(widget.item.dishName,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+              style: const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           const Text(MenuAskCopy.sheetTitle,
               style: TextStyle(
@@ -1000,7 +1003,7 @@ class _MenuAskSheetState extends State<MenuAskSheet> {
                   width: 24,
                   child: Text('${i + 1}',
                       style: const TextStyle(
-                          fontSize: 17, fontWeight: FontWeight.w900, color: FATTheme.scanGreen)),
+                          fontFamily: FATTheme.headingFont, fontSize: 17, fontWeight: FontWeight.w700, color: FATTheme.actionBlue)),
                 ),
                 Expanded(
                     child: Text(qs[i],
@@ -1017,11 +1020,11 @@ class _MenuAskSheetState extends State<MenuAskSheet> {
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 46),
-                  side: const BorderSide(color: FATTheme.scanGreen)),
+                  side: const BorderSide(color: FATTheme.actionBlue)),
               onPressed: _copy,
-              icon: const Icon(Icons.copy, color: FATTheme.scanGreen),
+              icon: const Icon(Icons.copy, color: FATTheme.actionBlue),
               label: const Text(MenuAskCopy.copy,
-                  style: TextStyle(color: FATTheme.scanGreen, fontWeight: FontWeight.w800)),
+                  style: TextStyle(color: FATTheme.actionBlue, fontWeight: FontWeight.w800)),
             ),
           ),
           AnimatedOpacity(
@@ -1030,10 +1033,10 @@ class _MenuAskSheetState extends State<MenuAskSheet> {
             child: const Padding(
               padding: EdgeInsets.only(top: 8),
               child: Row(children: [
-                Icon(Icons.check_circle, size: 16, color: FATTheme.scanGreen),
+                Icon(Icons.check_circle, size: 16, color: FATTheme.actionBlue),
                 SizedBox(width: 6),
                 Text(MenuAskCopy.copied,
-                    style: TextStyle(fontWeight: FontWeight.w700, color: FATTheme.scanGreen)),
+                    style: TextStyle(fontWeight: FontWeight.w700, color: FATTheme.actionBlue)),
               ]),
             ),
           ),
@@ -1043,7 +1046,7 @@ class _MenuAskSheetState extends State<MenuAskSheet> {
                 onPressed: widget.onMore,
                 child: const Text(MenuAskCopy.moreAboutDish,
                     style: TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w700, color: FATTheme.scanGreen)),
+                        fontSize: 15, fontWeight: FontWeight.w700, color: FATTheme.actionBlue)),
               ),
             ),
         ]),
@@ -1083,7 +1086,7 @@ class _DishLearnMore extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text(MenuAskCopy.learnMore,
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: _menuBlue)),
@@ -1097,16 +1100,16 @@ class _DishLearnMore extends StatelessWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(link.title,
                         style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800, color: FATTheme.scanGreen)),
+                            fontSize: 16, fontWeight: FontWeight.w800, color: FATTheme.actionBlue)),
                     if (link.blurb != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 3),
                         child: Text(link.blurb!,
-                            style: const TextStyle(fontSize: 13, height: 1.3, color: Color(0xFF555555))),
+                            style: const TextStyle(fontSize: 13, height: 1.3, color: FATTheme.textSecondary)),
                       ),
                   ]),
                 ),
-                const Icon(Icons.open_in_new, size: 18, color: FATTheme.scanGreen),
+                const Icon(Icons.open_in_new, size: 18, color: FATTheme.actionBlue),
               ]),
             ),
           ),
@@ -1124,7 +1127,7 @@ class MenuLearnScreen extends StatelessWidget {
     ('Why FAT explains menu words',
         'Menu words are rarely explained. Country-of-origin rules don’t apply to restaurants. The USDA’s rules for claims like “grass-fed” or “raised without antibiotics” cover packaged meat in stores, not menu copy. And words like “local,” “Wagyu” and “heritage” have no federal definition at all. Nobody explains them at the table, so FAT does.'),
     ('So the question is the tool',
-        'If you know that “grass-fed” doesn’t say whether the animal was finished on grain, or that “Gulf shrimp” names a body of water rather than a country, you can ask a better question. The kitchen’s answer is the disclosure. FAT supplies the words and the questions; the restaurant supplies the facts.'),
+        'If you know that no rule applies to the words “grass-fed” on a menu, or that “Gulf shrimp” names a body of water rather than a country, you can ask a better question. The kitchen’s answer is the disclosure. FAT supplies the words and the questions; the restaurant supplies the facts.'),
     ('What a menu usually leaves out',
         'Species (which snapper?), origin (which country?), method (wild or farmed, and how caught?), the supplier, and whether a certification belongs to the supplier or the restaurant. A 2026 FAT review of 67 Michelin-starred restaurants found that none of their published menus named a boat, cited a seafood certification, or said whether their caviar was wild or farmed.'),
     ('Where the law does reach menus',
@@ -1143,12 +1146,12 @@ class MenuLearnScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           const Text('What a menu can and can’t tell you',
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
+              style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 28, fontWeight: FontWeight.w700)),
           const SizedBox(height: 16),
           for (final (h, b) in _sections) ...[
             Text(h, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _menuBlue)),
             const SizedBox(height: 6),
-            Text(b, style: const TextStyle(fontSize: 16, height: 1.35, color: Color(0xFF555555))),
+            Text(b, style: const TextStyle(fontSize: 16, height: 1.35, color: FATTheme.textSecondary)),
             const SizedBox(height: 18),
           ],
         ],
@@ -1175,16 +1178,16 @@ class MenuReadTipsPill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: FATTheme.scanGreen.withValues(alpha: 0.12),
+          color: FATTheme.lightBlue,
           borderRadius: BorderRadius.circular(20),
         ),
         child: const Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.lightbulb, size: 16, color: FATTheme.scanGreen),
+          Icon(Icons.lightbulb, size: 16, color: FATTheme.actionBlue),
           SizedBox(width: 6),
           Text(MenuReadTips.pill,
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: FATTheme.scanGreen)),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: FATTheme.actionBlue)),
           SizedBox(width: 4),
-          Icon(Icons.chevron_right, size: 16, color: FATTheme.scanGreen),
+          Icon(Icons.chevron_right, size: 16, color: FATTheme.actionBlue),
         ]),
       ),
     );
@@ -1200,13 +1203,13 @@ class MenuReadTipsSheet extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text(MenuReadTips.pill, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+          const Text(MenuReadTips.pill, style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700)),
           const SizedBox(height: 16),
           for (final (icon, title, body) in MenuReadTips.tips)
             Padding(
               padding: const EdgeInsets.only(bottom: 18),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(icon, size: 24, color: FATTheme.scanGreen),
+                Icon(icon, size: 24, color: FATTheme.actionBlue),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

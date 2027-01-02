@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/fat_models.dart';
 import '../theme/fat_theme.dart';
+import 'brand_header.dart';
 import '../interpreter/disclosure_status.dart';
 import '../interpreter/meter_card_text.dart';
 import '../interpreter/seafood_detail_lines.dart';
@@ -23,18 +24,17 @@ class DisclosureShareCard extends StatelessWidget {
   final FATResult result;
   const DisclosureShareCard({super.key, required this.result});
 
-  static const disclosedGreen = Color(0xFF34A853);
-  static const notApplicableBlue = Color(0xFF2563EB);
-  static const partialAmber = FATTheme.fatAmber;
+  static const disclosedGreen = FATTheme.disclosedGreen;
+  static const notApplicableBlue = FATTheme.notApplicableBlue;
+  static const partialAmber = FATTheme.partialAmber;
   static const missingRed = FATTheme.fatRed;
-  static const sage = FATTheme.primaryGreen;
-  static const conflictPurple = Color(0xFF7E22CE);
+  static const conflictPurple = FATTheme.conflictPurple;
   static const notExaminedGray = Color(0xFF6B7280);
   static const double width = 390;
   static const appLine =
       'Read your own labels with the free FAT app — farmanimaltransparency.com';
 
-  static const logoAsset = 'assets/images/app_icon.png';
+  static const logoAsset = BrandHeader.logoAsset;
 
   /// What was scanned ("Beef"), so someone who gets the card knows what it is
   /// about. Null when the label did not say.
@@ -86,8 +86,8 @@ class DisclosureShareCard extends StatelessWidget {
 
   BoxDecoration _outlined() => BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: sage, width: 1.5),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+        border: Border.all(color: FATTheme.accentLine, width: 1.5),
       );
 
   @override
@@ -141,18 +141,15 @@ class DisclosureShareCard extends StatelessWidget {
         );
 
     final header = Row(children: [
-      ClipRRect(
-        borderRadius: BorderRadius.circular(9),
-        child: Image.asset(logoAsset, width: 44, height: 44),
-      ),
+      Image.asset(logoAsset, width: 44, height: 44),
       const SizedBox(width: 10),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Farm Animal Transparency',
               style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w900,
-                  color: FATTheme.scanGreen)),
+                  fontFamily: FATTheme.headingFont, fontSize: 19,
+                  fontWeight: FontWeight.w700,
+                  color: FATTheme.navy)),
           Text(_formattedDate(result.scannedAt),
               style: TextStyle(
                   fontSize: 12.5,
@@ -206,8 +203,8 @@ class DisclosureShareCard extends StatelessWidget {
         // were examined — never "of 16".
         Text(tally.headline,
             style: const TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.w900,
+                fontFamily: FATTheme.headingFont, fontSize: 32,
+                fontWeight: FontWeight.w700,
                 color: Colors.black,
                 height: 1.0)),
         const SizedBox(height: 6),
@@ -250,12 +247,11 @@ class DisclosureShareCard extends StatelessWidget {
     final summaryCard = Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-          color: sage, borderRadius: BorderRadius.circular(16)),
+      decoration: FATTheme.card,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('Disclosure status',
             style: TextStyle(
-                fontSize: 17, fontWeight: FontWeight.w900, color: Colors.black)),
+                fontFamily: FATTheme.headingFont, fontSize: 17, fontWeight: FontWeight.w700, color: Colors.black)),
         // Each status this label has, with its own label, color and count.
         for (final status in DisclosureDisplayStatus.values)
           if (tally.count(status) > 0)
@@ -328,7 +324,7 @@ class DisclosureShareCard extends StatelessWidget {
               style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: FATTheme.scanGreen)),
+                  color: FATTheme.actionBlue)),
         ],
       ),
     );

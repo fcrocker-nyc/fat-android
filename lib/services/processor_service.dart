@@ -20,17 +20,31 @@ class ProcessorService {
   // Small in-session cache so History re-opens don't refetch.
   static final Map<String, ProcessorRecord?> _cache = {};
 
+  /// EST digits whose last fetch got no usable answer from the website
+  /// (offline, timeout, server error), as opposed to "no such record".
+  static final Set<String> _unreachable = {};
+
+  /// True when the last [fetch] for [est] failed to reach the website, so a
+  /// null result says nothing about whether the establishment exists.
+  static bool wasUnreachable(String est) =>
+      _unreachable.contains(est.replaceAll(RegExp(r'[^0-9]'), ''));
+
   static Future<ProcessorRecord?> fetch(String? est) async {
     if (est == null) return null;
     final digits = est.replaceAll(RegExp(r'[^0-9]'), '');
     if (digits.isEmpty) return null;
     if (_cache.containsKey(digits)) return _cache[digits];
+    _unreachable.remove(digits);
     try {
       final r = await http
           .get(Uri.parse('$_base/$digits.json'))
           .timeout(const Duration(seconds: 12));
-      if (r.statusCode != 200) {
+      if (r.statusCode == 404) {
         _cache[digits] = null;
+        return null;
+      }
+      if (r.statusCode != 200) {
+        _unreachable.add(digits);
         return null;
       }
       final d = jsonDecode(r.body);
@@ -45,7 +59,8 @@ class ProcessorService {
       _cache[digits] = rec;
       return rec;
     } catch (_) {
-      _cache[digits] = null;
+      // Not cached: the next lookup must try again once back online.
+      _unreachable.add(digits);
       return null;
     }
   }

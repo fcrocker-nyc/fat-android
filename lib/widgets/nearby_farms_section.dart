@@ -71,7 +71,6 @@ class NearbyFarmsSection extends StatelessWidget {
     required this.onOpenUrl,
   });
 
-  static const _fatGreen = FATTheme.primaryGreen;
 
   NearbyFarmsBody get body => NearbyFarmsBody.resolve(
         isLoading: isLoading,
@@ -98,8 +97,7 @@ class NearbyFarmsSection extends StatelessWidget {
   Widget _card(List<Widget> children) => Container(
         width: double.infinity,
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-            color: _fatGreen, borderRadius: BorderRadius.circular(16)),
+        decoration: FATTheme.card,
         child: Column(
             crossAxisAlignment: CrossAxisAlignment.start, children: children),
       );
@@ -110,7 +108,7 @@ class NearbyFarmsSection extends StatelessWidget {
             const Padding(
                 padding: EdgeInsets.only(top: 1),
                 child: Icon(Icons.verified_outlined,
-                    size: 16, color: FATTheme.scanGreen)),
+                    size: 16, color: FATTheme.actionBlue)),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -224,13 +222,13 @@ class NearbyFarmsSection extends StatelessWidget {
           GestureDetector(
             onTap: () => onOpenUrl(mapUrl),
             child: const Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.map_outlined, size: 16, color: Colors.blue),
+              Icon(Icons.map_outlined, size: 16, color: FATTheme.actionBlue),
               SizedBox(width: 6),
               Text('View the enforcement map on FAT website',
                   style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Colors.blue)),
+                      color: FATTheme.actionBlue)),
             ]),
           ),
           if (p != null && p.dataDate.isNotEmpty)
@@ -248,7 +246,7 @@ class NearbyFarmsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+            style: const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 24, fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         Text(explainer,
             style: TextStyle(

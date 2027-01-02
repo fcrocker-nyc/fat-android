@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../interpreter/disclosure_status.dart';
 import '../widgets/disclosure_share_card.dart';
+import '../theme/fat_theme.dart';
 
 /// Single source of truth for the in-app explanation of the FAT Score (meat).
 /// Verbatim port of iOS FATScoringExplanationView.
@@ -10,28 +11,21 @@ class ScoringExplanationScreen extends StatelessWidget {
   const ScoringExplanationScreen({super.key});
 
   // Color helpers (match the website's three-color system)
-  static const Color _green = Color.fromRGBO(36, 138, 90, 1);
-  static const Color _amber = Color.fromRGBO(220, 154, 30, 1);
-  static const Color _red = Color.fromRGBO(200, 60, 60, 1);
+  static const Color _green = FATTheme.disclosedGreen;
+  static const Color _amber = FATTheme.partialAmber;
+  static const Color _red = FATTheme.fatRed;
   static const Color _ink = Colors.black;
-  static const Color _muted = Color.fromRGBO(80, 80, 80, 1);
-  static const Color _pageBG = Color.fromRGBO(246, 244, 232, 1);
+  static const Color _muted = FATTheme.textSecondary;
+  static const Color _pageBG = FATTheme.pageBG;
 
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: ThemeData(brightness: Brightness.light),
+      data: FATTheme.themeData,
       child: Scaffold(
         backgroundColor: _pageBG,
         appBar: AppBar(
-          backgroundColor: _pageBG,
-          foregroundColor: _ink,
-          elevation: 0,
-          title: const Text('How FAT Scores Meat Labels',
-              style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: _ink)),
+          title: const Text('How FAT Scores Meat Labels'),
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -77,7 +71,7 @@ class ScoringExplanationScreen extends StatelessWidget {
       children: [
         const Text('The FAT Score — Meat & Poultry',
             style: TextStyle(
-                fontSize: 26, fontWeight: FontWeight.w900, color: _ink)),
+                fontFamily: FATTheme.headingFont, fontSize: 26, fontWeight: FontWeight.w700, color: _ink)),
         const SizedBox(height: 8),
         const Text(
           'A 0–100 transparency index for meat, poultry, lamb, and turkey labels. Not a quality rating, not a nutrition score, not a recommendation. A measure of how much a label actually tells you about the animal and the supply chain, how well it backs those claims up, and what the public record says about the entities behind the product.',
@@ -202,7 +196,7 @@ class ScoringExplanationScreen extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: color.withValues(alpha: 0.35), width: 1),
       ),
       child: Column(
@@ -218,8 +212,8 @@ class ScoringExplanationScreen extends StatelessWidget {
               const Spacer(),
               Text(pts,
                   style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
+                      fontFamily: FATTheme.headingFont, fontSize: 16,
+                      fontWeight: FontWeight.w700,
                       color: color)),
             ],
           ),
@@ -441,7 +435,7 @@ class ScoringExplanationScreen extends StatelessWidget {
         _gradeRow('A',
             range: '80–100',
             desc: 'Comprehensive disclosure, strongly backed claims',
-            color: const Color.fromRGBO(52, 168, 83, 1)),
+            color: FATTheme.disclosedGreen),
         const SizedBox(height: 10),
         _gradeRow('B',
             range: '65–79',
@@ -506,7 +500,7 @@ class ScoringExplanationScreen extends StatelessWidget {
               style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: Color.fromRGBO(36, 138, 90, 1))),
+                  color: FATTheme.disclosedGreen)),
         ],
       ),
     );
@@ -516,7 +510,7 @@ class ScoringExplanationScreen extends StatelessWidget {
 
   Widget _sectionHeader(String text) {
     return Text(text,
-        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900));
+        style: const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 20, fontWeight: FontWeight.w700));
   }
 
   Widget _statusRow({
@@ -667,7 +661,7 @@ class ScoringExplanationScreen extends StatelessWidget {
           alignment: Alignment.center,
           child: Text(grade,
               style: TextStyle(
-                  fontSize: 22, fontWeight: FontWeight.w900, color: color)),
+                  fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700, color: color)),
         ),
         const SizedBox(width: 12),
         Expanded(

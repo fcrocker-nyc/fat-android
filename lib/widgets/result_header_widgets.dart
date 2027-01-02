@@ -12,13 +12,8 @@ import '../theme/fat_theme.dart';
 
 /// Title bar of both results screens.
 AppBar resultAppBar() => AppBar(
-      backgroundColor: Colors.white,
-      foregroundColor: Colors.black,
-      surfaceTintColor: Colors.white,
-      elevation: 0,
       centerTitle: true,
-      title: const Text('Evaluation Result',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+      title: const Text('Evaluation Result'),
     );
 
 /// Opens every results screen: brand name, then product name. Says plainly
@@ -38,54 +33,62 @@ class ResultNameHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _nameBlock(
-          'Brand',
-          brand,
-          missing: ResultName.brandMissing,
-          note: brand == null
-              ? ResultName.brandMissingNote
-              : ResultName.brandNote,
-          size: 32,
-          valueKey: const Key('resultBrand'),
-        ),
-        const SizedBox(height: 14),
-        _nameBlock(
-          'Product',
-          product,
-          missing: ResultName.productMissing,
-          note: product == null
-              ? ResultName.productMissingNote
-              : ResultName.productNote,
-          size: 24,
-          valueKey: const Key('resultProduct'),
-        ),
-        const SizedBox(height: 14),
-        Row(children: [
-          Text(date,
-              style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black)),
-          if (isRevised) ...[
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: Colors.orange.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(20),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: FATTheme.lightBlue,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _nameBlock(
+            'Brand',
+            brand,
+            missing: ResultName.brandMissing,
+            note: brand == null
+                ? ResultName.brandMissingNote
+                : ResultName.brandNote,
+            size: 32,
+            valueKey: const Key('resultBrand'),
+          ),
+          const SizedBox(height: 14),
+          _nameBlock(
+            'Product',
+            product,
+            missing: ResultName.productMissing,
+            note: product == null
+                ? ResultName.productMissingNote
+                : ResultName.productNote,
+            size: 24,
+            valueKey: const Key('resultProduct'),
+          ),
+          const SizedBox(height: 14),
+          Row(children: [
+            Text(date,
+                style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: FATTheme.ink)),
+            if (isRevised) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: FATTheme.gold,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text('REVISED',
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.black)),
               ),
-              child: const Text('REVISED',
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.black)),
-            ),
-          ],
-        ]),
-      ],
+            ],
+          ]),
+        ],
+      ),
     );
   }
 
@@ -105,22 +108,23 @@ class ResultNameHeader extends StatelessWidget {
               style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black.withValues(alpha: 0.6))),
+                  color: FATTheme.textSecondary)),
           const SizedBox(height: 2),
           Text(value ?? missing,
               key: valueKey,
               style: TextStyle(
+                  fontFamily: FATTheme.headingFont,
                   fontSize: value == null ? 20 : size,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   height: 1.15,
                   color:
-                      Colors.black.withValues(alpha: value == null ? 0.6 : 1))),
+                      value == null ? FATTheme.textSecondary : FATTheme.navy)),
           const SizedBox(height: 2),
           Text(note,
               style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: Colors.black.withValues(alpha: 0.7))),
+                  color: FATTheme.textSecondary)),
         ],
       ),
     );
@@ -145,7 +149,7 @@ class RequiredInfoNoticeView extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: color.withValues(alpha: 0.45)),
       ),
       child: Row(
@@ -160,8 +164,8 @@ class RequiredInfoNoticeView extends StatelessWidget {
               children: [
                 Text(notice.title,
                     style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
+                        fontFamily: FATTheme.headingFont, fontSize: 17,
+                        fontWeight: FontWeight.w700,
                         color: color)),
                 for (final item in notice.items) ...[
                   const SizedBox(height: 6),
@@ -211,22 +215,22 @@ class AnimalCareShortcut extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       key: const Key('animalCareShortcut'),
-      color: FATTheme.scanGreen.withValues(alpha: 0.25),
-      borderRadius: BorderRadius.circular(14),
+      color: FATTheme.lightBlue,
+      borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(children: [
-            const Icon(Icons.arrow_circle_down, size: 20, color: Colors.black),
+            const Icon(Icons.arrow_circle_down, size: 20, color: FATTheme.navy),
             const SizedBox(width: 8),
             Expanded(
               child: Text(title,
                   style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black)),
+                      color: FATTheme.navy)),
             ),
           ]),
         ),
@@ -249,9 +253,9 @@ class PreparedFoodTopNotice extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.blue.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.blue.withValues(alpha: 0.4)),
+        color: FATTheme.actionBlue.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+        border: Border.all(color: FATTheme.actionBlue.withValues(alpha: 0.4)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,7 +308,7 @@ class FoldedCategories extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -355,7 +359,7 @@ class CategoryNote extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -431,7 +435,7 @@ class CategoryCard extends StatelessWidget {
               style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
-                  color: FATTheme.scanGreen)),
+                  color: FATTheme.actionBlue)),
         ),
       );
 
@@ -460,8 +464,8 @@ class CategoryCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: FATTheme.primaryGreen, width: 1.5),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+        border: Border.all(color: FATTheme.accentLine, width: 1.5),
       ),
       child: Container(
         padding: EdgeInsets.fromLTRB(statusColor == null ? 14 : 13, 14, 14, 14),
@@ -474,8 +478,8 @@ class CategoryCard extends StatelessWidget {
           children: [
             Text('$number. $name',
                 style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
+                    fontFamily: FATTheme.headingFont, fontSize: 20,
+                    fontWeight: FontWeight.w700,
                     color: Colors.black)),
             const SizedBox(height: 8),
             Row(children: [
@@ -527,7 +531,7 @@ class EvidenceBadge extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: FATTheme.primaryGreen.withValues(alpha: 0.55),
+            color: FATTheme.cardFill,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Row(
@@ -614,10 +618,7 @@ class CertificationFacts extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFDEE1D7),
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: FATTheme.card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

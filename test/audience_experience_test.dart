@@ -174,14 +174,21 @@ void main() {
     }
   });
 
-  testWidgets('Home opens the seller questions; places switch', (tester) async {
+  testWidgets('Home goes from the menu box to Quick Lookup', (tester) async {
     await tester.pumpWidget(MaterialApp(
         home: HomeScreen(onScanTap: () {}, onQuickLookup: (_, _) {})));
-    final link = find.byKey(const Key('home.sellerQuestions'));
-    await tester.ensureVisible(link);
-    await tester.tap(link);
-    await tester.pumpAndSettle();
-    expect(find.byType(SellerQuestionsScreen), findsOneWidget);
+    expect(find.textContaining('ask the seller'), findsNothing);
+    expect(find.textContaining('buy its way out'), findsNothing);
+    expect(tester.getTopLeft(find.text('No Sponsors')).dy,
+        lessThan(tester.getTopLeft(find.text('Scan a Label')).dy));
+    expect(
+        tester.getTopLeft(find.text('Quick Lookup')).dy,
+        greaterThan(
+            tester.getTopLeft(find.text('Scan a Restaurant Menu')).dy));
+  });
+
+  testWidgets('seller questions switch places', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: SellerQuestionsScreen()));
     expect(find.text(SellerQuestions.butcher.questions.first), findsOneWidget);
     await tester.tap(find.text('Fish counter'));
     await tester.pumpAndSettle();

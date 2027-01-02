@@ -18,11 +18,7 @@ class HowFATWorksScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
-        title: const Text('How FAT Works',
-            style: TextStyle(fontWeight: FontWeight.w900)),
+        title: const Text('How FAT Works'),
       ),
       body: SafeArea(
         top: false,
@@ -75,7 +71,7 @@ class HowFATWorksScreen extends StatelessWidget {
                 style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w900,
-                    color: FATTheme.scanGreen),
+                    color: FATTheme.actionBlue),
               ),
 
               const SizedBox(height: 20),
@@ -87,7 +83,7 @@ class HowFATWorksScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               _lightRow(
-                  const Color(0xFF34A853),
+                  FATTheme.disclosedGreen,
                   DisclosureDisplayStatus.fullyDisclosed.label,
                   DisclosureDisplayStatus.fullyDisclosed.explanation),
               _lightRow(
@@ -99,7 +95,7 @@ class HowFATWorksScreen extends StatelessWidget {
                   DisclosureDisplayStatus.notDisclosed.label,
                   DisclosureDisplayStatus.notDisclosed.explanation),
               _lightRow(
-                  const Color(0xFF2563EB),
+                  FATTheme.notApplicableBlue,
                   DisclosureDisplayStatus.notApplicable.label,
                   '${DisclosureDisplayStatus.notApplicable.explanation} A store-cut item under the USDA retail exemption is marked this way.'),
               _lightRow(
@@ -107,7 +103,7 @@ class HowFATWorksScreen extends StatelessWidget {
                   DisclosureDisplayStatus.notExamined.label,
                   '${DisclosureDisplayStatus.notExamined.explanation} On a category row this reads “${DisclosureWording.notVisible}”.'),
               _lightRow(
-                  const Color(0xFF7E22CE),
+                  FATTheme.conflictPurple,
                   DisclosureDisplayStatus.conflictingEvidence.label,
                   DisclosureDisplayStatus.conflictingEvidence.explanation),
               const SizedBox(height: 8),
@@ -155,16 +151,16 @@ class HowFATWorksScreen extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                   child: Row(
                     children: [
-                      Icon(Icons.menu_book, size: 16, color: FATTheme.scanGreen),
+                      Icon(Icons.menu_book, size: 16, color: FATTheme.actionBlue),
                       SizedBox(width: 6),
                       Flexible(
                         child: Text(HowFATWorksText.preparedLearnMore,
                             style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: FATTheme.scanGreen,
+                                color: FATTheme.actionBlue,
                                 decoration: TextDecoration.underline,
-                                decorationColor: FATTheme.scanGreen)),
+                                decorationColor: FATTheme.actionBlue)),
                       ),
                     ],
                   ),
@@ -182,16 +178,13 @@ class HowFATWorksScreen extends StatelessWidget {
   Widget _independenceCard() {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: FATTheme.primaryGreen,
-        borderRadius: BorderRadius.circular(14),
-      ),
+      decoration: FATTheme.box,
       child: const Text(
         'Independent · No ads · No sponsors. FAT reports disclosure, not the product — so there is nothing for a brand to buy its way out of.',
         style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: FATTheme.scanGreen),
+            color: FATTheme.actionBlue),
       ),
     );
   }
@@ -201,10 +194,7 @@ class HowFATWorksScreen extends StatelessWidget {
   Widget _disclosureCard() {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: FATTheme.primaryGreen,
-        borderRadius: BorderRadius.circular(14),
-      ),
+      decoration: FATTheme.box,
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -221,7 +211,7 @@ class HowFATWorksScreen extends StatelessWidget {
               Padding(
                 padding: EdgeInsets.only(top: 1),
                 child: Icon(Icons.shield_outlined,
-                    size: 18, color: FATTheme.scanGreen),
+                    size: 18, color: FATTheme.actionBlue),
               ),
               SizedBox(width: 8),
               Expanded(
@@ -240,15 +230,12 @@ class HowFATWorksScreen extends StatelessWidget {
   // ── Reused card builders (moved from HomeScreen) ──────────────────────────
 
   Widget _sectionHeader(String text) => Text(text,
-      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900));
+      style: const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700));
 
   Widget _stepCard(int number, String title, String body) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: FATTheme.primaryGreen,
-        borderRadius: BorderRadius.circular(14),
-      ),
+      decoration: FATTheme.box,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -257,11 +244,11 @@ class HowFATWorksScreen extends StatelessWidget {
             height: 40,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-                color: FATTheme.scanGreen, shape: BoxShape.circle),
+                color: FATTheme.actionBlue, shape: BoxShape.circle),
             child: Text('$number',
                 style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
+                    fontFamily: FATTheme.headingFont, fontSize: 22,
+                    fontWeight: FontWeight.w700,
                     color: Colors.white)),
           ),
           const SizedBox(width: 14),
@@ -271,7 +258,7 @@ class HowFATWorksScreen extends StatelessWidget {
               children: [
                 Text(title,
                     style: const TextStyle(
-                        fontSize: 20, fontWeight: FontWeight.w900)),
+                        fontFamily: FATTheme.headingFont, fontSize: 20, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
                 Text(body, style: const TextStyle(fontSize: 15)),
               ],
@@ -290,7 +277,7 @@ class HowFATWorksScreen extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Icon(icon, size: 18, color: FATTheme.scanGreen),
+            child: Icon(icon, size: 18, color: FATTheme.actionBlue),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -331,10 +318,7 @@ class HowFATWorksScreen extends StatelessWidget {
   Widget _paragraphView(int number, String title, String body) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: FATTheme.primaryGreen,
-        borderRadius: BorderRadius.circular(14),
-      ),
+      decoration: FATTheme.box,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -343,11 +327,11 @@ class HowFATWorksScreen extends StatelessWidget {
             children: [
               Text('$number. ',
                   style: const TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.w900)),
+                      fontFamily: FATTheme.headingFont, fontSize: 20, fontWeight: FontWeight.w700)),
               Expanded(
                 child: Text(title,
                     style: const TextStyle(
-                        fontSize: 20, fontWeight: FontWeight.w900)),
+                        fontFamily: FATTheme.headingFont, fontSize: 20, fontWeight: FontWeight.w700)),
               ),
             ],
           ),

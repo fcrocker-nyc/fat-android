@@ -2,7 +2,7 @@ name: fat_app
 description: "Farm Animal Transparency — meat label scanner"
 publish_to: 'none'
 
-version: 1.52.0+131
+version: 1.53.1+135
 environment:
   sdk: ^3.11.1
 
@@ -52,8 +52,8 @@ flutter_launcher_icons:
   android: true
   ios: false
   image_path: "assets/images/app_icon.png"
-  adaptive_icon_background: "#223C28"
-  adaptive_icon_foreground: "assets/images/app_icon.png"
+  adaptive_icon_background: "#142F4B"
+  adaptive_icon_foreground: "android/icon/ic_foreground.png"
 
 flutter:
   uses-material-design: true
@@ -66,3 +66,12 @@ flutter:
     - assets/data/cuts.json
     - assets/data/cultivated_meat_states.json
     - assets/images/cuts/
+  fonts:
+    # Heading typeface of farmanimaltransparency.com. SIL Open Font License,
+    # see assets/fonts/Lato-OFL.txt.
+    - family: Lato
+      fonts:
+        - asset: assets/fonts/Lato-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Lato-Black.ttf
+          weight: 900

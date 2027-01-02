@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../interpreter/shopkind_criteria.dart';
+import '../theme/fat_theme.dart';
 
 /// How the App describes ASPCA ShopKind (Appendix F, screen F.6) — Flutter
 /// port of iOS ShopKindView.
@@ -20,9 +21,6 @@ class ShopKindScreen extends StatelessWidget {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text(ShopKindCriteria.title),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
       ),
       body: const SafeArea(
         child: SingleChildScrollView(
@@ -47,22 +45,20 @@ Future<void> openShopKindCriteria() async {
 class ShopKindContent extends StatelessWidget {
   const ShopKindContent({super.key});
 
-  static const _sage = Color(0xFFC5C9BF);
-
   Widget _tier(String name, List<String> lines) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(name,
               style: const TextStyle(
-                  fontSize: 17, fontWeight: FontWeight.w900, color: Colors.black)),
+                  fontFamily: FATTheme.headingFont, fontSize: 17, fontWeight: FontWeight.w700, color: Colors.black)),
           for (final line in lines)
             Padding(
               padding: const EdgeInsets.only(top: 5),
@@ -97,7 +93,7 @@ class ShopKindContent extends StatelessWidget {
       children: [
         const Text(ShopKindCriteria.title,
             style: TextStyle(
-                fontSize: 30, fontWeight: FontWeight.w900, color: Colors.black)),
+                fontFamily: FATTheme.headingFont, fontSize: 30, fontWeight: FontWeight.w700, color: Colors.black)),
         const SizedBox(height: 16),
         const Text(ShopKindCriteria.intro,
             style: TextStyle(
@@ -107,17 +103,14 @@ class ShopKindContent extends StatelessWidget {
           key: const Key('shopKindCriteria'),
           width: double.infinity,
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: _sage,
-            borderRadius: BorderRadius.circular(18),
-          ),
+          decoration: FATTheme.box,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(ShopKindCriteria.chickenHeading,
                   style: TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w900,
+                      fontFamily: FATTheme.headingFont, fontSize: 21,
+                      fontWeight: FontWeight.w700,
                       color: Colors.black)),
               const SizedBox(height: 12),
               const Text(ShopKindCriteria.breedLine,
@@ -153,14 +146,14 @@ class ShopKindContent extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.open_in_new, size: 18, color: Colors.blue),
+                  Icon(Icons.open_in_new, size: 18, color: FATTheme.actionBlue),
                   SizedBox(width: 6),
                   Flexible(
                     child: Text(ShopKindCriteria.linkLabel,
                         style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Colors.blue)),
+                            color: FATTheme.actionBlue)),
                   ),
                 ],
               ),
@@ -169,7 +162,7 @@ class ShopKindContent extends StatelessWidget {
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: Colors.blue)),
+                      color: FATTheme.actionBlue)),
             ],
           ),
         ),

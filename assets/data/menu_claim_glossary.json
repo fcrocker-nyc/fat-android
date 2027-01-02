@@ -289,12 +289,12 @@
         "beef",
         "lamb"
       ],
-      "meaning": "The animal ate grass. On packaged meat in stores, USDA requires documentation for the claim; the old USDA grass-fed standard was withdrawn in 2016.",
+      "meaning": "On a menu, no rule applies to “grass-fed.” On packaged meat, it means only grass and forage from weaning to slaughter, with no grain, shown by the producer’s documentation. USDA withdrew its old grass-fed standard in 2016.",
       "authority": "USDA animal-raising claims guideline (2024) — packaged meat only",
-      "gap": "Grass-fed doesn’t say whether the animal was finished on grain, or how much of its life was on pasture.",
+      "gap": "The menu doesn’t say whether the kitchen means the packaged-meat standard, or where the animal was raised.",
       "questions": [
         "Why did you choose grass-fed for this dish?",
-        "Was it grass-finished, or finished on grain?"
+        "Was it grass-fed its whole life, with no grain?"
       ],
       "stateNote": null,
       "adjacentProtein": true

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/service_case_schema.dart';
+import '../theme/fat_theme.dart';
 
 /// In-app companion to the FAT Engineering Note "Service-Case Seafood Capture
 /// Schema" (companion to Seafood Paper No. 5). Verbatim Flutter port of the iOS
@@ -12,13 +13,13 @@ import '../models/service_case_schema.dart';
 class ServiceCaseSchemaScreen extends StatelessWidget {
   const ServiceCaseSchemaScreen({super.key});
 
-  static const Color _green = Color(0xFF248A5A); // 36,138,90
-  static const Color _amber = Color(0xFFDC9A1E); // 220,154,30
-  static const Color _red = Color(0xFFC83C3C); //   200,60,60
-  static const Color _blue = Color(0xFF2E6EAF); //   46,110,175
+  static const Color _green = FATTheme.disclosedGreen; // 36,138,90
+  static const Color _amber = FATTheme.partialAmber; // 220,154,30
+  static const Color _red = FATTheme.fatRed; //   200,60,60
+  static const Color _blue = FATTheme.actionBlue; //   46,110,175
   static const Color _ink = Colors.black;
-  static const Color _muted = Color(0xFF505050); // 80,80,80
-  static const Color _cream = Color(0xFFF6F4E8); // 246,244,232
+  static const Color _muted = FATTheme.textSecondary; // 80,80,80
+  static const Color _cream = FATTheme.cardFillLight; // 246,244,232
 
   ServiceCaseRecord get _example => ServiceCaseRecord.snapperWorkedExample;
 
@@ -27,17 +28,8 @@ class ServiceCaseSchemaScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: _cream,
       appBar: AppBar(
-        backgroundColor: _cream,
-        foregroundColor: Colors.black,
-        elevation: 0,
         title: const Text(
-          'Service-Case Capture Schema',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: Colors.black,
-          ),
-        ),
+          'Service-Case Capture Schema'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -79,13 +71,13 @@ class ServiceCaseSchemaScreen extends StatelessWidget {
       children: [
         const Text(
           'Service-Case Seafood Capture Schema',
-          style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900),
+          style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 25, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         Text(
           'Spec v$serviceCaseSchemaVersion · Companion to Seafood Paper No. 5',
           style: const TextStyle(
-              fontSize: 13, fontWeight: FontWeight.bold, color: _green),
+              fontSize: 13, fontWeight: FontWeight.bold, color: _blue),
         ),
         const SizedBox(height: 8),
         const Text(
@@ -239,7 +231,7 @@ class ServiceCaseSchemaScreen extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.75),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -431,7 +423,7 @@ class ServiceCaseSchemaScreen extends StatelessWidget {
               width: 24,
               height: 24,
               decoration: const BoxDecoration(
-                  color: _green, shape: BoxShape.circle),
+                  color: _blue, shape: BoxShape.circle),
               alignment: Alignment.center,
               child: Text(number,
                   style: const TextStyle(
@@ -445,8 +437,8 @@ class ServiceCaseSchemaScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 1),
                 child: Text(title,
                     style: const TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w900,
+                        fontFamily: FATTheme.headingFont, fontSize: 19,
+                        fontWeight: FontWeight.w700,
                         color: _ink)),
               ),
             ),
@@ -464,7 +456,7 @@ class ServiceCaseSchemaScreen extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -487,7 +479,7 @@ class ServiceCaseSchemaScreen extends StatelessWidget {
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
                 fontFamily: 'monospace',
-                color: _green)),
+                color: _blue)),
         const SizedBox(height: 2),
         Text(desc,
             style: const TextStyle(fontSize: 13, height: 1.35, color: _ink)),
@@ -507,7 +499,7 @@ class ServiceCaseSchemaScreen extends StatelessWidget {
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                       fontFamily: 'monospace',
-                      color: _green)),
+                      color: _blue)),
             ),
             const SizedBox(width: 8),
             _chip(state),
@@ -528,7 +520,7 @@ class ServiceCaseSchemaScreen extends StatelessWidget {
           width: 132,
           child: Text(name,
               style: const TextStyle(
-                  fontSize: 13, fontWeight: FontWeight.w900, color: _green)),
+                  fontSize: 13, fontWeight: FontWeight.w900, color: _blue)),
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -604,7 +596,7 @@ class ServiceCaseSchemaScreen extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: color.withValues(alpha: 0.35), width: 1),
       ),
       child: Column(

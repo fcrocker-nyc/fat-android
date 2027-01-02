@@ -445,19 +445,17 @@ class _ResultsScreenState extends State<ResultsScreen> {
       widget.imagePaths.isNotEmpty ? widget.imagePaths : widget.result.imagePaths;
 
   // ── Palette (spec section D) ───────────────────────────────────────────
-  static const _disclosureGreen = Color(0xFF34A853); // ✓ disclosed
+  static const _disclosureGreen = FATTheme.disclosedGreen; // ✓ disclosed
   RecallCheck? _recalls;
   /// Shared number the label didn't resolve and a candidate plant has
   /// recalls or public health alerts on file.
   bool _recallsSharedOnFile = false;
   ForeignEstablishmentRecord? _foreignPlant;
 
-  static const _disclosureBlue = Color(0xFF2563EB); //  ⓘ not applicable (exemption)
-  static const _fatAmber = FATTheme.fatAmber; //         ⚠ partial / USDA-reviewed
+  static const _disclosureBlue = FATTheme.notApplicableBlue; //  ⓘ not applicable (exemption)
+  static const _fatAmber = FATTheme.partialAmber; //         ⚠ partial / USDA-reviewed
   static const _fatRed = FATTheme.fatRed; //             ✗ missing
-  static const _fatGreen = FATTheme.primaryGreen; //     sage card BG
-  static const _fatGreenLight = Color(0xFFDEE1D7); //    nested card BG
-  static const _orange = FATTheme.fatOrange;
+  static const _orange = FATTheme.warning;
 
   static const _months = [
     'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -467,7 +465,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
   String _formattedDate(DateTime d) =>
       '${_months[d.month - 1]} ${d.day}, ${d.year}';
 
-  static const _conflictPurple = Color(0xFF7E22CE);
+  static const _conflictPurple = FATTheme.conflictPurple;
   static const _notExaminedGray = Color(0xFF6B7280);
 
   /// One color per displayed status; every use also carries the status label
@@ -644,7 +642,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: _fatRed.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
           border: Border.all(color: _fatRed.withValues(alpha: 0.45)),
         ),
         child: Row(
@@ -658,8 +656,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 children: [
                   Text(title,
                       style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
+                          fontFamily: FATTheme.headingFont, fontSize: 17,
+                          fontWeight: FontWeight.w700,
                           color: _fatRed)),
                   const SizedBox(height: 2),
                   Text(details,
@@ -700,7 +698,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
           onTap: () => LabelImageViewer.open(context, _panelPaths,
               initialIndex: i),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
             child: Image.file(
               File(_panelPaths[i]),
               height: 200,
@@ -776,8 +774,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _fatGreen, width: 1.5),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+        border: Border.all(color: FATTheme.accentLine, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -785,8 +783,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
           Text(tally.summaryHeadline(preparedFood: result.isPreparedFood),
               key: const Key('disclosureHeadline'),
               style: const TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.w900,
+                  fontFamily: FATTheme.headingFont, fontSize: 30,
+                  fontWeight: FontWeight.w700,
                   color: Colors.black,
                   height: 1.1)),
           const SizedBox(height: 8),
@@ -980,7 +978,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: tint.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: tint.withValues(alpha: 0.5)),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1019,7 +1017,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
               onTap: () => _openUrl('https://www.law.cornell.edu/cfr/text/9/317.2'),
               child: const Text('(full regulation text — 9 CFR 317.2)',
                   style: TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.bold, color: Colors.blue)),
+                      fontSize: 13, fontWeight: FontWeight.bold, color: FATTheme.actionBlue)),
             ),
             const SizedBox(height: 8),
             const Text(
@@ -1043,7 +1041,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
-                    color: FATTheme.scanGreen.withValues(alpha: 0.9),
+                    color: FATTheme.actionBlue.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Row(
@@ -1145,9 +1143,9 @@ class _ResultsScreenState extends State<ResultsScreen> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(14)),
+            borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.info, size: 20, color: Color(0xFF2C3E50)),
+          const Icon(Icons.info, size: 20, color: FATTheme.navy),
           const SizedBox(width: 10),
           const Expanded(
             child: Text(RecallResolver.sharedOnFileText,
@@ -1204,7 +1202,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
         color: live
             ? FATTheme.fatRed.withValues(alpha: 0.08)
             : Colors.black.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: color.withValues(alpha: 0.45)),
       ),
       child: Column(
@@ -1264,7 +1262,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                       style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: FATTheme.scanGreen)),
+                          color: FATTheme.actionBlue)),
                 ),
               ),
           ],
@@ -1297,7 +1295,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: borderColor),
       ),
       child: Row(
@@ -1394,8 +1392,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 const Expanded(
                   child: Text('Evidence supporting a claim',
                       style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
+                          fontFamily: FATTheme.headingFont, fontSize: 18,
+                          fontWeight: FontWeight.w700,
                           color: Colors.black)),
                 ),
                 TextButton(
@@ -1415,10 +1413,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: _fatGreen,
-                  borderRadius: BorderRadius.circular(14),
-                ),
+                decoration: FATTheme.card,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1451,14 +1446,14 @@ class _ResultsScreenState extends State<ResultsScreen> {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.open_in_new, size: 16, color: Colors.blue),
+                  Icon(Icons.open_in_new, size: 16, color: FATTheme.actionBlue),
                   SizedBox(width: 6),
                   Flexible(
                     child: Text('USDA AMS Process Verified Program',
                         style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: Colors.blue)),
+                            color: FATTheme.actionBlue)),
                   ),
                 ],
               ),
@@ -1513,14 +1508,14 @@ class _ResultsScreenState extends State<ResultsScreen> {
           child: const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.public, size: 16, color: Colors.blue),
+              Icon(Icons.public, size: 16, color: FATTheme.actionBlue),
               SizedBox(width: 6),
               Expanded(
                 child: Text(EstablishmentWording.recordsLink,
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Colors.blue)),
+                        color: FATTheme.actionBlue)),
               ),
             ],
           ),
@@ -1543,15 +1538,15 @@ class _ResultsScreenState extends State<ResultsScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(heading,
               style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w900,
+                  fontFamily: FATTheme.headingFont, fontSize: 17,
+                  fontWeight: FontWeight.w700,
                   color: Colors.black)),
           const SizedBox(height: 5),
           Text(sub,
@@ -1584,17 +1579,14 @@ class _ResultsScreenState extends State<ResultsScreen> {
       key: const Key('card.pastureFeed'),
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: _fatGreen,
-        borderRadius: BorderRadius.circular(18),
-      ),
+      decoration: FATTheme.card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(PastureFeedSplit.title,
               style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
+                  fontFamily: FATTheme.headingFont, fontSize: 22,
+                  fontWeight: FontWeight.w700,
                   color: Colors.black)),
           const SizedBox(height: 10),
           _claimColumn(PastureFeedSplit.environmentHeading,
@@ -1635,14 +1627,14 @@ class _ResultsScreenState extends State<ResultsScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, size: 18, color: Colors.blue),
+              Icon(icon, size: 18, color: FATTheme.actionBlue),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(label,
                     style: const TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.bold,
-                        color: Colors.blue)),
+                        color: FATTheme.actionBlue)),
               ),
             ],
           ),
@@ -1656,16 +1648,16 @@ class _ResultsScreenState extends State<ResultsScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _fatGreen, width: 1.5),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
+        border: Border.all(color: FATTheme.accentLine, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(ShopKindCriteria.title,
               style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w900,
+                  fontFamily: FATTheme.headingFont, fontSize: 20,
+                  fontWeight: FontWeight.w700,
                   color: Colors.black)),
           const SizedBox(height: 8),
           const Text(ShopKindCriteria.intro,
@@ -1728,10 +1720,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: _fatGreen,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: FATTheme.card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1743,8 +1732,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
           ] else if (_processor != null) ...[
             Text(_processor!.displayName,
                 style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
+                    fontFamily: FATTheme.headingFont, fontSize: 20,
+                    fontWeight: FontWeight.w700,
                     color: _processor!.resolvedName == null
                         ? Colors.grey
                         : Colors.black)),
@@ -1823,22 +1812,19 @@ class _ResultsScreenState extends State<ResultsScreen> {
       Container(
         width: double.infinity,
         padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: _fatGreenLight,
-          borderRadius: BorderRadius.circular(10),
-        ),
+        decoration: FATTheme.card,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              const Icon(Icons.call_split, size: 16, color: Color(0xFF1F2A44)),
+              const Icon(Icons.call_split, size: 16, color: FATTheme.navy),
               const SizedBox(width: 6),
               Expanded(
                 child: Text('Documented blending operator: ${blend.operatorLabel}',
                     style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F2A44))),
+                        color: FATTheme.navy)),
               ),
             ]),
             const SizedBox(height: 4),
@@ -1849,7 +1835,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
               const SizedBox(height: 8),
               const Row(children: [
                 Icon(Icons.inventory_2_outlined,
-                    size: 15, color: Color(0xFF1F2A44)),
+                    size: 15, color: FATTheme.navy),
                 SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -1857,7 +1843,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                       style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1F2A44))),
+                          color: FATTheme.navy)),
                 ),
               ]),
               const SizedBox(height: 4),
@@ -1889,7 +1875,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
               width: 14,
               height: 14,
               child: CircularProgressIndicator(
-                  strokeWidth: 2, color: FATTheme.scanGreen)),
+                  strokeWidth: 2, color: FATTheme.actionBlue)),
           SizedBox(width: 8),
           Text('Checking USDA inspection record…',
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
@@ -1952,11 +1938,11 @@ class _ResultsScreenState extends State<ResultsScreen> {
       final detail = top.taskName.isNotEmpty
           ? '${hh.length} noncompliance record(s) — e.g. ${top.taskName}${top.regs.isNotEmpty ? ' (9 CFR ${top.regs})' : ''}'
           : '${hh.length} noncompliance record(s)';
-      rows.add(line(Icons.pets, const Color(0xFFEF8A2B), 'Humane handling',
+      rows.add(line(Icons.pets, FATTheme.warning, 'Humane handling',
           detail));
     }
     if (p.salmonellaCategory != null) {
-      rows.add(line(Icons.science_outlined, const Color(0xFFEF8A2B),
+      rows.add(line(Icons.science_outlined, FATTheme.warning,
           'Salmonella category', p.salmonellaCategory!));
     }
     if (p.hasResidues) {
@@ -1979,7 +1965,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
               const Padding(
                   padding: EdgeInsets.only(top: 1),
                   child: Icon(Icons.verified_outlined,
-                      size: 16, color: FATTheme.scanGreen)),
+                      size: 16, color: FATTheme.actionBlue)),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -2012,16 +1998,16 @@ class _ResultsScreenState extends State<ResultsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _epa == EpaOutcome.violation
-            ? _statusRow(Icons.warning_amber_rounded, const Color(0xFFEA580C),
+            ? _statusRow(Icons.warning_amber_rounded, FATTheme.warning,
                 'EPA (ECHO) environmental violations in the last 3 years (12 quarters)')
-            : _statusRow(Icons.verified_user_outlined, FATTheme.scanGreen,
+            : _statusRow(Icons.verified_user_outlined, FATTheme.actionBlue,
                 'No EPA (ECHO) environmental violations in the last 3 years (12 quarters)'),
         // OSHA data is the plant's full matched DOL enforcement history (not a
         // fixed rolling window) — say "full record on file," not "last N years."
         _oshaViolation
-            ? _statusRow(Icons.warning_amber_rounded, const Color(0xFFEA580C),
+            ? _statusRow(Icons.warning_amber_rounded, FATTheme.warning,
                 'OSHA worker-safety violations on record')
-            : _statusRow(Icons.verified_user_outlined, FATTheme.scanGreen,
+            : _statusRow(Icons.verified_user_outlined, FATTheme.actionBlue,
                 'No OSHA worker-safety violations in the full record on file'),
       ],
     );
@@ -2059,7 +2045,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     final markets = info.markets.isEmpty
         ? ''
         : ' · verified for ${info.markets.join(' & ')}';
-    return _statusRow(Icons.verified_outlined, FATTheme.scanGreen,
+    return _statusRow(Icons.verified_outlined, FATTheme.actionBlue,
         'USDA Verified — Never Fed Beta Agonists (ractopamine): a verified product line at this establishment$markets');
   }
 
@@ -2089,7 +2075,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
             padding: const EdgeInsets.only(top: 1),
             child: Icon(onFile ? Icons.info : Icons.verified_user_outlined,
                 size: 16,
-                color: onFile ? const Color(0xFF2C3E50) : FATTheme.scanGreen)),
+                color: onFile ? FATTheme.navy : FATTheme.actionBlue)),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -2108,10 +2094,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: _fatGreenLight,
-        borderRadius: BorderRadius.circular(10),
-      ),
+      decoration: FATTheme.card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2123,7 +2106,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
           const SizedBox(height: 4),
           Text('${o.flag} ${o.name}',
               style:
-                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+                  const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           // Share is stated in the Market concentration block above when
           // that block names this owner — don't repeat it here.
@@ -2162,7 +2145,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('What We Checked',
-            style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
+            style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 28, fontWeight: FontWeight.w700)),
         InkWell(
           key: const Key('evidenceTypesInfo'),
           onTap: _showEvidenceTypes,
@@ -2171,13 +2154,13 @@ class _ResultsScreenState extends State<ResultsScreen> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.help_outline, size: 16, color: Colors.blue),
+                Icon(Icons.help_outline, size: 16, color: FATTheme.actionBlue),
                 SizedBox(width: 5),
                 Text('The five types of evidence',
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Colors.blue)),
+                        color: FATTheme.actionBlue)),
               ],
             ),
           ),
@@ -2297,7 +2280,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: Colors.blue)),
+                      color: FATTheme.actionBlue)),
             ),
         ];
       default:
@@ -2515,10 +2498,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
         child: Container(
           height: 52,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: _fatGreen,
-            borderRadius: BorderRadius.circular(12),
-          ),
+          decoration: FATTheme.card,
           child: Text(label,
               style: const TextStyle(
                   fontSize: 20,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/big_four_ownership.dart';
+import '../theme/fat_theme.dart';
 
 /// Shows the ownership chain the record actually supports: plant → operating
 /// company → ultimate parent, with the foreign-ownership line, the sibling
@@ -20,9 +21,9 @@ class CorporateStructureCard extends StatefulWidget {
 class _CorporateStructureCardState extends State<CorporateStructureCard> {
   bool _showSiblings = false;
 
-  static const _ink = Color(0xFF1B2938);
-  static const _cardBg = Color(0xFFF8F9F6);
-  static const _alertInk = Color(0xFFB45309);
+  static const _ink = FATTheme.navy;
+  static const _cardBg = FATTheme.cardFill;
+  static const _alertInk = FATTheme.warning;
   static const _alertBg = Color(0xFFFFF8F0);
 
   Future<void> _open(String url) async {
@@ -42,7 +43,7 @@ class _CorporateStructureCardState extends State<CorporateStructureCard> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: _cardBg,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         border: Border.all(color: _ink.withValues(alpha: 0.25)),
       ),
       child: Column(
@@ -55,8 +56,8 @@ class _CorporateStructureCardState extends State<CorporateStructureCard> {
               Expanded(
                 child: Text('Who Owns This Processing Plant',
                     style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
+                        fontFamily: FATTheme.headingFont, fontSize: 18,
+                        fontWeight: FontWeight.w700,
                         color: _ink)),
               ),
             ],
@@ -199,14 +200,14 @@ class _CorporateStructureCardState extends State<CorporateStructureCard> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.public, size: 16, color: Colors.blue),
+                  const Icon(Icons.public, size: 16, color: FATTheme.actionBlue),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text('${d.parentName} → company site',
                         style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: Colors.blue)),
+                            color: FATTheme.actionBlue)),
                   ),
                 ],
               ),

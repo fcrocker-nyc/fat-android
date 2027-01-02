@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../theme/fat_theme.dart';
+import '../widgets/brand_header.dart';
 import 'how_fat_works_screen.dart';
 
-/// Mirrors iOS AboutView — opened from the info button on the Home hero.
+/// Mirrors iOS AboutView — opened from the info button on Home.
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
@@ -11,11 +12,7 @@ class AboutScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        foregroundColor: Colors.black,
-        title: const Text('About',
-            style: TextStyle(fontWeight: FontWeight.w900, color: Colors.black)),
+        title: const Text('About'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -23,7 +20,7 @@ class AboutScreen extends StatelessWidget {
                 style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: FATTheme.scanGreen)),
+                    color: FATTheme.navy)),
           ),
         ],
       ),
@@ -31,43 +28,15 @@ class AboutScreen extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 24),
         child: Column(
           children: [
-            // Hero (matches Home)
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
-                  child: SizedBox(
-                    height: 200,
-                    width: double.infinity,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Positioned.fill(
-                          child: Image.asset('assets/images/hero.jpg',
-                              fit: BoxFit.cover),
-                        ),
-                        const Text('ABOUT',
-                            style: TextStyle(
-                                fontSize: 36,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
-                                shadows: [
-                                  Shadow(blurRadius: 3, color: Colors.black54)
-                                ])),
-                      ],
-                    ),
-                  ),
-                ),
+            Container(
+              margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: FATTheme.lightBlue,
+                borderRadius: BorderRadius.circular(16),
               ),
+              child: const BrandHeader(),
             ),
-            const SizedBox(height: 18),
-            const Divider(
-                color: FATTheme.primaryGreen,
-                thickness: 2,
-                indent: 16,
-                endIndent: 16),
             const SizedBox(height: 18),
             _sectionCard('Farm Animal Transparency',
                 'Farm Animal Transparency (FAT) exists to improve consumer understanding of meat and seafood labels.\n\nRather than focusing on marketing language, FAT focuses on what labels actually disclose — and what they omit.'),
@@ -92,16 +61,13 @@ class AboutScreen extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: FATTheme.primaryGreen,
-        borderRadius: BorderRadius.circular(18),
-      ),
+      decoration: FATTheme.box,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
               style:
-                  const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                  const TextStyle(fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           Text(body, style: const TextStyle(fontSize: 16, height: 1.35)),
         ],
@@ -113,15 +79,12 @@ class AboutScreen extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: FATTheme.primaryGreen,
-        borderRadius: BorderRadius.circular(18),
-      ),
+      decoration: FATTheme.box,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('How FAT Works',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+              style: TextStyle(fontFamily: FATTheme.headingFont, fontSize: 22, fontWeight: FontWeight.w700)),
           const SizedBox(height: 14),
           const Text(
             'Every meat, poultry, and seafood label is read across 16 transparency categories. FAT reports how many the brand discloses and how credible each disclosure is — a count of what the label tells you, not a grade of the food.',
@@ -148,12 +111,12 @@ class AboutScreen extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.85),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(FATTheme.cornerRadius),
           ),
           child: Row(
         children: [

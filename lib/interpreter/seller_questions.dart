@@ -31,7 +31,6 @@ enum SellerQuestions {
   final List<String> questions;
 
   static const String title = 'Questions to Ask the Seller';
-  static const String homeLink = 'No label? Questions to ask the seller';
   static const String intro =
       'No label to scan? Two or three of these are plenty.';
   static const String close =

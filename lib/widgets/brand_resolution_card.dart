@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../data/brand_resolver.dart';
 import '../data/seafood_brand_database.dart';
+import '../theme/fat_theme.dart';
 
 /// "Responsible company" card, shown under Who when the label text matches a
 /// brand in the bundled crosswalk. Mirrors iOS BrandResolutionCard; identical
@@ -80,10 +81,7 @@ class BrandResolutionCard extends StatelessWidget {
       key: const Key('card.brandResolution'),
       width: double.infinity,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF2F2F7),
-        borderRadius: BorderRadius.circular(10),
-      ),
+      decoration: FATTheme.card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -140,7 +138,7 @@ class BrandResolutionCard extends StatelessWidget {
                 TextSpan(text: priority),
               ]), style: TextStyle(fontSize: 13, color: _secondary)),
               if (source != null && source.isNotEmpty)
-                _link('Source', source, Colors.blue),
+                _link('Source', source, FATTheme.actionBlue),
               if (fda != null)
                 _link('FDA enforcement', fda, const Color(0xFFB91C1C)),
             ],

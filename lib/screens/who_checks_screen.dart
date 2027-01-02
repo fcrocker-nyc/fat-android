@@ -9,14 +9,14 @@ class WhoChecksBadge extends StatelessWidget {
   final WhoChecks check;
   const WhoChecksBadge(this.check, {super.key});
 
-  static const _ink = Color(0xFF1E3A5F);
+  static const _ink = FATTheme.navy;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xFFE3EDF7),
+        color: FATTheme.paleBlue,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -46,7 +46,7 @@ class WhoChecksScreen extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-            color: Colors.white, borderRadius: BorderRadius.circular(14)),
+            color: Colors.white, borderRadius: BorderRadius.circular(FATTheme.cornerRadius)),
         child: Column(
             crossAxisAlignment: CrossAxisAlignment.start, children: children),
       );
@@ -64,14 +64,14 @@ class WhoChecksScreen extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.open_in_new, size: 17, color: FATTheme.scanGreen),
+              const Icon(Icons.open_in_new, size: 17, color: FATTheme.actionBlue),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(s.title,
                     style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: FATTheme.scanGreen)),
+                        color: FATTheme.actionBlue)),
               ),
             ]),
           ),
@@ -82,7 +82,7 @@ class WhoChecksScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       key: const Key('screen.whoChecks'),
-      backgroundColor: FATTheme.primaryGreen,
+      backgroundColor: FATTheme.pageBG,
       appBar: AppBar(title: const Text(title)),
       body: SafeArea(
         child: ListView(
@@ -108,8 +108,8 @@ class WhoChecksScreen extends StatelessWidget {
                   header: true,
                   child: Text(heading,
                       style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
+                          fontFamily: FATTheme.headingFont, fontSize: 20,
+                          fontWeight: FontWeight.w700,
                           color: Colors.black)),
                 ),
               ),
@@ -117,8 +117,8 @@ class WhoChecksScreen extends StatelessWidget {
                 _card([
                   Text(t.term,
                       style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
+                          fontFamily: FATTheme.headingFont, fontSize: 17,
+                          fontWeight: FontWeight.w700,
                           color: Colors.black)),
                   const SizedBox(height: 8),
                   Wrap(
